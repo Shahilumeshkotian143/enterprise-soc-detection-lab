@@ -1,0 +1,177 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "terms": {
+                  "data.zeek_log": [
+                    "conn",
+                    "http"
+                  ]
+                }
+              },
+              {
+                "prefix": {
+                  "data.src_ip": "10.10.20."
+                }
+              }
+            ],
+            "must_not": [
+              {
+                "prefix": {
+                  "data.dest_ip": "10.10.20."
+                }
+              },
+              {
+                "prefix": {
+                  "data.dest_ip": "224."
+                }
+              },
+              {
+                "prefix": {
+                  "data.dest_ip": "239."
+                }
+              },
+              {
+                "prefix": {
+                  "data.dest_ip": "255."
+                }
+              },
+              {
+                "prefix": {
+                  "data.dest_ip": "ff0"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "destinations_by_bytes_sent": {
+      "filter": {
+        "term": {
+          "data.zeek_log": "conn"
+        }
+      },
+      "aggs": {
+        "destinations": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "data.src_ip"
+              },
+              {
+                "field": "data.dest_ip"
+              },
+              {
+                "field": "data.dest_port"
+              }
+            ],
+            "size": 15,
+            "order": {
+              "bytes_sent": "desc"
+            }
+          },
+          "aggs": {
+            "bytes_sent": {
+              "sum": {
+                "script": {
+                  "lang": "painless",
+                  "source": "doc['data.orig_bytes'].size() == 0 ? 0 : Long.parseLong(doc['data.orig_bytes'].value)"
+                }
+              }
+            },
+            "bytes_received": {
+              "sum": {
+                "script": {
+                  "lang": "painless",
+                  "source": "doc['data.resp_bytes'].size() == 0 ? 0 : Long.parseLong(doc['data.resp_bytes'].value)"
+                }
+              }
+            },
+            "longest_seconds": {
+              "max": {
+                "script": {
+                  "lang": "painless",
+                  "source": "doc['data.duration'].size() == 0 ? 0 : Double.parseDouble(doc['data.duration'].value)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "http_uploads": {
+      "filter": {
+        "bool": {
+          "filter": [
+            {
+              "term": {
+                "data.zeek_log": "http"
+              }
+            },
+            {
+              "terms": {
+                "data.method": [
+                  "POST",
+                  "PUT"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "aggs": {
+        "uploads": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "data.src_ip"
+              },
+              {
+                "field": "data.host"
+              },
+              {
+                "field": "data.uri"
+              }
+            ],
+            "size": 15,
+            "order": {
+              "largest_body": "desc"
+            }
+          },
+          "aggs": {
+            "largest_body": {
+              "max": {
+                "script": {
+                  "lang": "painless",
+                  "source": "doc['data.request_body_len'].size() == 0 ? 0 : Long.parseLong(doc['data.request_body_len'].value)"
+                }
+              }
+            },
+            "user_agents": {
+              "terms": {
+                "field": "data.user_agent",
+                "size": 3
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+<!--
+  SOC lab correlation rules (IDs 101000-101099). Loaded after the files they reference.
+
+  Each rule needs the current event AND an earlier event inside "timeframe" seconds that
+  shares a field value, so these are true sequences rather than two unrelated alerts.
+  By default Wazuh only counts earlier events from the same agent; rules that look
+  across hosts declare <global_frequency/>.
+
+  "ignore" silences a rule for EVERY user and source for that many seconds, not just for
+  the one that triggered it. It is used only where a flood is certain, and never on a
+  rule that another correlation depends on.
+-->
+<group name="soclab,correlation,">
+
+  <rule id="101001" level="14" timeframe="900">
+    <if_sid>100301</if_sid>
+    <if_matched_group>soclab_account_created</if_matched_group>
+    <same_field>win.eventdata.subjectLogonId</same_field>
+    <description>DET-018: Account created and then a privileged group changed in the same administrator session</description>
+    <mitre>
+      <id>T1136.002</id>
+      <id>T1098.007</id>
+      <id>T1098</id>
+    </mitre>
+    <group>attack_persistence,attack_privilege_escalation,</group>
+  </rule>
+
+  <rule id="101002" level="13" timeframe="300">
+    <if_sid>60106,100705,100706,100707</if_sid>
+    <if_matched_sid>100504</if_matched_sid>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <field name="win.system.eventID" type="pcre2">^4624$</field>
+    <description>DET-028: Successful logon for $(win.eventdata.targetUserName) after repeated failures</description>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1078</id>
+    </mitre>
+    <group>attack_credential_access,attack_initial_access,</group>
+  </rule>
+
+  <rule id="101003" level="13" timeframe="300">
+    <if_sid>5715</if_sid>
+    <if_matched_sid>100801</if_matched_sid>
+    <same_source_ip />
+    <description>DET-028: SSH login succeeded after a brute force from $(srcip)</description>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1078</id>
+    </mitre>
+    <group>attack_credential_access,attack_initial_access,</group>
+  </rule>
+
+  <rule id="101004" level="12" frequency="3" timeframe="300">
+    <if_matched_group>soclab_remote_logon</if_matched_group>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <different_field>win.system.computer</different_field>
+    <global_frequency />
+    <description>DET-038: Account $(win.eventdata.targetUserName) logged on remotely to several computers</description>
+    <mitre>
+      <id>T1021</id>
+      <id>T1078.002</id>
+    </mitre>
+    <group>attack_lateral_movement,</group>
+  </rule>
+
+  <rule id="101005" level="14" timeframe="300">
+    <if_sid>61605,92101,92108</if_sid>
+    <if_matched_group>soclab_suspicious_powershell</if_matched_group>
+    <same_field>win.eventdata.processGuid</same_field>
+    <description>DET-054: Suspicious PowerShell then connected to $(win.eventdata.destinationIp):$(win.eventdata.destinationPort)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1071.001</id>
+    </mitre>
+    <group>attack_execution,attack_command_and_control,</group>
+  </rule>
+
+  <!-- The link is the computer only: the process event does not name its task, so any
+       task that runs in the 15 minutes counts. Windows' hotpatch monitor task runs
+       "cmd.exe /d /c C:\Windows\system32\hpatchmonTask.cmd" (on corp-ws01 twice, 61 s
+       apart, both reported as DET-055), so that exact command line is excluded; anything
+       added to it still alerts. -->
+  <rule id="101006" level="13" timeframe="900">
+    <if_sid>61603,92025,92028,92042,92069</if_sid>
+    <if_matched_group>soclab_scheduled_task</if_matched_group>
+    <same_field>win.system.computer</same_field>
+    <field name="win.eventdata.parentCommandLine" type="pcre2">(?i)svchost\.exe.*-s\s+Schedule</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(powershell|pwsh|cmd|wscript|cscript|mshta|rundll32)\.exe$|\\+(AppData|Temp|Public)\\+</field>
+    <field name="win.eventdata.commandLine" type="pcre2" negate="yes">(?i)^\\*"?C:\\+Windows\\+System32\\+cmd\.exe\\*"?\s+/d\s+/c\s+C:\\+Windows\\+System32\\+hpatchmonTask\.cmd$</field>
+    <description>DET-055: Newly created scheduled task ran $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <group>attack_execution,attack_persistence,</group>
+  </rule>
+
+  <!-- same_user: the account added to sudo must be the one that was just created. -->
+  <rule id="101007" level="14" timeframe="900">
+    <if_sid>100830</if_sid>
+    <if_matched_sid>100831</if_matched_sid>
+    <same_user />
+    <description>DET-018: New Linux account $(dstuser) then added to the sudo group</description>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1098.007</id>
+      <id>T1098</id>
+    </mitre>
+    <group>attack_persistence,attack_privilege_escalation,</group>
+  </rule>
+
+  <!-- DET-056 is the exception to the pattern above. An endpoint alert names a host and
+       a sensor alert names addresses, so no shared field exists. The lab correlator
+       (scripts/python/soclab/correlate.py) joins them through the asset inventory and
+       writes one JSON line, which this rule turns into an alert. -->
+  <rule id="101100" level="14">
+    <decoded_as>json</decoded_as>
+    <field name="soclab_correlation" type="pcre2">^endpoint_network$</field>
+    <description>DET-056: $(asset): $(endpoint_detection) on the endpoint and $(network_detection) on the network, $(seconds_apart) seconds apart</description>
+    <mitre>
+      <id>T1071.001</id>
+    </mitre>
+    <group>attack_command_and_control,</group>
+  </rule>
+
+</group>

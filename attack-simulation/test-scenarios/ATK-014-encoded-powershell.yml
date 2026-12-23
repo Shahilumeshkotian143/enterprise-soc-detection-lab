@@ -1,0 +1,66 @@
+id: ATK-014
+name: PowerShell runs a Base64-encoded command
+platforms: [windows]
+host: >-
+  corp-ws01 (10.10.20.101, Windows 11 Enterprise Evaluation, Sysmon and the Wazuh agent);
+  the command is sent over SSH from the computer that manages the lab.
+objective: >-
+  Show that PowerShell started with an encoded command, a common way to hide what a script
+  does from a quick look at the command line, is detected from process creation events.
+attack:
+  - T1059.001
+  - T1027.010
+prerequisites:
+  - >-
+    corp-ws01 running with Sysmon (the lab configuration), the lab audit policy
+    (Set-LabLogging.ps1) and its Wazuh agent connected.
+  - >-
+    The lab marker C:\ProgramData\soclab\lab-host (written by Set-LabNetwork.ps1); the
+    encoded command exits with code 3 without it.
+expected_behaviour: >-
+  powershell.exe starts with -EncodedCommand and a Base64 string. The decoded text checks
+  the lab marker and prints "SOC lab LIVE-W02: encoded command test"; nothing else happens.
+  Sysmon records the process creation with its command line; the manager raises DET-005
+  (rule 100110: powershell.exe or pwsh.exe with any abbreviation of -EncodedCommand, from -e
+  to -encodedcommand, written with - or /, followed by a Base64 string).
+telemetry:
+  - Sysmon Event ID 1 (process creation) with the command line.
+  - >-
+    PowerShell script block logging (event 4104 in Microsoft-Windows-PowerShell/Operational,
+    collected by the agent) records the decoded text for the analyst; the rule does not use
+    it.
+troubleshooting:
+  - problem: No alert.
+    fix: >-
+      Check that Sysmon64 is running and its Event ID 1 records reach the manager (search the
+      archives for Microsoft-Windows-Sysmon/Operational events from corp-ws01).
+  - problem: The command exits with code 3.
+    fix: The lab marker is missing; run Set-LabNetwork.ps1 on the lab VM, never on another computer.
+  - problem: To see what an encoded command does.
+    fix: >-
+      Decode it offline, for example in PowerShell:
+      [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('<string>')), or read the
+      matching 4104 event.
+cleanup_note: Nothing to clean up; the command only prints a line.
+atomic:
+  - technique: T1059.001
+    test: 17
+    name: "PowerShell Command Execution"
+    guid: a538de64-1c74-46ed-aa60-b995ed302598
+    executor: command_prompt
+    platform: windows
+    comparison: >-
+      Very close: powershell.exe -e with a Base64 string. Its decoded text is itself
+      obfuscated (Invoke-Expression found through Get-Command and a format string) and prints
+      "Hello, from PowerShell!"; the lab's decoded text checks the lab marker and prints a
+      test line.
+  - technique: T1059.001
+    test: 15
+    name: "ATHPowerShellCommandLineParameter -EncodedCommand parameter variations"
+    guid: 86a43bad-12e3-4e85-b97c-4d5cf25b95c3
+    executor: powershell
+    platform: windows
+    comparison: >-
+      Needs the AtomicTestHarnesses module; starts PowerShell with variations of the
+      encoded-command switch, a good test of the abbreviations DET-005's pattern lists (NOT
+      TESTED here).

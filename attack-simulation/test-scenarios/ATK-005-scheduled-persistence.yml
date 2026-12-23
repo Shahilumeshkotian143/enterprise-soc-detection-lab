@@ -1,0 +1,51 @@
+id: ATK-005
+name: Persistence through cron and a systemd unit
+platforms: [linux]
+host: corp-lnx01 (10.10.20.20, Wazuh agent and auditd).
+script: atk-005-scheduled-persistence.sh
+objective: >-
+  Show that new scheduled jobs and service definitions, two common ways to survive a
+  reboot on Linux, are detected when they are written.
+attack:
+  - T1053.003
+  - T1543.002
+prerequisites:
+  - >-
+    corp-lnx01 running with the lab marker /etc/soclab-lab-host, its Wazuh agent connected
+    and the lab's audit watches on the cron and systemd folders (keys soclab_cron and
+    soclab_systemd).
+expected_behaviour: >-
+  The script writes /etc/cron.d/soclab-atk005 (a daily entry that runs /bin/true) and
+  /etc/systemd/system/soclab-atk005.service (a unit that runs /bin/true; never enabled or
+  started). auditd records the writes; the manager raises DET-043 rule 100840 (audit key
+  soclab_cron or soclab_systemd).
+telemetry:
+  - auditd file watches on the cron and systemd folders, in /var/log/audit/audit.log.
+troubleshooting:
+  - problem: No alert.
+    fix: >-
+      Check the watches with sudo auditctl -l (keys soclab_cron and soclab_systemd); ATK-008
+      removes all audit rules until its cleanup reloads them.
+  - problem: Alerts during package updates.
+    fix: >-
+      Packages also install cron files and units; compare the file name and the process
+      (dpkg or apt) in the audit event with the change record.
+atomic:
+  - technique: T1053.003
+    test: 3
+    name: "Cron - Add script to /etc/cron.d folder"
+    guid: 078e69eb-d9fb-450e-b9d0-2e118217c846
+    executor: sh
+    platform: linux
+    comparison: >-
+      Writes a file into /etc/cron.d as the lab does, but its entry runs every five minutes
+      (an echo into /tmp/atomic.log); the lab's entry only calls /bin/true.
+  - technique: T1543.002
+    test: 1
+    name: "Create Systemd Service"
+    guid: d9e4f24f-aa67-4c6e-bcbf-85622b697a7c
+    executor: bash
+    platform: linux
+    comparison: >-
+      Writes a unit to /etc/systemd/system, then enables and starts it (its commands touch
+      marker files in /tmp); the lab's unit is never enabled or started.

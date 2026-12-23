@@ -1,0 +1,104 @@
+id: HUNT-006
+name: Windows services installed with unusual program paths
+platform: windows
+hypothesis: >-
+  Attackers install services to keep access or to run commands as SYSTEM on remote hosts
+  (PsExec-style tools install a service for each command). If so, System Event ID 7045 or
+  Security Event ID 4697 shows services whose program is a shell, a script, a program in a
+  user or temporary folder, or a path on an administrative share.
+objective: >-
+  List every service installed in the window with its program path, account and start type,
+  and separate those whose path matches the patterns attackers use.
+attack:
+  - {technique: T1543.003, tactic: persistence}
+  - {technique: T1569.002, tactic: execution}
+telemetry:
+  - System Event ID 7045 (a service was installed) with ServiceName, ImagePath, AccountName and StartType.
+  - Security Event ID 4697 (a service was installed in the system) with ServiceName and ServiceFileName, when "Audit Security System Extension" is enabled.
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {location: EventChannel}
+        - terms: {data.win.system.eventID: ["7045", "4697"]}
+  aggs:
+    services:
+      multi_terms:
+        terms:
+          - {field: data.win.system.computer}
+          - {field: data.win.eventdata.serviceName}
+          - {field: data.win.eventdata.imagePath}
+        size: 30
+    accounts:
+      terms: {field: data.win.eventdata.accountName, size: 10}
+    start_types:
+      terms: {field: data.win.eventdata.startType, size: 10}
+    unusual_paths:
+      filter:
+        bool:
+          minimum_should_match: 1
+          should:
+            - wildcard: {data.win.eventdata.imagePath: {value: "*powershell*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.imagePath: {value: "*cmd*/c*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.imagePath: {value: "*%comspec%*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.imagePath: {value: "*appdata*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.imagePath: {value: "*temp*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.imagePath: {value: "*users*public*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.imagePath: {value: "*admin$*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.imagePath: {value: "*psexesvc*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.imagePath: {value: "*mshta*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.imagePath: {value: "*rundll32*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.imagePath: {value: "*regsvr32*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.serviceFileName: {value: "*powershell*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.serviceFileName: {value: "*temp*", case_insensitive: true}}
+            - wildcard: {data.win.eventdata.serviceFileName: {value: "*admin$*", case_insensitive: true}}
+      aggs:
+        services:
+          multi_terms:
+            terms:
+              - {field: data.win.system.computer}
+              - {field: data.win.eventdata.serviceName}
+              - {field: data.win.eventdata.imagePath}
+            size: 20
+explanation: >-
+  The search keeps the two service installation events. "Services" lists each host,
+  service name and program path once; "unusual paths" keeps the services whose program
+  path contains a shell or script host, a command interpreter call (cmd /c, %COMSPEC%), a
+  user, temporary or public folder, an administrative share (ADMIN$), the PsExec service
+  name, or a signed binary that loads code (mshta, rundll32, regsvr32). Event 4697 names
+  the program ServiceFileName instead of ImagePath, so both fields are searched.
+expected_findings: >-
+  Normally a few services per month from software installations and updates, with programs
+  under Program Files or System32 running as LocalSystem. If the hypothesis is true: a
+  service whose program is cmd.exe or PowerShell with arguments, or a program in a temporary
+  folder or on ADMIN$, often with a random-looking name and installed shortly after a
+  network logon.
+investigation:
+  - Read the full ImagePath; decode any encoded PowerShell in it offline.
+  - Check which account logged on to the host over the network just before (Event ID 4624 type 3) and from where.
+  - Check whether the service still exists and what its program did (process starts with the service as parent).
+  - Remove a malicious service only after preserving its configuration and program file.
+false_positives:
+  - Software installers and endpoint agents that install services, some from temporary folders during setup.
+  - Administrators using PsExec or similar tools for legitimate remote administration.
+recommended_rule: >-
+  Covered by DET-014 (new service with a suspicious program path) and DET-034 (service
+  installed for remote execution), which both use Event ID 7045. Event 4697 needs the
+  "Security System Extension" audit subcategory, which scripts/powershell/Set-LabLogging.ps1
+  enables; a rule on 4697 would also catch a service installation on a host whose System
+  log is not collected.
+related_detections: [DET-014, DET-034]
+reviewed_run: '2026-12-23T16:00:57Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 40 service installs
+  (7045). Real corp-ws01 now appears: soclab-w05 (cmd.exe /c echo soclab-w05) from the ATK-018
+  live case, run four times, and two legitimate Windows Defender driver services (WdAiNisDrv,
+  KslD). The synthetic DET-014/034 cases (VendorAgent, updsvc with cmd.exe /c, PSEXESVC, a
+  winusb driver) remain. 25 installs ran as LocalSystem; start types split demand 20 / auto 14.
+  The one lab-attack shape (cmd.exe /c service) is the ATK-018 case; the rest are Windows' own
+  or the replay.
+outcome: >-
+  Executed on real and synthetic data. Real service installs are the ATK-018 test and Defender's
+  own drivers; no unexpected service. No new rule: DET-014/034 cover suspicious service
+  installs.

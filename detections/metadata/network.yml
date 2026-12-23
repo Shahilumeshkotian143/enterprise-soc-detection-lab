@@ -1,0 +1,264 @@
+# Detection metadata: network, command and control and exfiltration.
+# See windows-execution.yml for the format. "network" detections need the sensor.
+detections:
+  - id: DET-032
+    name: Port scan
+    category: Discovery
+    platforms: [network]
+    rules: ["100911"]
+    attack:
+      - {technique: T1046, tactic: discovery}
+    description: Many failed connection attempts from one host to different ports.
+    objective: Detect service discovery inside the network.
+    telemetry:
+      - Zeek conn.log (connection state)
+    data_source: Zeek
+    logic: >-
+      Twenty failed or half-open connections (S0, REJ, RSTOS0, SH) from one source within
+      60 seconds, where earlier attempts went to a different port from the newest one.
+      Silent for 60 seconds after firing.
+    sigma_note: >-
+      No Sigma rule. This is a count over Zeek connection records: twenty failed or
+      half-open connections from one source within 60 seconds, where the earlier attempts
+      went to a different port from the newest. The closest Sigma form is a `value_count`
+      correlation (distinct destination ports per source), which is stricter. The lab's
+      converter (`soclab sigma`) does not translate correlation rules, so a Sigma version
+      could not be converted or tested here.
+    sequence:
+      - A host probes ports
+      - Zeek records each connection and its state
+    investigation:
+      - Identify the scanning host and the process on it (endpoint logs at the same time).
+      - List which ports answered.
+    false_positives:
+      - Vulnerability scanners and monitoring systems
+      - A service that is down, being retried on one port (excluded by the different-port condition)
+    tuning:
+      - Exclude authorised scanners by source address.
+    response:
+      - Isolate the host if unexpected and check it for compromise.
+
+  - id: DET-047
+    name: Very long DNS label (possible tunnelling)
+    category: Command and Control
+    platforms: [network, windows]
+    rules: ["100901", "100902"]
+    attack:
+      - {technique: T1071.004, tactic: command-and-control}
+      - {technique: T1572, tactic: command-and-control}
+    description: >-
+      DNS tunnels put data inside host names, which produces unusually long labels.
+    objective: Detect data or commands carried over DNS.
+    telemetry:
+      - Zeek dns.log
+      - Sysmon Event ID 22 (DNS query) on Windows
+    data_source: Zeek; Sysmon
+    logic: A query containing a label of 40 or more letters, digits, "-" or "_".
+    sigma_note: >-
+      No Sigma rule. Finding a label of 40 or more characters needs a regular expression
+      (`(^|\.)[A-Za-z0-9_-]{40,}\.` on Zeek's `query` and Sysmon's `QueryName`). Sigma has
+      the `re` modifier for this, but the lab's converter (`soclab sigma`) does not
+      translate regular expressions, so a Sigma version could not be converted or tested
+      here.
+    sequence:
+      - A client resolves encoded names
+      - Zeek or Sysmon records each query
+    investigation:
+      - Look at the parent domain, query volume and types (TXT, NULL).
+      - Identify the process making the queries.
+    false_positives:
+      - Content delivery and security products that encode identifiers in names
+    tuning:
+      - Exclude known vendor domains by suffix.
+    tuning_history:
+      - >-
+        Test design - one record raises one rule, so the long-label simulation now uses a domain that is not on the indicator list.
+    response:
+      - Block the parent domain at DNS and investigate the client.
+
+  - id: DET-048
+    name: DNS query for a known indicator domain
+    category: Command and Control
+    platforms: [network, windows]
+    rules: ["100903", "100904"]
+    attack:
+      - {technique: T1071.004, tactic: command-and-control}
+    description: >-
+      A query for a domain on the lab's indicator list (soclab-c2.test, a reserved name
+      used only by the simulations).
+    objective: Show indicator matching on DNS.
+    telemetry:
+      - Zeek dns.log
+      - Sysmon Event ID 22
+    data_source: Zeek; Sysmon
+    logic: The queried name is soclab-c2.test or any sub-domain of it.
+    sequence:
+      - A client looks up the indicator
+    investigation:
+      - Identify the client and process; look for connections to the answered address.
+    false_positives:
+      - Analysts looking up indicators during an investigation
+    tuning:
+      - Real use needs a maintained indicator list; the lab rule holds one name.
+    response:
+      - Block the domain, isolate the client and investigate.
+
+  - id: DET-049
+    name: Laboratory network signature matched
+    category: Command and Control
+    platforms: [network]
+    rules: ["100905"]
+    attack:
+      - {technique: T1071.001, tactic: command-and-control}
+    description: >-
+      A Suricata alert from the lab's own signatures (SIDs 1000001-1000099), which match
+      only lab markers.
+    objective: Prove that signature detections reach the SIEM and can be correlated.
+    telemetry:
+      - Suricata EVE alert events
+    data_source: Suricata
+    logic: An EVE alert whose signature ID is in the 1000000-1000099 range.
+    sigma_note: >-
+      No Sigma rule. Rule 100905 selects Suricata alerts (built-in rule 86601) whose
+      signature ID is in the range 1000000-1000099 (pattern `^10000\d{2}$`). The lab's
+      converter (`soclab sigma`) has no Suricata log source and translates neither numeric
+      comparisons (`gte`, `lte`) nor regular expressions, so a Sigma version could not be
+      converted or tested here.
+    sequence:
+      - Traffic matches a signature
+      - Suricata writes an alert to eve.json
+    investigation:
+      - Read the signature, both addresses and the community ID; pivot to Zeek with it.
+    false_positives:
+      - Only deliberate tests, since the signatures match lab markers
+    tuning:
+      - For real environments add Emerging Threats Open and tune by signature.
+    response:
+      - Follow the command-and-control playbook for the client host.
+
+  - id: DET-050
+    name: Connection on a port used by attack tools
+    category: Command and Control
+    platforms: [network, windows]
+    rules: ["100906", "100907"]
+    attack:
+      - {technique: T1571, tactic: command-and-control}
+    description: >-
+      Outbound connections to 1337, 4444, 5555, 6666, 9001 or 31337, common defaults of
+      offensive tools and reverse shells.
+    objective: Catch unconfigured tooling.
+    telemetry:
+      - Zeek conn.log (established or closed connections)
+      - Sysmon Event ID 3 (network connection) on Windows
+    data_source: Zeek; Sysmon
+    logic: A connection with data exchanged (or a reset after it) to one of those ports.
+    sequence:
+      - A client connects to the port
+    investigation:
+      - Identify the destination and the process. Check transferred volume and timing.
+    false_positives:
+      - Legitimate software using these ports (some development servers and databases)
+    tuning:
+      - Exclude known services by destination address and port together.
+    response:
+      - Block the destination and investigate the client.
+
+  - id: DET-051
+    name: Large outbound transfer
+    category: Exfiltration
+    platforms: [network]
+    rules: ["100920"]
+    attack:
+      - {technique: T1048, tactic: exfiltration}
+    description: One connection sent 10 MB or more to an address outside private ranges.
+    objective: Detect bulk data leaving the network.
+    telemetry:
+      - Zeek conn.log (orig_bytes)
+    data_source: Zeek
+    logic: >-
+      orig_bytes of at least 10,000,000 (eight digits) with a destination that is not
+      RFC 1918 or loopback. The record is written when the connection ends.
+    sigma_note: >-
+      No Sigma rule. Rule 100920 needs a numeric threshold and an address-range exclusion:
+      `orig_bytes` of at least 10,000,000 to a destination outside the private and
+      loopback ranges. Sigma has the `gte` and `cidr` modifiers for these, but the lab's
+      converter (`soclab sigma`) translates neither, so a Sigma version could not be
+      converted or tested here.
+    sequence:
+      - A large upload
+      - Zeek writes the connection record with byte counts
+    investigation:
+      - Identify the data owner, destination and process. Check for archives created earlier (DET-053).
+    false_positives:
+      - Backups and cloud synchronisation
+    tuning:
+      - Exclude approved backup destinations; adjust the digit threshold for your links.
+    tuning_history:
+      - >-
+        wazuh-logtest - byte counts above 2147483647 decode with a decimal part, which the pattern missed; fixed.
+    response:
+      - Block the destination, preserve flow records and follow the exfiltration playbook.
+      - Many small transfers below the threshold are not detected.
+
+  - id: DET-052
+    name: Large HTTP upload
+    category: Exfiltration
+    platforms: [network]
+    rules: ["100921"]
+    attack:
+      - {technique: T1048.003, tactic: exfiltration}
+    description: An HTTP POST or PUT body of 1 MB or more to an external server.
+    objective: Detect exfiltration over unencrypted web requests.
+    telemetry:
+      - Zeek http.log (request_body_len)
+    data_source: Zeek
+    logic: >-
+      POST or PUT with request_body_len of at least 1,000,000 to a destination outside
+      private ranges. Only unencrypted HTTP is visible.
+    sigma_note: >-
+      No Sigma rule. Rule 100921 needs a numeric threshold and an address-range exclusion:
+      a POST or PUT with `request_body_len` of at least 1,000,000 to a destination outside
+      the private ranges. Sigma has the `gte` and `cidr` modifiers for these, but the
+      lab's converter (`soclab sigma`) translates neither, so a Sigma version could not be
+      converted or tested here.
+    sequence:
+      - A web upload
+      - Zeek records the request
+    investigation:
+      - Read host and URI; identify the user and process.
+    false_positives:
+      - Legitimate uploads to web applications
+    tuning:
+      - Exclude approved hosts.
+    tuning_history:
+      - >-
+        wazuh-logtest - byte counts above 2147483647 decode with a decimal part, which the pattern missed; fixed.
+    response:
+      - Block the host, find what was sent.
+
+  - id: DET-053
+    name: Password-protected archive created
+    category: Exfiltration
+    platforms: [windows]
+    rules: ["100922"]
+    attack:
+      - {technique: T1560.001, tactic: collection}
+    description: >-
+      Attackers archive data with a password before sending it, so inspection cannot see
+      inside.
+    objective: Detect staging before exfiltration.
+    telemetry:
+      - Sysmon Event ID 1, with CommandLine
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: 7-Zip or RAR with an add command and a password switch (-p or -hp).
+    sequence:
+      - Files are collected
+      - An archiver is run with a password
+    investigation:
+      - Identify the source files and archive location; look for a later upload.
+    false_positives:
+      - Users or scripts that encrypt backups
+    tuning:
+      - Exclude known backup scripts by parent and path.
+    response:
+      - Preserve the archive, identify the data and block upload routes.

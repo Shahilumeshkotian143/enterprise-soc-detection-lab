@@ -1,0 +1,112 @@
+id: HUNT-019
+name: Large outbound transfers and uploads
+platform: network
+hypothesis: >-
+  Before or during extortion, attackers copy data out of the network, usually to one
+  external address in a short time, over HTTP(S) or another protocol. If so, Zeek shows an
+  internal host sending far more bytes to one external destination than it receives, or
+  HTTP POST or PUT requests with large bodies.
+objective: >-
+  Rank internal-to-external destinations by bytes sent, with bytes received and the longest
+  connection, and list the largest HTTP uploads.
+attack:
+  - {technique: T1048, tactic: exfiltration}
+  - {technique: T1048.003, tactic: exfiltration}
+  - {technique: T1041, tactic: exfiltration}
+telemetry:
+  - Zeek conn.log (orig_bytes = bytes sent by the source, resp_bytes = bytes sent back, duration) and http.log (method, host, uri, request_body_len), forwarded to the manager as JSON.
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - terms: {data.zeek_log: [conn, http]}
+        - prefix: {data.src_ip: "10.10.20."}
+      must_not:
+        - prefix: {data.dest_ip: "10.10.20."}
+        - prefix: {data.dest_ip: "224."}
+        - prefix: {data.dest_ip: "239."}
+        - prefix: {data.dest_ip: "255."}
+        - prefix: {data.dest_ip: "ff0"}
+  aggs:
+    destinations_by_bytes_sent:
+      filter: {term: {data.zeek_log: conn}}
+      aggs:
+        destinations:
+          multi_terms:
+            terms:
+              - {field: data.src_ip}
+              - {field: data.dest_ip}
+              - {field: data.dest_port}
+            size: 15
+            order: {bytes_sent: desc}
+          aggs:
+            bytes_sent:
+              sum:
+                script:
+                  lang: painless
+                  source: "doc['data.orig_bytes'].size() == 0 ? 0 : Long.parseLong(doc['data.orig_bytes'].value)"
+            bytes_received:
+              sum:
+                script:
+                  lang: painless
+                  source: "doc['data.resp_bytes'].size() == 0 ? 0 : Long.parseLong(doc['data.resp_bytes'].value)"
+            longest_seconds:
+              max:
+                script:
+                  lang: painless
+                  source: "doc['data.duration'].size() == 0 ? 0 : Double.parseDouble(doc['data.duration'].value)"
+    http_uploads:
+      filter:
+        bool:
+          filter:
+            - term: {data.zeek_log: http}
+            - terms: {data.method: [POST, PUT]}
+      aggs:
+        uploads:
+          multi_terms:
+            terms:
+              - {field: data.src_ip}
+              - {field: data.host}
+              - {field: data.uri}
+            size: 15
+            order: {largest_body: desc}
+          aggs:
+            largest_body:
+              max:
+                script:
+                  lang: painless
+                  source: "doc['data.request_body_len'].size() == 0 ? 0 : Long.parseLong(doc['data.request_body_len'].value)"
+            user_agents: {terms: {field: data.user_agent, size: 3}}
+explanation: >-
+  The search keeps Zeek connection and HTTP records from lab hosts to external addresses
+  (no multicast or broadcast). Zeek writes numbers as text in these records, so small
+  Painless scripts convert orig_bytes, resp_bytes, duration and request_body_len to numbers
+  before they are added up or compared. The first table ranks source, destination and port
+  by the total bytes the internal host sent; a destination that received much more than it
+  sent back is the exfiltration shape. The second table lists HTTP POST and PUT requests by
+  the size of the largest request body.
+expected_findings: >-
+  Normally: backups and file-sharing services to known destinations, and uploads that are
+  small compared with downloads. If the hypothesis is true: tens of megabytes or more to an
+  unknown external address in a short time, or a single very large HTTP upload.
+investigation:
+  - Identify the destination (owner, reputation, whether the organisation uses it).
+  - Find the process and user on the source host that sent the data, and which files they read just before.
+  - Estimate what was sent (size, time) and start the data breach process if it is confirmed.
+false_positives:
+  - Backups, software builds and uploads to collaboration services.
+  - Video calls and screen sharing (large but two-way).
+recommended_rule: >-
+  Covered by DET-051 (large outbound transfer) and DET-052 (large HTTP upload).
+related_detections: [DET-051, DET-052]
+reviewed_run: '2026-12-23T16:01:03Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 258 events. The one large
+  transfer is 10.10.20.20 -> 203.0.113.50 POST /upload, five times, each a 12,000,000-byte body
+  (curl/8.5.0) - about 60 MB in all to port 80 - the ATK-012 data-upload simulation. The
+  by-bytes view also shows the small ATK-013 beacon flows to port 4444 and a little DNS to port
+  53. Every byte went to the lab sim server; there was no real exfiltration.
+outcome: >-
+  Executed on real traffic; the one large outbound transfer is the ATK-012 simulation to the lab
+  sim server. No new rule: the exfiltration detections cover this shape.

@@ -1,0 +1,21 @@
+title: Audit policy or event log configuration tampering - audit policy changed
+id: d76e7537-24e0-5153-8fa2-ed1cf717692f
+status: experimental
+description: Turning off audit categories or event channels blinds later detections. Lab detection DET-021.
+references:
+- https://attack.mitre.org/techniques/T1685/001/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.defense-impairment
+- attack.t1685.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4719
+  condition: selection
+falsepositives:
+- Group Policy refreshes and planned hardening produce 4719
+level: high

@@ -1,0 +1,98 @@
+id: HUNT-004
+name: Windows account creation, privileged group changes and special privileges
+platform: windows
+hypothesis: >-
+  An attacker who has gained administrative rights keeps access by creating or enabling an
+  account and adding it, or an existing account, to a privileged group. If so, Security
+  events 4720, 4722, 4728, 4732 or 4756 show changes made by an unexpected account, and
+  Event ID 4672 shows special privileges for accounts that should not have them.
+objective: >-
+  List who created or enabled accounts, who changed which privileged groups and which
+  accounts received special privileges at logon, so each change can be matched to a change
+  request.
+attack:
+  - {technique: T1136.001, tactic: persistence}
+  - {technique: T1136.002, tactic: persistence}
+  - {technique: T1098.007, tactic: privilege-escalation}
+  - {technique: T1078.002, tactic: privilege-escalation}
+telemetry:
+  - Security Event IDs 4720 (account created) and 4722 (account enabled).
+  - Security Event IDs 4728, 4732 and 4756 (member added to a global, local or universal security group).
+  - Security Event ID 4672 (special privileges assigned to a new logon) with PrivilegeList.
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {location: EventChannel}
+        - terms: {data.win.system.eventID: ["4720", "4722", "4728", "4732", "4756", "4672"]}
+  aggs:
+    event_types:
+      terms: {field: data.win.system.eventID, size: 10}
+    changes_by_actor:
+      filter: {terms: {data.win.system.eventID: ["4720", "4722", "4728", "4732", "4756"]}}
+      aggs:
+        actors:
+          terms: {field: data.win.eventdata.subjectUserName, size: 20}
+          aggs:
+            event_ids: {terms: {field: data.win.system.eventID, size: 5}}
+            accounts_or_groups: {terms: {field: data.win.eventdata.targetUserName, size: 5}}
+            members_added: {terms: {field: data.win.eventdata.memberName, size: 5}}
+    groups_changed:
+      filter: {terms: {data.win.system.eventID: ["4728", "4732", "4756"]}}
+      aggs:
+        group_member:
+          multi_terms:
+            terms:
+              - {field: data.win.eventdata.targetUserName}
+              - {field: data.win.eventdata.memberName}
+              - {field: data.win.eventdata.subjectUserName}
+            size: 25
+    special_privileges:
+      filter: {term: {data.win.system.eventID: "4672"}}
+      aggs:
+        accounts:
+          terms: {field: data.win.eventdata.subjectUserName, size: 20}
+          aggs:
+            privileges: {terms: {field: data.win.eventdata.privilegeList, size: 3}}
+explanation: >-
+  The search keeps the account and group change events and the special-privilege logon
+  event. "Changes by actor" groups the changes by the account that made them
+  (SubjectUserName), with the accounts or groups changed (TargetUserName; for group events
+  this is the group) and the members added (MemberName). "Groups changed" lists each
+  group, member and actor once. "Special privileges" lists the accounts that received
+  privileges such as SeDebugPrivilege at logon; administrators and service accounts are
+  expected, ordinary users are not.
+expected_findings: >-
+  Normally a small number of changes made by the identity management system or named
+  administrators, matching change requests. If the hypothesis is true: an account created
+  and added to Domain Admins or Administrators by an unusual actor, or special privileges
+  for an account that is not an administrator.
+investigation:
+  - Match every change to a change request or a ticket; ask the actor if there is none.
+  - For a new privileged member, check where and when that account logged on afterwards.
+  - Check whether the actor's own logon was normal (source, time, method).
+  - Remove unauthorised members and disable unauthorised accounts after preserving the evidence.
+false_positives:
+  - Identity management and onboarding processes that create accounts and add groups.
+  - Administrators doing planned work; service accounts receiving special privileges at every logon.
+recommended_rule: >-
+  Covered by DET-016 (member added to a privileged group), DET-017 (account created),
+  DET-018 (new account added to a privileged group in the same session) and DET-019
+  (sensitive privileges for a non-administrator).
+related_detections: [DET-016, DET-017, DET-018, DET-019]
+reviewed_run: '2026-12-23T16:00:56Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 977 events, now with real
+  corp-ws01 account activity. Event types: 4672 (special privileges at logon) 829, 4728 (added
+  to a global/domain group) 55, 4720 (account created) 50, 4722 (account enabled) 25, 4732
+  (added to a local group) 18. The real corp-ws01 entries are 4720/4732 from the live
+  ATK-015/017 cases and the 2026-12-23 Atomic Red Team account tests (T1136.001 #5/#4/#8, each
+  created then removed); 4672 is dominated by socadmin's own elevated SSH logons (labctl). The
+  4728/4722 are the synthetic DET-019 domain cases (corp-ws01 is a workgroup, so it has no 4728
+  of its own). Every created account was short-lived and removed; none remains (confirmed on the
+  host after the Atomic run).
+outcome: >-
+  Executed on real and synthetic data. The account creations and group additions all trace to
+  the lab's own tests and automation and were cleaned up. No new rule: DET-016/017/018/019 cover
+  these.

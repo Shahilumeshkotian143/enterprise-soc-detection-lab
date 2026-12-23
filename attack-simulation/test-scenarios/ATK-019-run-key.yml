@@ -1,0 +1,57 @@
+id: ATK-019
+name: Run key value that starts PowerShell
+platforms: [windows]
+host: >-
+  corp-ws01 (10.10.20.101, Windows 11 Enterprise Evaluation, Sysmon and the Wazuh agent);
+  the commands are sent over SSH from the computer that manages the lab.
+objective: >-
+  Show that an autorun registry value, which starts a program at every logon and is one of
+  the oldest persistence methods on Windows, is detected when it is written.
+attack:
+  - T1547.001
+prerequisites:
+  - >-
+    corp-ws01 running with Sysmon (the lab configuration records registry changes under
+    ...\CurrentVersion\Run) and its Wazuh agent connected.
+  - The lab marker C:\ProgramData\soclab\lab-host; the command exits with code 3 without it.
+expected_behaviour: >-
+  New-ItemProperty writes the value soclab-w06 under
+  HKLM\Software\Microsoft\Windows\CurrentVersion\Run with the data powershell.exe -NoProfile
+  -Command Write-Output soclab-w06. It would run at the next logon; the cleanup removes it
+  before any logon. Sysmon records Event ID 13 (registry value set); the manager raises
+  DET-012 (rule 100203: a value under a Run, RunOnce, RunServices or Policies\Explorer\Run
+  key whose data names a script host such as PowerShell, cmd, wscript or mshta, a
+  user-writable folder such as AppData, Temp or Users\Public, or a URL).
+telemetry:
+  - Sysmon Event ID 13 (registry value set) for ...\CurrentVersion\Run.
+troubleshooting:
+  - problem: No alert.
+    fix: >-
+      Check that the lab Sysmon configuration is loaded (sysmon64 -c shows the rules) and
+      includes the Run keys; a default configuration may not record them.
+  - problem: The value is still there after the run.
+    fix: >-
+      Remove it with Remove-ItemProperty, or run Clear-LabTest.ps1, which also removes
+      soclab- Run values made after its baseline.
+atomic:
+  - technique: T1547.001
+    test: 1
+    name: "Reg Key Run"
+    guid: e55be3fd-3521-4610-9d1a-e210e42dcf05
+    executor: command_prompt
+    platform: windows
+    comparison: >-
+      Writes a Run value for the current user (HKCU) with reg.exe, pointing to
+      C:\Path\AtomicRedTeam.exe. That path names no script host, user-writable folder or
+      URL, so by reading rule 100203 it would not alert: a blind spot for programs in
+      unusual folders (NOT TESTED).
+  - technique: T1547.001
+    test: 3
+    name: "PowerShell Registry RunOnce"
+    guid: eb44f842-0457-4ddc-9b92-c4caa144ac42
+    executor: powershell
+    platform: windows
+    comparison: >-
+      Writes an HKLM RunOnce value that would start PowerShell and download a script from
+      GitHub at the next logon; the lab's value only prints a word and is removed before any
+      logon.

@@ -1,0 +1,28 @@
+title: Connection on a port used by attack tools - attack tool port (Sysmon)
+id: e0fa0406-95ba-533e-ac52-e1df308b322e
+status: experimental
+description: Outbound connections to 1337, 4444, 5555, 6666, 9001 or 31337, common defaults of offensive
+  tools and reverse shells. Lab detection DET-050.
+references:
+- https://attack.mitre.org/techniques/T1571/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.command-and-control
+- attack.t1571
+logsource:
+  product: windows
+  category: network_connection
+detection:
+  selection:
+    DestinationPort:
+    - 1337
+    - 4444
+    - 5555
+    - 6666
+    - 9001
+    - 31337
+  condition: selection
+falsepositives:
+- Legitimate software using these ports (some development servers and databases)
+level: medium

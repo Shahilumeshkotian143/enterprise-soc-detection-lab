@@ -1,0 +1,944 @@
+{
+  "attack_version": "20.1",
+  "domain": "enterprise-attack",
+  "techniques": [
+    {
+      "technique": "T1003.001",
+      "name": "OS Credential Dumping: LSASS Memory",
+      "tactics": [
+        "credential-access"
+      ],
+      "detections": [
+        {
+          "id": "DET-025",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-026",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1003.002",
+      "name": "OS Credential Dumping: Security Account Manager",
+      "tactics": [
+        "credential-access"
+      ],
+      "detections": [
+        {
+          "id": "DET-026",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1003.003",
+      "name": "OS Credential Dumping: NTDS",
+      "tactics": [
+        "credential-access"
+      ],
+      "detections": [
+        {
+          "id": "DET-026",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1016",
+      "name": "System Network Configuration Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "detections": [
+        {
+          "id": "DET-031",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1021",
+      "name": "Remote Services",
+      "tactics": [
+        "lateral-movement"
+      ],
+      "detections": [
+        {
+          "id": "DET-038",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1021.001",
+      "name": "Remote Services: Remote Desktop Protocol",
+      "tactics": [
+        "lateral-movement"
+      ],
+      "detections": [
+        {
+          "id": "DET-037",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1021.002",
+      "name": "Remote Services: SMB/Windows Admin Shares",
+      "tactics": [
+        "lateral-movement"
+      ],
+      "detections": [
+        {
+          "id": "DET-033",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-034",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1021.006",
+      "name": "Remote Services: Windows Remote Management",
+      "tactics": [
+        "lateral-movement"
+      ],
+      "detections": [
+        {
+          "id": "DET-035",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1027.010",
+      "name": "Obfuscated Files or Information: Command Obfuscation",
+      "tactics": [
+        "stealth"
+      ],
+      "detections": [
+        {
+          "id": "DET-005",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1033",
+      "name": "System Owner/User Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "detections": [
+        {
+          "id": "DET-031",
+          "status": "VALIDATED"
+        },
+        {
+          "id": "DET-041",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1046",
+      "name": "Network Service Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "detections": [
+        {
+          "id": "DET-032",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1047",
+      "name": "Windows Management Instrumentation",
+      "tactics": [
+        "execution"
+      ],
+      "detections": [
+        {
+          "id": "DET-036",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1048",
+      "name": "Exfiltration Over Alternative Protocol",
+      "tactics": [
+        "exfiltration"
+      ],
+      "detections": [
+        {
+          "id": "DET-051",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1048.003",
+      "name": "Exfiltration Over Alternative Protocol: Exfiltration Over Unencrypted Non-C2 Protocol",
+      "tactics": [
+        "exfiltration"
+      ],
+      "detections": [
+        {
+          "id": "DET-052",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1049",
+      "name": "System Network Connections Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "detections": [
+        {
+          "id": "DET-041",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1053.003",
+      "name": "Scheduled Task/Job: Cron",
+      "tactics": [
+        "persistence"
+      ],
+      "detections": [
+        {
+          "id": "DET-043",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1053.005",
+      "name": "Scheduled Task/Job: Scheduled Task",
+      "tactics": [
+        "persistence",
+        "execution"
+      ],
+      "detections": [
+        {
+          "id": "DET-011",
+          "status": "VALIDATED"
+        },
+        {
+          "id": "DET-055",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1059.001",
+      "name": "Command and Scripting Interpreter: PowerShell",
+      "tactics": [
+        "execution"
+      ],
+      "detections": [
+        {
+          "id": "DET-005",
+          "status": "VALIDATED"
+        },
+        {
+          "id": "DET-006",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-054",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1059.003",
+      "name": "Command and Scripting Interpreter: Windows Command Shell",
+      "tactics": [
+        "execution"
+      ],
+      "detections": [
+        {
+          "id": "DET-010",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1059.004",
+      "name": "Command and Scripting Interpreter: Unix Shell",
+      "tactics": [
+        "execution"
+      ],
+      "detections": [
+        {
+          "id": "DET-040",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1059.005",
+      "name": "Command and Scripting Interpreter: Visual Basic",
+      "tactics": [
+        "execution"
+      ],
+      "detections": [
+        {
+          "id": "DET-007",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1069.002",
+      "name": "Permission Groups Discovery: Domain Groups",
+      "tactics": [
+        "discovery"
+      ],
+      "detections": [
+        {
+          "id": "DET-030",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1071.001",
+      "name": "Application Layer Protocol: Web Protocols",
+      "tactics": [
+        "command-and-control"
+      ],
+      "detections": [
+        {
+          "id": "DET-049",
+          "status": "VALIDATED"
+        },
+        {
+          "id": "DET-054",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-056",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1071.004",
+      "name": "Application Layer Protocol: DNS",
+      "tactics": [
+        "command-and-control"
+      ],
+      "detections": [
+        {
+          "id": "DET-047",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-048",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1078",
+      "name": "Valid Accounts",
+      "tactics": [
+        "initial-access"
+      ],
+      "detections": [
+        {
+          "id": "DET-028",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1078.002",
+      "name": "Valid Accounts: Domain Accounts",
+      "tactics": [
+        "privilege-escalation",
+        "stealth"
+      ],
+      "detections": [
+        {
+          "id": "DET-019",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-038",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1082",
+      "name": "System Information Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "detections": [
+        {
+          "id": "DET-031",
+          "status": "VALIDATED"
+        },
+        {
+          "id": "DET-041",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1087.002",
+      "name": "Account Discovery: Domain Account",
+      "tactics": [
+        "discovery"
+      ],
+      "detections": [
+        {
+          "id": "DET-030",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1098.004",
+      "name": "Account Manipulation: SSH Authorized Keys",
+      "tactics": [
+        "persistence"
+      ],
+      "detections": [
+        {
+          "id": "DET-043",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1098.007",
+      "name": "Account Manipulation: Additional Local or Domain Groups",
+      "tactics": [
+        "privilege-escalation"
+      ],
+      "detections": [
+        {
+          "id": "DET-016",
+          "status": "VALIDATED"
+        },
+        {
+          "id": "DET-018",
+          "status": "VALIDATED"
+        },
+        {
+          "id": "DET-042",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1105",
+      "name": "Ingress Tool Transfer",
+      "tactics": [
+        "command-and-control"
+      ],
+      "detections": [
+        {
+          "id": "DET-002",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-006",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-008",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-044",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1110.001",
+      "name": "Brute Force: Password Guessing",
+      "tactics": [
+        "credential-access"
+      ],
+      "detections": [
+        {
+          "id": "DET-027",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-028",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-039",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1110.003",
+      "name": "Brute Force: Password Spraying",
+      "tactics": [
+        "credential-access"
+      ],
+      "detections": [
+        {
+          "id": "DET-004",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1136.001",
+      "name": "Create Account: Local Account",
+      "tactics": [
+        "persistence"
+      ],
+      "detections": [
+        {
+          "id": "DET-017",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-018",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1136.002",
+      "name": "Create Account: Domain Account",
+      "tactics": [
+        "persistence"
+      ],
+      "detections": [
+        {
+          "id": "DET-017",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-018",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1140",
+      "name": "Deobfuscate/Decode Files or Information",
+      "tactics": [
+        "stealth"
+      ],
+      "detections": [
+        {
+          "id": "DET-008",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1197",
+      "name": "BITS Jobs",
+      "tactics": [
+        "stealth"
+      ],
+      "detections": [
+        {
+          "id": "DET-008",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1204.002",
+      "name": "User Execution: Malicious File",
+      "tactics": [
+        "execution"
+      ],
+      "detections": [
+        {
+          "id": "DET-001",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-003",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1218.005",
+      "name": "System Binary Proxy Execution: Mshta",
+      "tactics": [
+        "stealth"
+      ],
+      "detections": [
+        {
+          "id": "DET-007",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1218.010",
+      "name": "System Binary Proxy Execution: Regsvr32",
+      "tactics": [
+        "stealth"
+      ],
+      "detections": [
+        {
+          "id": "DET-009",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1218.011",
+      "name": "System Binary Proxy Execution: Rundll32",
+      "tactics": [
+        "stealth"
+      ],
+      "detections": [
+        {
+          "id": "DET-009",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1482",
+      "name": "Domain Trust Discovery",
+      "tactics": [
+        "discovery"
+      ],
+      "detections": [
+        {
+          "id": "DET-030",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1505.003",
+      "name": "Server Software Component: Web Shell",
+      "tactics": [
+        "persistence"
+      ],
+      "detections": [
+        {
+          "id": "DET-010",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1543.002",
+      "name": "Create or Modify System Process: Systemd Service",
+      "tactics": [
+        "persistence"
+      ],
+      "detections": [
+        {
+          "id": "DET-043",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1543.003",
+      "name": "Create or Modify System Process: Windows Service",
+      "tactics": [
+        "persistence"
+      ],
+      "detections": [
+        {
+          "id": "DET-014",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1546.003",
+      "name": "Event Triggered Execution: Windows Management Instrumentation Event Subscription",
+      "tactics": [
+        "persistence"
+      ],
+      "detections": [
+        {
+          "id": "DET-015",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1547.001",
+      "name": "Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder",
+      "tactics": [
+        "persistence"
+      ],
+      "detections": [
+        {
+          "id": "DET-012",
+          "status": "VALIDATED"
+        },
+        {
+          "id": "DET-013",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1548.003",
+      "name": "Abuse Elevation Control Mechanism: Sudo and Sudo Caching",
+      "tactics": [
+        "privilege-escalation"
+      ],
+      "detections": [
+        {
+          "id": "DET-046",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1558.003",
+      "name": "Steal or Forge Kerberos Tickets: Kerberoasting",
+      "tactics": [
+        "credential-access"
+      ],
+      "detections": [
+        {
+          "id": "DET-029",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1560.001",
+      "name": "Archive Collected Data: Archive via Utility",
+      "tactics": [
+        "collection"
+      ],
+      "detections": [
+        {
+          "id": "DET-053",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1566.001",
+      "name": "Phishing: Spearphishing Attachment",
+      "tactics": [
+        "initial-access"
+      ],
+      "detections": [
+        {
+          "id": "DET-003",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1569.002",
+      "name": "System Services: Service Execution",
+      "tactics": [
+        "execution"
+      ],
+      "detections": [
+        {
+          "id": "DET-034",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1571",
+      "name": "Non-Standard Port",
+      "tactics": [
+        "command-and-control"
+      ],
+      "detections": [
+        {
+          "id": "DET-050",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1572",
+      "name": "Protocol Tunneling",
+      "tactics": [
+        "command-and-control"
+      ],
+      "detections": [
+        {
+          "id": "DET-047",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1685",
+      "name": "Disable or Modify Tools",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "detections": [
+        {
+          "id": "DET-022",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-024",
+          "status": "PARTIALLY VALIDATED"
+        },
+        {
+          "id": "DET-045",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1685.001",
+      "name": "Disable or Modify Tools: Disable or Modify Windows Event Log",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "detections": [
+        {
+          "id": "DET-021",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1685.004",
+      "name": "Disable or Modify Tools: Disable or Modify Linux Audit System Log",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "detections": [
+        {
+          "id": "DET-045",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1685.005",
+      "name": "Disable or Modify Tools: Clear Windows Event Logs",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "detections": [
+        {
+          "id": "DET-020",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    },
+    {
+      "technique": "T1685.006",
+      "name": "Disable or Modify Tools: Clear Linux or Mac System Logs",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "detections": [
+        {
+          "id": "DET-045",
+          "status": "VALIDATED"
+        }
+      ],
+      "status": "VALIDATED"
+    },
+    {
+      "technique": "T1686.003",
+      "name": "Disable or Modify System Firewall: Windows Host Firewall",
+      "tactics": [
+        "defense-impairment"
+      ],
+      "detections": [
+        {
+          "id": "DET-023",
+          "status": "PARTIALLY VALIDATED"
+        }
+      ],
+      "status": "PARTIALLY VALIDATED"
+    }
+  ]
+}

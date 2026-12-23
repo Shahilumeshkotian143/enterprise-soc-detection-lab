@@ -1,0 +1,46 @@
+title: PowerShell downloads and executes remote content
+id: 292c5907-c7f1-551f-9a33-96310581648b
+status: experimental
+description: A "download cradle" fetches code from the network and runs it without saving a file first.
+  Script block logging sees the code even when the command line was encoded. Lab detection DET-006.
+references:
+- https://attack.mitre.org/techniques/T1059/001/
+- https://attack.mitre.org/techniques/T1105/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.execution
+- attack.t1059.001
+- attack.command-and-control
+- attack.t1105
+logsource:
+  product: windows
+  category: ps_script
+detection:
+  selection_run:
+    ScriptBlockText|contains:
+    - IEX
+    - Invoke-Expression
+  selection_fetch:
+  - ScriptBlockText|contains:
+    - DownloadString
+    - DownloadData
+    - Invoke-WebRequest
+    - Invoke-RestMethod
+    - Net.WebClient
+    - ' iwr '
+    - '(iwr '
+    - ' irm '
+    - '(irm '
+  - ScriptBlockText|startswith:
+    - 'iwr '
+    - 'irm '
+  selection_file:
+    ScriptBlockText|contains|all:
+    - DownloadFile(
+    - Start-Process
+  condition: (selection_run and selection_fetch) or selection_file
+falsepositives:
+- Administrators using one-line installers (for example package manager bootstrap scripts)
+- Configuration management scripts that fetch and dot-source modules
+level: critical

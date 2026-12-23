@@ -1,0 +1,55 @@
+{
+  "timestamp": "2026-12-22T14:24:04.300+0000",
+  "rule": {
+    "level": 10,
+    "description": "DET-039: SSH brute force from 10.10.20.5",
+    "id": "100801",
+    "mitre": {
+      "id": [
+        "T1110.001"
+      ],
+      "tactic": [
+        "Credential Access"
+      ],
+      "technique": [
+        "Password Guessing"
+      ]
+    },
+    "frequency": 6,
+    "firedtimes": 1,
+    "mail": false,
+    "groups": [
+      "soclab",
+      "linux",
+      "attack_credential_access",
+      "authentication_failures",
+      "soclab_bruteforce"
+    ]
+  },
+  "agent": {
+    "id": "001",
+    "name": "corp-lnx01",
+    "ip": "10.10.20.20"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949444.31632169",
+  "previous_output": "Dec 22 14:24:02 corp-lnx01 sshd[29434]: Invalid user soclab-guess5 from 10.10.20.5 port 53472\nDec 22 14:24:01 corp-lnx01 sshd[29432]: Invalid user soclab-guess4 from 10.10.20.5 port 53462\nDec 22 14:24:00 corp-lnx01 sshd[29430]: Invalid user soclab-guess3 from 10.10.20.5 port 56166\nDec 22 14:23:59 corp-lnx01 sshd[29428]: Invalid user soclab-guess2 from 10.10.20.5 port 56150\nDec 22 14:23:58 corp-lnx01 sshd[29426]: Invalid user soclab-guess1 from 10.10.20.5 port 56146",
+  "full_log": "Dec 22 14:24:04 corp-lnx01 sshd[29436]: Invalid user soclab-guess6 from 10.10.20.5 port 53480",
+  "predecoder": {
+    "program_name": "sshd",
+    "timestamp": "Dec 22 14:24:04",
+    "hostname": "corp-lnx01"
+  },
+  "decoder": {
+    "parent": "sshd",
+    "name": "sshd"
+  },
+  "data": {
+    "srcip": "10.10.20.5",
+    "srcport": "53480",
+    "srcuser": "soclab-guess6"
+  },
+  "location": "journald"
+}

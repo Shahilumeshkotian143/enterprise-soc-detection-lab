@@ -1,0 +1,69 @@
+{
+  "timestamp": "2026-12-22T14:26:52.414+0000",
+  "rule": {
+    "level": 13,
+    "description": "DET-045: Log file deleted or truncated",
+    "id": "100862",
+    "firedtimes": 1,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "linux",
+      "attack_defense_impairment"
+    ]
+  },
+  "agent": {
+    "id": "001",
+    "name": "corp-lnx01",
+    "ip": "10.10.20.20"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949612.31797866",
+  "full_log": "type=SYSCALL msg=audit(1797949610.810:22248): arch=c000003e syscall=59 success=yes exit=0 a0=5a834d2fd600 a1=5a834d2fdca0 a2=5a834d2e76f0 a3=5a834d2fdca0 items=2 ppid=30339 pid=30347 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=338 comm=\"truncate\" exe=\"/usr/bin/truncate\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949610.810:22248): argc=4 a0=\"truncate\" a1=\"-s\" a2=\"0\" a3=\"/var/log/soclab-atk008.log\" type=CWD msg=audit(1797949610.810:22248): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949610.810:22248): item=0 name=\"/usr/bin/truncate\" inode=1953 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949610.810:22248): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949610.810:22248): proctitle=7472756E63617465002D730030002F7661722F6C6F672F736F636C61622D61746B3030382E6C6F67",
+  "decoder": {
+    "parent": "auditd",
+    "name": "auditd"
+  },
+  "data": {
+    "audit": {
+      "type": "SYSCALL",
+      "id": "22248",
+      "arch": "c000003e",
+      "syscall": "59",
+      "success": "yes",
+      "exit": "0",
+      "ppid": "30339",
+      "pid": "30347",
+      "auid": "1000",
+      "uid": "0",
+      "gid": "0",
+      "euid": "0",
+      "suid": "0",
+      "fsuid": "0",
+      "egid": "0",
+      "sgid": "0",
+      "fsgid": "0",
+      "tty": "(none)",
+      "session": "338",
+      "command": "truncate",
+      "exe": "/usr/bin/truncate",
+      "key": "soclab_exec",
+      "execve": {
+        "argc": "4",
+        "a0": "truncate",
+        "a1": "-s",
+        "a2": "0",
+        "a3": "/var/log/soclab-atk008.log"
+      },
+      "cwd": "/home/socadmin",
+      "file": {
+        "name": "/usr/bin/truncate",
+        "inode": "1953",
+        "mode": "0100755"
+      }
+    }
+  },
+  "location": "/var/log/audit/audit.log"
+}

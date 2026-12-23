@@ -1,0 +1,25 @@
+[project]
+name = "soclab"
+dynamic = ["version"]
+description = "Toolkit for the Enterprise SOC Detection and Threat Detection Engineering Lab"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0"]
+
+[project.scripts]
+soclab = "soclab.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "" = "scripts/python" }
+packages = ["soclab"]
+
+[tool.setuptools.dynamic]
+version = { attr = "soclab.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/integration"]
+pythonpath = ["scripts/python", "infrastructure/virtualbox", "tests/detection-validation", "tests/static-analysis", "attack-simulation/atomic-red-team"]
+addopts = "-p no:cacheprovider"

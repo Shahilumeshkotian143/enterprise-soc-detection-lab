@@ -1,0 +1,139 @@
+id: HUNT-008
+name: Windows log clearing and changes to auditing, Defender, the firewall and Sysmon
+platform: windows
+hypothesis: >-
+  Attackers reduce what defenders can see before or after acting: they clear event logs,
+  switch off audit categories, weaken Microsoft Defender, switch off the firewall or stop
+  Sysmon. If so, the events those changes produce, or the commands that make them, are in
+  the archives (unless the change also stopped the events from being sent, which is itself
+  a gap to look for).
+objective: >-
+  List every log clearing, audit policy change, Defender change, Sysmon state or
+  configuration change and firewall or logging command in the window, by host and actor.
+attack:
+  - {technique: T1685.005, tactic: defense-impairment}
+  - {technique: T1685.001, tactic: defense-impairment}
+  - {technique: T1685, tactic: defense-impairment}
+telemetry:
+  - Security Event ID 1102 (the audit log was cleared) and System Event ID 104 (a log file was cleared).
+  - Security Event ID 4719 (system audit policy was changed).
+  - Microsoft Defender Operational Event IDs 5001 (real-time protection disabled) and 5007 (configuration changed).
+  - Sysmon Event IDs 4 (Sysmon service state changed) and 16 (Sysmon configuration changed).
+  - Sysmon Event ID 1 command lines of auditpol, wevtutil, netsh and the Defender PowerShell cmdlets.
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {location: EventChannel}
+        - bool:
+            minimum_should_match: 1
+            should:
+              - terms: {data.win.system.eventID: ["1102", "4719", "5001", "5007"]}
+              - bool:
+                  filter:
+                    - term: {data.win.system.eventID: "104"}
+                    - term: {data.win.system.channel: System}
+              - bool:
+                  filter:
+                    - terms: {data.win.system.eventID: ["4", "16"]}
+                    - term: {data.win.system.channel: Microsoft-Windows-Sysmon/Operational}
+              - bool:
+                  filter:
+                    - term: {data.win.system.eventID: "1"}
+                    - bool:
+                        minimum_should_match: 1
+                        should:
+                          - wildcard: {data.win.eventdata.commandLine: {value: "*auditpol*", case_insensitive: true}}
+                          - wildcard: {data.win.eventdata.commandLine: {value: "*wevtutil*", case_insensitive: true}}
+                          - wildcard: {data.win.eventdata.commandLine: {value: "*clear-eventlog*", case_insensitive: true}}
+                          - wildcard: {data.win.eventdata.commandLine: {value: "*advfirewall*", case_insensitive: true}}
+                          - wildcard: {data.win.eventdata.commandLine: {value: "*set-netfirewallprofile*", case_insensitive: true}}
+                          - wildcard: {data.win.eventdata.commandLine: {value: "*set-mppreference*", case_insensitive: true}}
+                          - wildcard: {data.win.eventdata.commandLine: {value: "*add-mppreference*", case_insensitive: true}}
+                          - wildcard: {data.win.eventdata.commandLine: {value: "*sysmon*-u*", case_insensitive: true}}
+  aggs:
+    changes:
+      filters:
+        filters:
+          security_log_cleared_1102: {term: {data.win.system.eventID: "1102"}}
+          system_log_cleared_104: {term: {data.win.system.eventID: "104"}}
+          audit_policy_changed_4719: {term: {data.win.system.eventID: "4719"}}
+          defender_realtime_off_5001: {term: {data.win.system.eventID: "5001"}}
+          defender_configuration_5007: {term: {data.win.system.eventID: "5007"}}
+          sysmon_state_4: {term: {data.win.system.eventID: "4"}}
+          sysmon_configuration_16: {term: {data.win.system.eventID: "16"}}
+          commands: {term: {data.win.system.eventID: "1"}}
+    hosts:
+      terms: {field: data.win.system.computer, size: 20}
+      aggs:
+        event_ids: {terms: {field: data.win.system.eventID, size: 8}}
+    audit_policy_changes:
+      filter: {term: {data.win.system.eventID: "4719"}}
+      aggs:
+        changes:
+          multi_terms:
+            terms:
+              - {field: data.win.eventdata.subjectUserName}
+              - {field: data.win.eventdata.category}
+              - {field: data.win.eventdata.auditPolicyChanges}
+            size: 10
+    defender_changes:
+      filter: {term: {data.win.system.eventID: "5007"}}
+      aggs:
+        new_values: {terms: {field: data.win.eventdata.newValue, size: 10}}
+    sysmon_changes:
+      filter: {terms: {data.win.system.eventID: ["4", "16"]}}
+      aggs:
+        states: {terms: {field: data.win.eventdata.state, size: 5}}
+        configurations: {terms: {field: data.win.eventdata.configuration, size: 5}}
+    commands:
+      filter: {term: {data.win.system.eventID: "1"}}
+      aggs:
+        command_lines:
+          multi_terms:
+            terms:
+              - {field: data.win.eventdata.user}
+              - {field: data.win.eventdata.commandLine}
+            size: 20
+explanation: >-
+  The search keeps the events that a change to logging or protection produces, plus the
+  process starts of the tools used to make such changes. "Changes" counts each kind; the
+  other tables give the details an analyst needs: who changed which audit category and how,
+  which Defender settings changed (exclusions are the usual target), whether Sysmon stopped
+  or its configuration changed, and the exact commands. A host that produced none of these
+  events but stopped sending events at the same time is the other thing to look for (a
+  telemetry gap, see Get-LabHealth.ps1 and telemetry_check.py).
+expected_findings: >-
+  Normally: Defender configuration changes from updates and policy, Sysmon configuration
+  updates during maintenance, and no log clearing at all. If the hypothesis is true: a
+  Security log clearing, audit categories switched off, a Defender exclusion for a user
+  folder, Sysmon stopped, or firewall profiles switched off, by an account that does not
+  normally administer the host.
+investigation:
+  - Treat a log clearing as an incident, and first collect what remains (copies already forwarded to the SIEM, other logs on the host) before anything else changes.
+  - Identify the account and session that made the change and what it did before and after.
+  - Restore the setting (audit policy, Defender, firewall, Sysmon) and confirm events flow again.
+false_positives:
+  - Administrators clearing logs on test machines; Sysmon and Defender configuration updates by deployment tools.
+recommended_rule: >-
+  Covered by DET-020 (Security log cleared), DET-021 (audit policy or event log
+  configuration tampering), DET-022 (Defender protection weakened), DET-023 (firewall being
+  disabled) and DET-024 (Sysmon stopped or reconfigured). Recommended addition (not
+  implemented): System Event ID 104 for the other logs, which DET-020 does not cover.
+related_detections: [DET-020, DET-021, DET-022, DET-023, DET-024]
+reviewed_run: '2026-12-23T16:00:58Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 294 events. corp-ws01
+  supplies 198: Defender configuration changes (5007) 112, Sysmon config/process (ID 1) 70,
+  audit-policy changes (4719) 8, and 'a log was cleared' (104) 8. The 104 events are the ATK-020
+  live case clearing its own test log - each message reads 'The soclab-w07 log file was cleared'
+  - not the System or Security log, which were not cleared (checked on the manager). The 4719
+  are ATK-020's auditpol on/off of one subcategory. The 5007 are Defender's own definition and
+  setting updates (benign and high-volume - the allow-list item here). The synthetic set adds
+  1102 (Security log cleared, DET-020), 5001 (Defender real-time off, DET-022), and Sysmon state
+  4 / config 16. No real Defender disable or real log clear occurred.
+outcome: >-
+  Executed on real and synthetic data. The only real 'log cleared' is the ATK-020 test log; real
+  Defender and Sysmon were not disabled. The benign 5007 volume is the allow-list item. No new
+  rule: DET-020/021/022/023/024 cover tampering.

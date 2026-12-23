@@ -1,0 +1,112 @@
+{
+  "playbook": "PB-008",
+  "parameters": {
+    "remote_ip": {"default": "203.0.113.50", "description": "address of the suspected command-and-control server"}
+  },
+  "queries": [
+    {
+      "id": "PB-008-Q1",
+      "title": "Command-and-control detections by local computer and remote address",
+      "purpose": "Scope: laboratory network signatures (DET-049), attack-tool ports (DET-050), the endpoint-plus-network correlation (DET-056), PowerShell followed by a connection (DET-054) and tool downloads (DET-002, DET-008).",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"terms": {"rule.id": ["100905", "100906", "100907", "101100", "101005", "100102", "100113", "100114"]}},
+        "aggs": {
+          "detections": {"terms": {"field": "rule.id", "size": 10}},
+          "local_addresses": {"terms": {"field": "data.src_ip", "size": 10}},
+          "remote_addresses": {"terms": {"field": "data.dest_ip", "size": 10}},
+          "signatures": {"terms": {"field": "data.alert.signature", "size": 10}},
+          "correlated_assets": {"terms": {"field": "data.asset", "size": 5}},
+          "windows_computers": {"terms": {"field": "data.win.system.computer", "size": 10}}
+        }
+      }
+    },
+    {
+      "id": "PB-008-Q2",
+      "title": "Every connection between the lab and the remote address, hour by hour",
+      "purpose": "Zeek connection logs in both directions: which computers opened connections (a local computer, or the address itself for replies such as ICMP), on which ports, how much they sent, and when. Connections spread evenly over many hours suggest automated beaconing; bursts suggest single actions.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"filter": [
+          {"term": {"data.zeek_log": "conn"}},
+          {"bool": {"minimum_should_match": 1, "should": [
+            {"term": {"data.dest_ip": "{{remote_ip}}"}},
+            {"term": {"data.src_ip": "{{remote_ip}}"}}
+          ]}}
+        ]}},
+        "aggs": {
+          "sources": {"terms": {"field": "data.src_ip", "size": 10},
+            "aggs": {"ports": {"terms": {"field": "data.dest_port", "size": 10}},
+                     "bytes_sent": {"sum": {"script": {"lang": "painless", "source": "doc['data.orig_bytes'].size() == 0 ? 0 : Long.parseLong(doc['data.orig_bytes'].value)"}}}}},
+          "per_hour": {"date_histogram": {"field": "timestamp", "fixed_interval": "1h", "min_doc_count": 1}},
+          "connection_states": {"terms": {"field": "data.conn_state", "size": 5}},
+          "first_seen": {"min": {"field": "timestamp"}},
+          "last_seen": {"max": {"field": "timestamp"}}
+        }
+      }
+    },
+    {
+      "id": "PB-008-Q3",
+      "title": "Network signatures that matched traffic to or from the address",
+      "purpose": "Suricata alerts involving the address, by signature and direction. Signatures describe the content (a known user agent, a known file, a marker URI) where Zeek only describes the connection.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"filter": [
+          {"term": {"data.event_type": "alert"}},
+          {"bool": {"minimum_should_match": 1, "should": [
+            {"term": {"data.dest_ip": "{{remote_ip}}"}},
+            {"term": {"data.src_ip": "{{remote_ip}}"}}
+          ]}}
+        ]}},
+        "aggs": {
+          "signatures": {"terms": {"field": "data.alert.signature", "size": 10},
+            "aggs": {"directions": {"multi_terms": {"terms": [{"field": "data.src_ip"}, {"field": "data.dest_ip"}], "size": 3}}}},
+          "first_seen": {"min": {"field": "timestamp"}},
+          "last_seen": {"max": {"field": "timestamp"}}
+        }
+      }
+    },
+    {
+      "id": "PB-008-Q4",
+      "title": "HTTP requests to the address: methods, paths and user agents",
+      "purpose": "Zeek HTTP logs. A fixed path requested again and again (a check-in), an unusual user agent, or POST requests (data going out) describe what the program on the local computer was doing.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"filter": [
+          {"term": {"data.zeek_log": "http"}},
+          {"term": {"data.dest_ip": "{{remote_ip}}"}}
+        ]}},
+        "aggs": {
+          "requests": {"multi_terms": {"terms": [{"field": "data.method"}, {"field": "data.uri"}], "size": 10},
+            "aggs": {"user_agents": {"terms": {"field": "data.user_agent", "size": 3}},
+                     "status_codes": {"terms": {"field": "data.status_code", "size": 3}}}},
+          "local_computers": {"terms": {"field": "data.src_ip", "size": 10}}
+        }
+      }
+    },
+    {
+      "id": "PB-008-Q5",
+      "title": "Which Windows program connected to the address",
+      "purpose": "Sysmon Event ID 3 names the process behind each connection, which the network sensor cannot see. Linux servers in the lab do not record network connections per process, so for them the investigation continues on the server (see the playbook).",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"filter": [
+          {"term": {"data.win.system.channel": "Microsoft-Windows-Sysmon/Operational"}},
+          {"term": {"data.win.system.eventID": "3"}},
+          {"term": {"data.win.eventdata.destinationIp": "{{remote_ip}}"}}
+        ]}},
+        "aggs": {
+          "programs": {"terms": {"field": "data.win.eventdata.image", "size": 10},
+            "aggs": {"computers": {"terms": {"field": "data.win.system.computer", "size": 3}},
+                     "accounts": {"terms": {"field": "data.win.eventdata.user", "size": 3}},
+                     "ports": {"terms": {"field": "data.win.eventdata.destinationPort", "size": 5}}}}
+        }
+      }
+    }
+  ]
+}

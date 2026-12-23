@@ -1,0 +1,39 @@
+id: ATK-006
+name: SSH key added to root's authorized_keys
+platforms: [linux]
+host: corp-lnx01 (10.10.20.20, Wazuh agent with real-time file integrity monitoring).
+script: atk-006-authorized-keys.sh
+objective: >-
+  Show that a new key in an authorized_keys file, which gives its owner password-less SSH
+  access, is detected as soon as the file changes.
+attack:
+  - T1098.004
+prerequisites:
+  - >-
+    corp-lnx01 running with the lab marker /etc/soclab-lab-host, its Wazuh agent connected,
+    and real-time file integrity monitoring of /root/.ssh (agent group configuration
+    infrastructure/wazuh/agent-groups/linux/agent.conf).
+expected_behaviour: >-
+  The script makes a key pair in a temporary folder, appends the public key (comment
+  soclab-atk006) to /root/.ssh/authorized_keys and deletes the private key at once, so the
+  added key cannot be used. File integrity monitoring reports the change; the manager raises
+  DET-043 rule 100841.
+telemetry:
+  - Wazuh file integrity monitoring (syscheck) events for /root/.ssh/authorized_keys.
+troubleshooting:
+  - problem: No alert.
+    fix: >-
+      Check that the path is monitored in real time in the agent's ossec.conf (syscheck);
+      without real time, the change is only seen at the next scheduled scan.
+  - problem: The key is still in the file after the run.
+    fix: Run the script with cleanup --yes; it removes lines ending in soclab-atk006.
+atomic:
+  - technique: T1098.004
+    test: 1
+    name: "Modify SSH Authorized Keys"
+    guid: 342cc723-127c-4d3a-8292-9c0c6b4ecadc
+    executor: sh
+    platform: linux
+    comparison: >-
+      Rewrites the current user's authorized_keys with its own content (a change without a
+      new key); the lab appends a new, unusable key to root's file.

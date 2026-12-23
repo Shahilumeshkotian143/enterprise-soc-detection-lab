@@ -1,0 +1,112 @@
+id: HUNT-005
+name: Rare Windows parent and child process pairs
+platform: windows
+hypothesis: >-
+  Malicious documents, dropped programs and exploited services start shells and script
+  hosts from parents that normally never start them (an Office program starting
+  PowerShell, a program in Downloads starting cmd.exe). If so, such parent and child pairs
+  are rare in Sysmon process creation events and appear at the bottom of a frequency count.
+objective: >-
+  Count every parent and child program pair in the window, rarest first, and list the
+  shells and script hosts whose parent is an Office program, a browser, a web or WMI
+  server process, or a program in a user folder.
+attack:
+  - {technique: T1059, tactic: execution}
+  - {technique: T1204.002, tactic: execution}
+telemetry:
+  - Sysmon Event ID 1 (process creation) with Image, ParentImage, CommandLine and User.
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {location: EventChannel}
+        - term: {data.win.system.eventID: "1"}
+  aggs:
+    rarest_pairs:
+      multi_terms:
+        terms:
+          - {field: data.win.eventdata.parentImage}
+          - {field: data.win.eventdata.image}
+        size: 25
+        order: {_count: asc}
+    shells_from_unusual_parents:
+      filter:
+        bool:
+          filter:
+            - bool:
+                minimum_should_match: 1
+                should:
+                  - wildcard: {data.win.eventdata.image: {value: "*cmd.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.image: {value: "*powershell.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.image: {value: "*pwsh.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.image: {value: "*wscript.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.image: {value: "*cscript.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.image: {value: "*mshta.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.image: {value: "*rundll32.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.image: {value: "*regsvr32.exe", case_insensitive: true}}
+            - bool:
+                minimum_should_match: 1
+                should:
+                  - wildcard: {data.win.eventdata.parentImage: {value: "*winword.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.parentImage: {value: "*excel.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.parentImage: {value: "*powerpnt.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.parentImage: {value: "*outlook.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.parentImage: {value: "*msedge.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.parentImage: {value: "*chrome.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.parentImage: {value: "*firefox.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.parentImage: {value: "*w3wp.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.parentImage: {value: "*wmiprvse.exe", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.parentImage: {value: "*users*", case_insensitive: true}}
+                  - wildcard: {data.win.eventdata.parentImage: {value: "*temp*", case_insensitive: true}}
+      aggs:
+        pairs:
+          multi_terms:
+            terms:
+              - {field: data.win.eventdata.parentImage}
+              - {field: data.win.eventdata.image}
+            size: 20
+          aggs:
+            hosts: {terms: {field: data.win.system.computer, size: 3}}
+            example: {top_hits: {size: 1, sort: [{timestamp: asc}], _source: [data.win.eventdata.commandLine]}}
+explanation: >-
+  The search keeps all Sysmon process creation events. "Rarest pairs" counts each
+  combination of parent and child program and shows the least common first; a pair seen
+  once or twice in a large environment is worth reading. "Shells from unusual parents"
+  narrows this to command shells, PowerShell, script hosts and the signed binaries that
+  attackers use to load code (rundll32, regsvr32, mshta), started by Office programs,
+  browsers, the IIS worker (w3wp.exe), the WMI provider host (wmiprvse.exe) or any program in
+  a user or temporary folder. Paths are matched without backslashes because the indexer
+  stores Windows paths with doubled backslashes.
+expected_findings: >-
+  Normally the rare pairs are installers and updaters, and the unusual-parent list is empty
+  or holds known plug-ins. If the hypothesis is true: Office or a browser starting a shell
+  or script host, or a program from Downloads or Temp starting cmd.exe or PowerShell.
+investigation:
+  - Read the child's command line (the example column) and the parent's own process creation event.
+  - For an Office parent, find the document that was open (Sysmon Event ID 11 file creations and the email or download it came from).
+  - Look for network connections and new files from the child process (Sysmon Event IDs 3 and 11).
+  - Isolate the host if the chain is confirmed malicious, after collecting volatile evidence.
+false_positives:
+  - Office add-ins and macros used for business that start helper programs.
+  - Developers' tools and installers running from user folders.
+recommended_rule: >-
+  Covered in part by DET-001 (program launched from a user download or temporary folder),
+  DET-003 (Office application started a script interpreter), DET-009 (regsvr32 or rundll32
+  running untrusted code), DET-010 (web server process started a shell or discovery tool)
+  and DET-036 (WMI provider host started a shell).
+related_detections: [DET-001, DET-003, DET-009, DET-010, DET-036]
+reviewed_run: '2026-12-23T16:00:57Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 3,503 events, the largest
+  jump from real data. With corp-ws01 now sending Sysmon process events, the rarest parent/child
+  pairs are almost all benign Windows background activity: Microsoft Edge's updater
+  (MicrosoftEdgeUpdate.exe -> setup.exe -> wermgr.exe) and Windows Defender (MsMpEng.exe ->
+  MpCmdRun.exe, taskkill.exe, mofcomp.exe). Each is a singleton because every update or scan
+  spawns a slightly different path - which is exactly why a bare 'rare chain' hunt needs an
+  allow-list of known updaters. The synthetic DET-001/003/009/010/036 anomalous chains are also
+  present. No pair pointed to an unknown program.
+outcome: >-
+  Executed on real and synthetic data. The rarest chains are benign software updates and
+  Defender, not intrusion; the finding is the allow-list such a hunt needs. No new rule: the
+  execution detections (DET-001/003/009/010/036) cover the malicious shapes.

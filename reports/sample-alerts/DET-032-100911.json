@@ -1,0 +1,65 @@
+{
+  "timestamp": "2026-12-22T14:33:31.928+0000",
+  "rule": {
+    "level": 10,
+    "description": "DET-032: Possible port scan from 10.10.20.20",
+    "id": "100911",
+    "mitre": {
+      "id": [
+        "T1046"
+      ],
+      "tactic": [
+        "Discovery"
+      ],
+      "technique": [
+        "Network Service Discovery"
+      ]
+    },
+    "frequency": 20,
+    "firedtimes": 1,
+    "mail": false,
+    "groups": [
+      "soclab",
+      "network",
+      "attack_discovery"
+    ]
+  },
+  "agent": {
+    "id": "000",
+    "name": "soc-siem01"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797950011.32111310",
+  "previous_output": "{\"ts\":\"2026-12-22T14:33:25.256552Z\",\"uid\":\"CPkRed2IMYXMBLg1vh\",\"src_ip\":\"10.10.20.20\",\"src_port\":39764,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8020,\"proto\":\"tcp\",\"duration\":1.0013580322265625e-05,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:rUEq/5bRo4Zwka5LofEPQkfKEHo=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.252772Z\",\"uid\":\"CK4bwz3IeSxvXDXzw8\",\"src_ip\":\"10.10.20.20\",\"src_port\":57538,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8019,\"proto\":\"tcp\",\"duration\":7.86781311035156e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:eO9crtgoDcs+2IYENeBzvem78Jk=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.249316Z\",\"uid\":\"CMNsQJ1BQvgELs0n5l\",\"src_ip\":\"10.10.20.20\",\"src_port\":35650,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8018,\"proto\":\"tcp\",\"duration\":1.0013580322265625e-05,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:/Q3NfLrBcJeD86SGCVXZIkAtMj0=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.246008Z\",\"uid\":\"CZlsf43VO7J1CQLSee\",\"src_ip\":\"10.10.20.20\",\"src_port\":58332,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8017,\"proto\":\"tcp\",\"duration\":9.059906005859375e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:rb2v1kRfCO2oMOcaAzWrnM5NYEk=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.242934Z\",\"uid\":\"CPg9yO2siPtNljk4D6\",\"src_ip\":\"10.10.20.20\",\"src_port\":54564,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8016,\"proto\":\"tcp\",\"duration\":1.0967254638671875e-05,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:5nzRae4tyaCP0IXutxSRRrt3+4s=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.239615Z\",\"uid\":\"CzlT6T3QccRCljqvPb\",\"src_ip\":\"10.10.20.20\",\"src_port\":54430,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8015,\"proto\":\"tcp\",\"duration\":8.106231689453125e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:/ZyNzdSqG1VywireZFVZ5B0n3Co=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.236636Z\",\"uid\":\"C2FDUU30inLux2tvjc\",\"src_ip\":\"10.10.20.20\",\"src_port\":36734,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8014,\"proto\":\"tcp\",\"duration\":7.152557373046875e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:5nwFxtGkDT8u71rM+QQSh3QPVXg=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.233570Z\",\"uid\":\"CqbKsloVa90bPDL4a\",\"src_ip\":\"10.10.20.20\",\"src_port\":43942,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8013,\"proto\":\"tcp\",\"duration\":7.86781311035156e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:uyC8e+Nk3Y9VCPYoFKpGKm86mnA=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.230592Z\",\"uid\":\"CKyVSe23a6rMBdocN\",\"src_ip\":\"10.10.20.20\",\"src_port\":44182,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8012,\"proto\":\"tcp\",\"duration\":6.9141387939453125e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:BeRhQvk4VOe5ixqvan+fQwZj2j4=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.227349Z\",\"uid\":\"C65EdA1zvjxcOBgSXf\",\"src_ip\":\"10.10.20.20\",\"src_port\":33294,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8011,\"proto\":\"tcp\",\"duration\":1.0013580322265625e-05,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:au/4B1gHkKIpTfdr79KTmCAVQ6A=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.224322Z\",\"uid\":\"CRLLZ91KOMx1kxQhd6\",\"src_ip\":\"10.10.20.20\",\"src_port\":37010,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8010,\"proto\":\"tcp\",\"duration\":6.9141387939453125e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:bKh0VhnHQNBE7axqKZunCZhQSPU=\",\"zeek_log\":\"conn\"}",
+  "full_log": "{\"ts\":\"2026-12-22T14:33:25.259607Z\",\"uid\":\"CyEDqs36TviKn3DD0c\",\"src_ip\":\"10.10.20.20\",\"src_port\":50464,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8021,\"proto\":\"tcp\",\"duration\":8.82148742675781e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:vBajxeWDVII1nb4koKkUiYuukY8=\",\"zeek_log\":\"conn\"}",
+  "decoder": {
+    "name": "json"
+  },
+  "data": {
+    "ts": "2026-12-22T14:33:25.259607Z",
+    "uid": "CyEDqs36TviKn3DD0c",
+    "src_ip": "10.10.20.20",
+    "src_port": "50464",
+    "dest_ip": "203.0.113.50",
+    "dest_port": "8021",
+    "proto": "tcp",
+    "duration": "0.000009",
+    "orig_bytes": "0",
+    "resp_bytes": "0",
+    "conn_state": "REJ",
+    "local_orig": "true",
+    "local_resp": "true",
+    "missed_bytes": "0",
+    "history": "Sr",
+    "orig_pkts": "1",
+    "orig_ip_bytes": "60",
+    "resp_pkts": "1",
+    "resp_ip_bytes": "40",
+    "ip_proto": "6",
+    "community_id": "1:vBajxeWDVII1nb4koKkUiYuukY8=",
+    "zeek_log": "conn"
+  },
+  "location": "/var/log/soclab/zeek.json"
+}

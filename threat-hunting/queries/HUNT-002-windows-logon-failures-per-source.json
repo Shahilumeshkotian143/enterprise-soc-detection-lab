@@ -1,0 +1,108 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "location": "EventChannel"
+                }
+              },
+              {
+                "terms": {
+                  "data.win.system.eventID": [
+                    "4625",
+                    "4624"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "sources": {
+      "terms": {
+        "field": "data.win.eventdata.ipAddress",
+        "size": 25
+      },
+      "aggs": {
+        "failures": {
+          "filter": {
+            "term": {
+              "data.win.system.eventID": "4625"
+            }
+          }
+        },
+        "successes": {
+          "filter": {
+            "term": {
+              "data.win.system.eventID": "4624"
+            }
+          }
+        },
+        "distinct_accounts": {
+          "cardinality": {
+            "field": "data.win.eventdata.targetUserName"
+          }
+        },
+        "accounts": {
+          "terms": {
+            "field": "data.win.eventdata.targetUserName",
+            "size": 5
+          }
+        },
+        "failure_reasons": {
+          "terms": {
+            "field": "data.win.eventdata.subStatus",
+            "size": 5
+          }
+        },
+        "logon_types": {
+          "terms": {
+            "field": "data.win.eventdata.logonType",
+            "size": 5
+          }
+        },
+        "first_seen": {
+          "min": {
+            "field": "timestamp"
+          }
+        },
+        "last_seen": {
+          "max": {
+            "field": "timestamp"
+          }
+        }
+      }
+    },
+    "failure_reasons": {
+      "filter": {
+        "term": {
+          "data.win.system.eventID": "4625"
+        }
+      },
+      "aggs": {
+        "sub_status": {
+          "terms": {
+            "field": "data.win.eventdata.subStatus",
+            "size": 10
+          }
+        }
+      }
+    }
+  }
+}

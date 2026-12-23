@@ -1,0 +1,156 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "terms": {
+                  "data.zeek_log": [
+                    "conn",
+                    "http"
+                  ]
+                }
+              },
+              {
+                "prefix": {
+                  "data.src_ip": "10.10.20."
+                }
+              }
+            ],
+            "must_not": [
+              {
+                "prefix": {
+                  "data.dest_ip": "10.10.20."
+                }
+              },
+              {
+                "prefix": {
+                  "data.dest_ip": "224."
+                }
+              },
+              {
+                "prefix": {
+                  "data.dest_ip": "239."
+                }
+              },
+              {
+                "prefix": {
+                  "data.dest_ip": "255."
+                }
+              },
+              {
+                "prefix": {
+                  "data.dest_ip": "ff0"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "connections": {
+      "filter": {
+        "term": {
+          "data.zeek_log": "conn"
+        }
+      },
+      "aggs": {
+        "destinations": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "data.src_ip"
+              },
+              {
+                "field": "data.dest_ip"
+              },
+              {
+                "field": "data.dest_port"
+              }
+            ],
+            "size": 20
+          },
+          "aggs": {
+            "minutes_with_connections": {
+              "date_histogram": {
+                "field": "timestamp",
+                "fixed_interval": "1m",
+                "min_doc_count": 1
+              }
+            },
+            "first_seen": {
+              "min": {
+                "field": "timestamp"
+              }
+            },
+            "last_seen": {
+              "max": {
+                "field": "timestamp"
+              }
+            },
+            "bytes_sent": {
+              "sum": {
+                "script": {
+                  "lang": "painless",
+                  "source": "doc['data.orig_bytes'].size() == 0 ? 0 : Long.parseLong(doc['data.orig_bytes'].value)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "http_clients": {
+      "filter": {
+        "term": {
+          "data.zeek_log": "http"
+        }
+      },
+      "aggs": {
+        "clients": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "data.src_ip"
+              },
+              {
+                "field": "data.host"
+              },
+              {
+                "field": "data.user_agent"
+              }
+            ],
+            "size": 20
+          },
+          "aggs": {
+            "methods": {
+              "terms": {
+                "field": "data.method",
+                "size": 3
+              }
+            },
+            "uris": {
+              "terms": {
+                "field": "data.uri",
+                "size": 3
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

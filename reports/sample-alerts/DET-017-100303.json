@@ -1,0 +1,87 @@
+{
+  "timestamp": "2026-12-22T14:15:08.991+0000",
+  "rule": {
+    "level": 8,
+    "description": "DET-017: Local account created: soclab-w04 by socadmin",
+    "id": "100303",
+    "mitre": {
+      "id": [
+        "T1136.001"
+      ],
+      "tactic": [
+        "Persistence"
+      ],
+      "technique": [
+        "Local Account"
+      ]
+    },
+    "firedtimes": 3,
+    "mail": false,
+    "groups": [
+      "soclab",
+      "windows",
+      "attack_persistence",
+      "soclab_account_created"
+    ]
+  },
+  "agent": {
+    "id": "002",
+    "name": "corp-ws01",
+    "ip": "10.10.20.101"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797948908.29357923",
+  "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Security-Auditing\",\"providerGuid\":\"{54849625-5478-4994-a5ba-3e3b0328c30d}\",\"eventID\":\"4720\",\"version\":\"0\",\"level\":\"0\",\"task\":\"13824\",\"opcode\":\"0\",\"keywords\":\"0x8020000000000000\",\"systemTime\":\"2026-12-22T14:15:08.4147080Z\",\"eventRecordID\":\"27895\",\"processID\":\"844\",\"threadID\":\"4160\",\"channel\":\"Security\",\"computer\":\"corp-ws01\",\"severityValue\":\"AUDIT_SUCCESS\",\"message\":\"\\\"A user account was created.\\r\\n\\r\\nSubject:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1000\\r\\n\\tAccount Name:\\t\\tsocadmin\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\tLogon ID:\\t\\t0x11ABAC7\\r\\n\\r\\nNew Account:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1015\\r\\n\\tAccount Name:\\t\\tsoclab-w04\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\r\\nAttributes:\\r\\n\\tSAM Account Name:\\tsoclab-w04\\r\\n\\tDisplay Name:\\t\\t<value not set>\\r\\n\\tUser Principal Name:\\t-\\r\\n\\tHome Directory:\\t\\t<value not set>\\r\\n\\tHome Drive:\\t\\t<value not set>\\r\\n\\tScript Path:\\t\\t<value not set>\\r\\n\\tProfile Path:\\t\\t<value not set>\\r\\n\\tUser Workstations:\\t<value not set>\\r\\n\\tPassword Last Set:\\t<never>\\r\\n\\tAccount Expires:\\t\\t<never>\\r\\n\\tPrimary Group ID:\\t513\\r\\n\\tAllowed To Delegate To:\\t-\\r\\n\\tOld UAC Value:\\t\\t0x0\\r\\n\\tNew UAC Value:\\t\\t0x15\\r\\n\\tUser Account Control:\\t\\r\\n\\t\\tAccount Disabled\\r\\n\\t\\t'Password Not Required' - Enabled\\r\\n\\t\\t'Normal Account' - Enabled\\r\\n\\tUser Parameters:\\t<value not set>\\r\\n\\tSID History:\\t\\t-\\r\\n\\tLogon Hours:\\t\\tAll\\r\\n\\r\\nAdditional Information:\\r\\n\\tPrivileges\\t\\t-\\\"\"},\"eventdata\":{\"targetUserName\":\"soclab-w04\",\"targetDomainName\":\"CORP-WS01\",\"targetSid\":\"S-1-5-21-3823632469-644568284-2299270811-1015\",\"subjectUserSid\":\"S-1-5-21-3823632469-644568284-2299270811-1000\",\"subjectUserName\":\"socadmin\",\"subjectDomainName\":\"CORP-WS01\",\"subjectLogonId\":\"0x11abac7\",\"samAccountName\":\"soclab-w04\",\"displayName\":\"%%1793\",\"homeDirectory\":\"%%1793\",\"homePath\":\"%%1793\",\"scriptPath\":\"%%1793\",\"profilePath\":\"%%1793\",\"userWorkstations\":\"%%1793\",\"passwordLastSet\":\"%%1794\",\"accountExpires\":\"%%1794\",\"primaryGroupId\":\"513\",\"oldUacValue\":\"0x0\",\"newUacValue\":\"0x15\",\"userAccountControl\":\"    %%2080    %%2082    %%2084\",\"userParameters\":\"%%1793\",\"logonHours\":\"%%1797\"}}}",
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Security-Auditing",
+        "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+        "eventID": "4720",
+        "version": "0",
+        "level": "0",
+        "task": "13824",
+        "opcode": "0",
+        "keywords": "0x8020000000000000",
+        "systemTime": "2026-12-22T14:15:08.4147080Z",
+        "eventRecordID": "27895",
+        "processID": "844",
+        "threadID": "4160",
+        "channel": "Security",
+        "computer": "corp-ws01",
+        "severityValue": "AUDIT_SUCCESS",
+        "message": "\"A user account was created.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1000\r\n\tAccount Name:\t\tsocadmin\r\n\tAccount Domain:\t\tCORP-WS01\r\n\tLogon ID:\t\t0x11ABAC7\r\n\r\nNew Account:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1015\r\n\tAccount Name:\t\tsoclab-w04\r\n\tAccount Domain:\t\tCORP-WS01\r\n\r\nAttributes:\r\n\tSAM Account Name:\tsoclab-w04\r\n\tDisplay Name:\t\t<value not set>\r\n\tUser Principal Name:\t-\r\n\tHome Directory:\t\t<value not set>\r\n\tHome Drive:\t\t<value not set>\r\n\tScript Path:\t\t<value not set>\r\n\tProfile Path:\t\t<value not set>\r\n\tUser Workstations:\t<value not set>\r\n\tPassword Last Set:\t<never>\r\n\tAccount Expires:\t\t<never>\r\n\tPrimary Group ID:\t513\r\n\tAllowed To Delegate To:\t-\r\n\tOld UAC Value:\t\t0x0\r\n\tNew UAC Value:\t\t0x15\r\n\tUser Account Control:\t\r\n\t\tAccount Disabled\r\n\t\t'Password Not Required' - Enabled\r\n\t\t'Normal Account' - Enabled\r\n\tUser Parameters:\t<value not set>\r\n\tSID History:\t\t-\r\n\tLogon Hours:\t\tAll\r\n\r\nAdditional Information:\r\n\tPrivileges\t\t-\""
+      },
+      "eventdata": {
+        "targetUserName": "soclab-w04",
+        "targetDomainName": "CORP-WS01",
+        "targetSid": "S-1-5-21-3823632469-644568284-2299270811-1015",
+        "subjectUserSid": "S-1-5-21-3823632469-644568284-2299270811-1000",
+        "subjectUserName": "socadmin",
+        "subjectDomainName": "CORP-WS01",
+        "subjectLogonId": "0x11abac7",
+        "samAccountName": "soclab-w04",
+        "displayName": "%%1793",
+        "homeDirectory": "%%1793",
+        "homePath": "%%1793",
+        "scriptPath": "%%1793",
+        "profilePath": "%%1793",
+        "userWorkstations": "%%1793",
+        "passwordLastSet": "%%1794",
+        "accountExpires": "%%1794",
+        "primaryGroupId": "513",
+        "oldUacValue": "0x0",
+        "newUacValue": "0x15",
+        "userAccountControl": "    %%2080    %%2082    %%2084",
+        "userParameters": "%%1793",
+        "logonHours": "%%1797"
+      }
+    }
+  },
+  "location": "EventChannel"
+}

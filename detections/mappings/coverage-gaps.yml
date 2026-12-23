@@ -1,0 +1,27 @@
+# Known gaps, written by hand and checked by "soclab coverage": a technique listed here
+# must not have a detection, so this file cannot drift from what is implemented.
+telemetry_gaps:
+  - One Windows endpoint (corp-ws01, Windows 11, workgroup) and no domain controller - domain-only events (Kerberos, directory changes) are tested with synthetic events only.
+  - No email gateway or web proxy logs, so phishing delivery and web categories are invisible.
+  - No cloud, SaaS, container or macOS telemetry.
+  - TLS payloads are not decrypted - only server names, certificates, sizes and timing are visible.
+  - The sensor sees only traffic that crosses its capture interface, not traffic between two hosts on the same virtual switch unless it is mirrored.
+  - Linux process auditing covers login sessions only; processes started by services are not recorded.
+  - No memory scanning or code-injection telemetry (Sysmon events 8 and 25 are collected but no lab rule uses them).
+detection_gaps:
+  - technique: T1055
+    reason: Process injection needs memory or injection telemetry that no lab rule analyses.
+  - technique: T1070.004
+    reason: File deletion by attackers is common and noisy; only deletion under /var/log is covered.
+  - technique: T1041
+    reason: Exfiltration inside the command-and-control channel is not distinguished from other traffic.
+  - technique: T1557.001
+    reason: LLMNR and NBT-NS poisoning is not monitored.
+  - technique: T1003.006
+    reason: DCSync needs directory-service access auditing (Event 4662), which is not collected.
+  - technique: T1486
+    reason: Ransomware encryption (Impact) has no detection; the lab never runs ransomware.
+  - technique: T1566.002
+    reason: Malicious links need email or proxy logs.
+  - technique: T1189
+    reason: Drive-by compromise needs browser or proxy telemetry.

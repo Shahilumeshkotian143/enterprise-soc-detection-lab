@@ -1,0 +1,22 @@
+title: WMI event subscription created
+id: 85710029-8327-58f4-a753-ed6a91779f09
+status: experimental
+description: WMI can run a command whenever an event happens. A permanent subscription (filter, consumer
+  and binding) survives reboots and hides well. Lab detection DET-015.
+references:
+- https://attack.mitre.org/techniques/T1546/003/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.persistence
+- attack.t1546.003
+logsource:
+  product: windows
+  category: wmi_event
+detection:
+  selection:
+    Operation|contains: Created
+  condition: selection
+falsepositives:
+- Some management and hardware vendor tools create subscriptions at installation
+level: high

@@ -1,0 +1,81 @@
+id: HUNT-002
+name: Windows logon failures and successes per source address
+platform: windows
+hypothesis: >-
+  Someone is guessing or spraying passwords against Windows accounts over the network. If
+  so, Security Event ID 4625 (failed logon) shows many failures from one source address,
+  against one account (guessing) or many accounts (spraying), and Event ID 4624 may show a
+  later successful logon from the same address.
+objective: >-
+  For every source address, count failed and successful logons, the accounts and hosts
+  involved and the failure reasons, so sources with many failures, many accounts, or
+  failures followed by a success stand out.
+attack:
+  - {technique: T1110.001, tactic: credential-access}
+  - {technique: T1110.003, tactic: credential-access}
+  - {technique: T1078, tactic: initial-access}
+telemetry:
+  - Security Event ID 4625 (an account failed to log on) with IpAddress, TargetUserName, LogonType, Status and SubStatus.
+  - Security Event ID 4624 (an account was successfully logged on) with the same fields.
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {location: EventChannel}
+        - terms: {data.win.system.eventID: ["4625", "4624"]}
+  aggs:
+    sources:
+      terms: {field: data.win.eventdata.ipAddress, size: 25}
+      aggs:
+        failures: {filter: {term: {data.win.system.eventID: "4625"}}}
+        successes: {filter: {term: {data.win.system.eventID: "4624"}}}
+        distinct_accounts: {cardinality: {field: data.win.eventdata.targetUserName}}
+        accounts: {terms: {field: data.win.eventdata.targetUserName, size: 5}}
+        failure_reasons: {terms: {field: data.win.eventdata.subStatus, size: 5}}
+        logon_types: {terms: {field: data.win.eventdata.logonType, size: 5}}
+        first_seen: {min: {field: timestamp}}
+        last_seen: {max: {field: timestamp}}
+    failure_reasons:
+      filter: {term: {data.win.system.eventID: "4625"}}
+      aggs:
+        sub_status: {terms: {field: data.win.eventdata.subStatus, size: 10}}
+explanation: >-
+  The search keeps Windows Security logon events 4624 and 4625 and groups them by the source
+  address (IpAddress). For each source the table shows failures, successes, how many
+  different accounts it tried and the most common accounts, failure reasons and logon types.
+  Many failures for one account suggest password guessing; few failures each for many
+  accounts suggest password spraying; any success after failures from the same source needs
+  a look. The SubStatus codes say why a logon failed: 0xC000006A is a wrong password,
+  0xC0000064 an account name that does not exist, 0xC0000234 a locked account.
+expected_findings: >-
+  Normally a few failures per day from users who mistype passwords, spread over many
+  sources. If the hypothesis is true: one source with a burst of failures (wrong passwords
+  or unknown names) against one or many accounts, possibly with a success afterwards.
+investigation:
+  - Find out what the source address is (workstation, server, VPN pool, an address outside the organisation).
+  - For a source with failures followed by a success, check what the successful logon session did next (Event IDs 4672, 4688 or Sysmon 1 with the same logon ID).
+  - Check whether the accounts tried exist; many non-existent names point to a list-based attack.
+  - Lock or reset accounts that were guessed successfully, after preserving the evidence.
+false_positives:
+  - Services or scheduled tasks that still use an old password and fail every few minutes.
+  - Users who mistype their password after a password change.
+  - Shared addresses (NAT, VPN, terminal servers) that combine many users' failures.
+recommended_rule: >-
+  Covered by DET-027 (repeated failed logons for one account), DET-004 (password spraying
+  from one source) and DET-028 (a successful logon after repeated failures). This hunt finds
+  slower attacks below their thresholds.
+related_detections: [DET-004, DET-027, DET-028]
+reviewed_run: '2026-12-23T16:00:56Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 1,262 events. The
+  failed-logon sources are still only the synthetic replay addresses (10.66.0.64-0.96) with
+  u-det* accounts, failure reason 0xc000006a (bad password) and logon type 3 (network): the
+  DET-004 password-spray and DET-027/028/038 brute-force patterns, replayed several times.
+  corp-ws01, a real endpoint, contributes no failed logons: labctl reaches it by SSH public key,
+  which succeeds (4624), so it never raises 4625. No source outside the documented test set
+  appears, and no account failed against many hosts except the planted cases.
+outcome: >-
+  Executed. All failures are synthetic replay data; the real endpoint produced none, as expected
+  for key-based management. The grouping by source, account count and failure reason works. No
+  new rule: DET-004/027/028/038 cover these.

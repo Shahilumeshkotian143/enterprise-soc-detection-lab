@@ -1,0 +1,40 @@
+id: ATK-009
+name: An account without sudo rights tries to use sudo
+platforms: [linux]
+host: corp-lnx01 (10.10.20.20, Wazuh agent).
+script: atk-009-sudo-refused.sh
+objective: >-
+  Show that an attempt to gain root rights through sudo by an account that is not allowed
+  to, a typical step after taking over an ordinary account, is detected.
+attack:
+  - T1548.003
+prerequisites:
+  - >-
+    corp-lnx01 running with the lab marker /etc/soclab-lab-host and its Wazuh agent
+    connected; the default sudoers configuration (only members of sudo may use it).
+expected_behaviour: >-
+  The script creates the account soclab-nosudo with a random one-time password, then runs
+  sudo -S -k /usr/bin/true as that account with the password. sudo refuses ("user NOT in
+  sudoers") and logs it; the manager raises DET-046 (rule 100870). Creating the account also
+  raises DET-017 (rule 100831), which the validator records as another detection.
+telemetry:
+  - sudo and useradd messages in corp-lnx01's journal, read by the Wazuh agent.
+troubleshooting:
+  - problem: The script stops with "sudo unexpectedly succeeded".
+    fix: >-
+      The sudoers configuration lets the new account use sudo (for example a rule for all
+      users). Fix sudoers before using the host for this scenario.
+  - problem: No alert.
+    fix: Search the archives for sudo messages from corp-lnx01 in the minute of the run.
+cleanup_note: cleanup deletes soclab-nosudo with its home folder; the password is never stored.
+atomic:
+  - technique: T1548.003
+    test: 1
+    name: "Sudo usage"
+    guid: 150c3a08-ee6e-48a6-aeaf-3659d24ceb4e
+    executor: sh
+    platform: linux
+    comparison: >-
+      Uses sudo successfully from an account with sudo rights (sudo -l, then reading and
+      opening /etc/sudoers in vim); the lab's account has no rights and is refused, which is
+      what DET-046 detects.

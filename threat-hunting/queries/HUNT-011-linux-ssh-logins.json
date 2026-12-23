@@ -1,0 +1,128 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "decoder.name": "sshd"
+                }
+              },
+              {
+                "bool": {
+                  "minimum_should_match": 1,
+                  "should": [
+                    {
+                      "match_phrase": {
+                        "full_log": "accepted publickey"
+                      }
+                    },
+                    {
+                      "match_phrase": {
+                        "full_log": "accepted password"
+                      }
+                    },
+                    {
+                      "match_phrase": {
+                        "full_log": "accepted keyboard-interactive"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "methods": {
+      "filters": {
+        "filters": {
+          "public_key": {
+            "match_phrase": {
+              "full_log": "accepted publickey"
+            }
+          },
+          "password": {
+            "match_phrase": {
+              "full_log": "accepted password"
+            }
+          },
+          "keyboard_interactive": {
+            "match_phrase": {
+              "full_log": "accepted keyboard-interactive"
+            }
+          }
+        }
+      }
+    },
+    "logins": {
+      "multi_terms": {
+        "terms": [
+          {
+            "field": "data.srcip"
+          },
+          {
+            "field": "data.dstuser"
+          },
+          {
+            "field": "agent.name"
+          }
+        ],
+        "size": 25
+      },
+      "aggs": {
+        "password_logins": {
+          "filter": {
+            "match_phrase": {
+              "full_log": "accepted password"
+            }
+          }
+        },
+        "first_seen": {
+          "min": {
+            "field": "timestamp"
+          }
+        },
+        "last_seen": {
+          "max": {
+            "field": "timestamp"
+          }
+        },
+        "days_seen": {
+          "date_histogram": {
+            "field": "timestamp",
+            "calendar_interval": "day",
+            "min_doc_count": 1
+          }
+        },
+        "example": {
+          "top_hits": {
+            "size": 1,
+            "sort": [
+              {
+                "timestamp": "asc"
+              }
+            ],
+            "_source": [
+              "full_log"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# Keep LF line endings in the repository and in every checkout. The shell scripts run on
+# Linux VMs, where CRLF breaks them; the PowerShell scripts were tested with LF on Windows
+# PowerShell 5.1. There are no binary files in this repository.
+* text=auto eol=lf
+*.sh    text eol=lf
+*.ps1   text eol=lf
+*.psm1  text eol=lf
+*.py    text eol=lf
+*.md    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.json  text eol=lf
+*.xml   text eol=lf
+*.csv   text eol=lf

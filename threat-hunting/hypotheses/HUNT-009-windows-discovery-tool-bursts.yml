@@ -1,0 +1,87 @@
+id: HUNT-009
+name: Bursts of Windows discovery and administration tools per host
+platform: windows
+hypothesis: >-
+  After getting a foothold, an attacker learns about the host, the user and the network
+  with built-in tools (whoami, net, nltest, systeminfo, ipconfig, tasklist, quser and
+  similar), usually several of them within a few minutes. If so, Sysmon process creation
+  events show hosts where many different such tools ran close together, often by a user who
+  never runs them.
+objective: >-
+  Rank hosts by the number of different discovery and administration tools started in the
+  window, show which tools, by whom and in how many ten-minute periods, and list how often
+  each tool ran overall.
+attack:
+  - {technique: T1082, tactic: discovery}
+  - {technique: T1016, tactic: discovery}
+  - {technique: T1033, tactic: discovery}
+  - {technique: T1087.001, tactic: discovery}
+telemetry:
+  - Sysmon Event ID 1 (process creation) with Image, CommandLine and User.
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {location: EventChannel}
+        - term: {data.win.system.eventID: "1"}
+        - regexp:
+            data.win.eventdata.image:
+              value: "(.*[^a-z0-9])?(whoami|net|net1|nltest|systeminfo|ipconfig|tasklist|quser|query|hostname|netstat|arp|route|nslookup|netsh|sc|reg|wmic|gpresult|dsquery)[.]exe"
+              case_insensitive: true
+  aggs:
+    hosts_by_distinct_tools:
+      terms: {field: data.win.system.computer, size: 20, order: {distinct_tools: desc}}
+      aggs:
+        distinct_tools: {cardinality: {field: data.win.eventdata.image}}
+        tools: {terms: {field: data.win.eventdata.image, size: 8}}
+        users: {terms: {field: data.win.eventdata.user, size: 3}}
+        ten_minute_periods: {date_histogram: {field: timestamp, fixed_interval: 10m, min_doc_count: 1}}
+    tools:
+      terms: {field: data.win.eventdata.image, size: 25}
+      aggs:
+        hosts: {cardinality: {field: data.win.system.computer}}
+explanation: >-
+  The search keeps Sysmon process starts of twenty built-in tools that both administrators
+  and attackers use to look around. The host table is sorted by the number of different
+  tools (a cardinality count of the program path), because one tool is everyday use while
+  five different tools within minutes is reconnaissance. The ten-minute column says in how
+  many ten-minute periods the tools ran: many tools in one or two periods is a burst. The
+  tools table shows how common each tool is across hosts. The program is matched by its
+  file name with a regular expression (it must match the whole path): any path, then a
+  character that is not a letter or digit (in practice the backslash before the file
+  name), then one of the twenty names and ".exe". That boundary matters: the first version
+  of this hunt used wildcards such as "*sc.exe", which also matched csc.exe, the C#
+  compiler, in the test data ("*net.exe" would equally match dotnet.exe). Renamed copies of
+  the tools are not found this way; on real Sysmon data, OriginalFileName (taken from the
+  program's version information) can be added for that.
+expected_findings: >-
+  Normally: administrators' workstations and management servers run a few of these tools
+  regularly, and other hosts rarely. If the hypothesis is true: a user workstation or server
+  where five or more different tools ran within ten minutes, by an account that does not
+  normally run them, often started from cmd.exe or PowerShell with an unusual parent.
+investigation:
+  - Read the command lines on the host in order (Sysmon Event ID 1 for that host and time) and look at the parent processes.
+  - Check whether the user is an administrator doing planned work.
+  - Look at what happened just before (logons, new programs, documents opened) and after (connections to other hosts).
+false_positives:
+  - Administrators and helpdesk staff troubleshooting a host.
+  - Inventory, monitoring and installer scripts that call these tools (the lab's own replay case names show which events are tests).
+recommended_rule: >-
+  Covered by DET-031 (burst of host discovery commands) and, for domain queries, DET-030
+  (Active Directory reconnaissance command).
+related_detections: [DET-030, DET-031]
+reviewed_run: '2026-12-23T16:00:59Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 295 events. corp-ws01 now
+  dominates with 176 real discovery-tool runs across 14 distinct tools - hostname.exe 61,
+  whoami.exe 40, net.exe/net1.exe, reg.exe, sc.exe, netstat.exe - mostly as socadmin (157), some
+  as SYSTEM (18). These are the lab's own checks, the live ATK-021 discovery burst, and the
+  2026-12-23 Atomic Red Team discovery tests (T1033 whoami, T1016 net config, T1082 systeminfo,
+  T1049 netstat, T1057 tasklist). The synthetic DET-031 cases (h-det031p/n, six tools in tight
+  bursts) remain. The ten-minute buckets show the Atomic and live runs as short spikes, not a
+  steady human cadence; every real burst is accounted for.
+outcome: >-
+  Executed on real and synthetic data. The real discovery bursts are the lab's own automation,
+  the ATK-021 case and the recorded Atomic tests. No new rule: DET-030/031 cover discovery and
+  domain enumeration.

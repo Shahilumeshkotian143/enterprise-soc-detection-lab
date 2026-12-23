@@ -1,0 +1,56 @@
+id: ATK-011
+name: "Suspicious DNS: indicator domain and a very long label"
+platforms: [network]
+host: >-
+  corp-lnx01 (10.10.20.20) sends DNS queries to the simulated internet server
+  (203.0.113.50) on soc-siem01, whose Zeek and Suricata sensors see them.
+script: atk-011-suspicious-dns.sh
+objective: >-
+  Show that DNS queries for a known indicator domain, and queries with a very long label
+  (the shape of data encoded into DNS names to tunnel it out), are detected on the network.
+attack:
+  - T1071.004
+  - T1572
+prerequisites:
+  - >-
+    Both VMs running with the lab marker; Zeek, Suricata and the lab forwarder on
+    soc-siem01; the simulated server started there (sudo ./atk-net-server.sh start).
+  - dig on corp-lnx01 (package bind9-dnsutils); the setup installs it when it is missing.
+expected_behaviour: >-
+  The script sends two queries to 203.0.113.50, which does not answer DNS: one for
+  beacon.soclab-c2.test (the lab's indicator domain, under the reserved .test suffix) and
+  one for a random 48-character label under tunnel.soclab.test. Zeek logs both when their UDP
+  flows time out, about a minute later; the manager raises DET-048 (rule 100903, indicator
+  domain), DET-047 (rule 100901, long label) and DET-049 (rule 100905, the Suricata lab
+  signature for a query for the indicator domain). The correlator also pairs the network
+  indicators with lab detections raised on corp-lnx01 in the previous 600 seconds (DET-056),
+  which the validator records as another detection when earlier tests ran on the host.
+telemetry:
+  - Zeek dns.log records on the sensor interface.
+  - Suricata EVE alerts on the sensor interface.
+troubleshooting:
+  - problem: No alert within a minute.
+    fix: >-
+      Expected: unanswered queries are logged only when Zeek's UDP flow times out. The case
+      waits up to 200 seconds.
+  - problem: DET-047 is missing.
+    fix: >-
+      The long label uses a second domain on purpose: on the indicator domain, the
+      higher-level indicator rule would report the query instead (one alert per event).
+  - problem: The setup cannot install dig.
+    fix: Install bind9-dnsutils by hand; the VM may have no package mirror access.
+cleanup_note: cleanup removes the route to 203.0.113.0/24.
+atomic:
+  - technique: T1071.004
+    test: 3
+    name: "DNS Long Domain Query"
+    guid: fef31710-223a-40ee-8462-a396d6b66978
+    executor: powershell
+    platform: windows
+    comparison: >-
+      Windows only: a script from the atomics folder sends TXT queries with long subdomains
+      under 127.0.0.1.nip.io, a public wildcard DNS name, so they leave the lab; the lab
+      sends one long label from Linux to its own simulated server.
+atomic_note: >-
+  The T1572 tests in the index install and run tunnelling tools (frpc, gost), which is not
+  comparable with a single DNS query.

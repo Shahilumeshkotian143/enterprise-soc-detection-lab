@@ -1,0 +1,41 @@
+title: Autorun registry value pointing to a script or user-writable program
+id: fa8c2e55-cb3c-5d30-ba81-8075e2c926d9
+status: experimental
+description: Values under the Run and RunOnce keys start programs at every logon. Entries that call a
+  script host or a program in a user-writable folder are suspicious. Lab detection DET-012.
+references:
+- https://attack.mitre.org/techniques/T1547/001/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.persistence
+- attack.t1547.001
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|contains:
+    - \CurrentVersion\Run\
+    - \CurrentVersion\RunOnce\
+    - \CurrentVersion\RunServices\
+    - \CurrentVersion\RunServicesOnce\
+    - \CurrentVersion\Policies\Explorer\Run\
+    Details|contains:
+    - powershell
+    - pwsh
+    - cmd.exe
+    - wscript
+    - cscript
+    - mshta
+    - rundll32
+    - regsvr32
+    - \AppData\
+    - \Temp\
+    - \Users\Public
+    - http://
+    - https://
+  condition: selection
+falsepositives:
+- Chat, cloud-sync and update programs that autostart from AppData
+level: high

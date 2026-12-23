@@ -1,0 +1,27 @@
+title: Kerberoasting - service ticket requested with RC4
+id: 0f0797b4-fd16-5257-9776-a9209e36c412
+status: experimental
+description: Attackers request service tickets encrypted with the weak RC4 cipher and crack them offline
+  to learn service account passwords. Lab detection DET-029.
+references:
+- https://attack.mitre.org/techniques/T1558/003/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.credential-access
+- attack.t1558.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+    Status: '0x0'
+  filter_accounts:
+  - ServiceName|endswith: $
+  - ServiceName: krbtgt
+  condition: selection and not filter_accounts
+falsepositives:
+- Old applications or appliances that only support RC4
+level: medium

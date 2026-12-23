@@ -1,0 +1,39 @@
+title: Executable content downloaded from the internet
+id: 2e8ec829-0ba9-5089-96e8-d5a27a90793b
+status: experimental
+description: Windows marks files that came from the internet with a hidden "Zone.Identifier" stream (the
+  Mark-of-the-Web). This fires when a runnable or container file type receives that mark. Lab detection
+  DET-002.
+references:
+- https://attack.mitre.org/techniques/T1105/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.command-and-control
+- attack.t1105
+logsource:
+  product: windows
+  category: create_stream_hash
+detection:
+  selection:
+    TargetFilename|endswith:
+    - .exe:Zone.Identifier
+    - .scr:Zone.Identifier
+    - .dll:Zone.Identifier
+    - .msi:Zone.Identifier
+    - .ps1:Zone.Identifier
+    - .bat:Zone.Identifier
+    - .cmd:Zone.Identifier
+    - .js:Zone.Identifier
+    - .jse:Zone.Identifier
+    - .vbs:Zone.Identifier
+    - .hta:Zone.Identifier
+    - .iso:Zone.Identifier
+    - .img:Zone.Identifier
+    - .lnk:Zone.Identifier
+    Contents|contains: ZoneId=3
+  condition: selection
+falsepositives:
+- Legitimate software downloads by administrators and users
+- Scripts downloaded from internal repositories that are treated as internet zone
+level: medium

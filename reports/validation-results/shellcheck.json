@@ -1,0 +1,291 @@
+{
+ "tool": "ShellCheck",
+ "version": "0.9.0",
+ "platform": "Ubuntu 24.04.5 LTS",
+ "vm": "soc-siem01",
+ "run_at_utc": "2026-12-23T15:36:07Z",
+ "command": "python tests/static-analysis/run_static_analysis.py shellcheck --state-dir <labctl state dir> --results reports/validation-results/shellcheck.json --markdown reports/validation-results/shellcheck.md",
+ "levels": [
+  "error",
+  "warning",
+  "info",
+  "style"
+ ],
+ "error_levels": [
+  "error"
+ ],
+ "files": [
+  {
+   "path": "attack-simulation/test-scenarios/atk-001-ssh-bruteforce.sh",
+   "sha256": "20620ce0b7747581ae4d03d41736b901fbf7360e09e6522b8be8426cf40dc892",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-002-local-admin.sh",
+   "sha256": "c0ee56c235c39137f5f4e1f805aebd8850e9d787d9c6fe7c616a2e28adc146df",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-003-tmp-execution.sh",
+   "sha256": "1dccc67f610dd00eec6ab514a00137a140e910534e4ecf7a867daa1cb73631ca",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-004-discovery.sh",
+   "sha256": "70e2fc3ea4c3c3c8498e8fb8d2e0171497026e9f56f26361983c16f58ff8fe03",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-005-scheduled-persistence.sh",
+   "sha256": "c623ee15be008557623932d29a05073c7f1e74adeb2151efc47147f6c87f41f6",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-006-authorized-keys.sh",
+   "sha256": "85be8f26877b594441659da7726a45d96a9970036ea70bfa0684969cfeef31ca",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-007-known-bad-file.sh",
+   "sha256": "c8c95d40840e02c8012e6d8cb3cd9e995357cd6fd57055b242ab6516a65fd7ff",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 2,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-008-logging-tamper.sh",
+   "sha256": "ed709c07095450140c7520e9f5beac1a00ef74fcd3c88441c2ab36c37482e6b6",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-009-sudo-refused.sh",
+   "sha256": "1a14bf3857ec0024108bde53dc1c990bd90ffb023df7ce5f1949c555a93300de",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-010-port-scan.sh",
+   "sha256": "1b76fa827bd6771a47ed8af8744333be28594311b982810a84007ee1325cbf22",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-011-suspicious-dns.sh",
+   "sha256": "a9b4b80f60733dff84c13be5c193148f1481a89331f0fedad61541612a927487",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-012-data-upload.sh",
+   "sha256": "70a041a1d0255802c143c84a57c5693a55688514ba1803ffe1ca129fa7fc7f75",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-013-beacon.sh",
+   "sha256": "34632ed272d7c92e971efde27d9f07beea8b775bdc22609a2a6817a1ee947b55",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/atk-net-server.sh",
+   "sha256": "ac285c42309001a0b2d6275d5ba2720a1e7abd9e9c27218e77cbc6e31a7fffb4",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "attack-simulation/test-scenarios/lib.sh",
+   "sha256": "6ba279bf519dd9e5d799a3610fb1f299824bfa2707d901e16c7e479f62bc1a56",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "infrastructure/linux/install-agent.sh",
+   "sha256": "2a228d49a3c7e7186dbe649abce27d6e3bfe92444f599e9b4cdd203017dfba4e",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "infrastructure/suricata/install-suricata.sh",
+   "sha256": "a8e914b1fc884f1304a3f6b456a8d9bcf37f31fca7af97977494826ee073289e",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "infrastructure/wazuh/configure-manager.sh",
+   "sha256": "c0bc780d7c49cdd10d06c20cfbf43102c596f2e0f3043412ee7a6deca00262ce",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "infrastructure/wazuh/deploy-detections.sh",
+   "sha256": "d91dd857696b038f379bd382e9fe7f7aa5e85ff1c999533a7e7974c8adfc1c36",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 2,
+    "style": 0
+   }
+  },
+  {
+   "path": "infrastructure/wazuh/install-sensor-services.sh",
+   "sha256": "cc0dc33ff9935ec4bcf749481ada5344b3ec3154da2d24c5326aa1811130f7eb",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "infrastructure/wazuh/install-wazuh-aio.sh",
+   "sha256": "5c297d4b7e7c4a14bedda12dcccb11c7884bd5622d4b3f3b94de5b2026d20d23",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "infrastructure/zeek/install-zeek.sh",
+   "sha256": "2cb65a0409b60e4102629b8ab8d53648b0a5ea52f6ce1626532756590488729d",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  },
+  {
+   "path": "scripts/bash/indexer-search.sh",
+   "sha256": "b86308494bfe35f50abacf49bbf5f7c398c1376ccc16e71b48983b7e7b7c711e",
+   "counts": {
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "style": 0
+   }
+  }
+ ],
+ "totals": {
+  "error": 0,
+  "warning": 0,
+  "info": 4,
+  "style": 0
+ },
+ "error_count": 0,
+ "passed": true,
+ "findings": [
+  {
+   "file": "attack-simulation/test-scenarios/atk-007-known-bad-file.sh",
+   "line": 18,
+   "column": 17,
+   "level": "info",
+   "rule": "SC2016",
+   "message": "Expressions don't expand in single quotes, use double quotes for that."
+  },
+  {
+   "file": "attack-simulation/test-scenarios/atk-007-known-bad-file.sh",
+   "line": 18,
+   "column": 53,
+   "level": "info",
+   "rule": "SC2016",
+   "message": "Expressions don't expand in single quotes, use double quotes for that."
+  },
+  {
+   "file": "infrastructure/wazuh/deploy-detections.sh",
+   "line": 63,
+   "column": 17,
+   "level": "info",
+   "rule": "SC2012",
+   "message": "Use find instead of ls to better handle non-alphanumeric filenames."
+  },
+  {
+   "file": "infrastructure/wazuh/deploy-detections.sh",
+   "line": 63,
+   "column": 69,
+   "level": "info",
+   "rule": "SC2012",
+   "message": "Use find instead of ls to better handle non-alphanumeric filenames."
+  }
+ ]
+}

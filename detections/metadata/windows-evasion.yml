@@ -1,0 +1,153 @@
+# Detection metadata: defence evasion (Windows). See windows-execution.yml for the format.
+detections:
+  - id: DET-020
+    name: Windows Security event log cleared
+    category: Defence Evasion
+    platforms: [windows]
+    rules: ["100401"]
+    attack:
+      - {technique: T1685.005, tactic: defense-impairment}
+    description: >-
+      Clearing the Security log removes evidence. It is almost never part of routine
+      operations.
+    objective: Detect evidence destruction immediately.
+    telemetry:
+      - Security Event ID 1102 (the audit log was cleared), always recorded
+    data_source: Security log
+    logic: Any Event ID 1102.
+    sequence:
+      - Someone clears the log (wevtutil, PowerShell, Event Viewer)
+      - Windows writes 1102 as the first event of the new log
+    investigation:
+      - Identify the account and logon session in the event.
+      - The events already forwarded to the SIEM survive - search them for what happened before.
+    false_positives:
+      - Log maintenance during system builds (rare; should be planned)
+    tuning:
+      - Do not suppress. Record the reason when closing.
+    tuning_history:
+      - >-
+        Replay testing - Event 1102 arrives under built-in rule 63103; the parent was corrected.
+    response:
+      - Treat as an incident unless a change record explains it; isolate and investigate.
+
+  - id: DET-021
+    name: Audit policy or event log configuration tampering
+    category: Defence Evasion
+    platforms: [windows]
+    rules: ["100402", "100403"]
+    attack:
+      - {technique: T1685.001, tactic: defense-impairment}
+    description: >-
+      Turning off audit categories or event channels blinds later detections.
+    objective: Detect attempts to stop Windows from recording activity.
+    telemetry:
+      - Security Event ID 4719 (system audit policy was changed)
+      - Sysmon Event ID 1 for auditpol.exe and wevtutil.exe
+    data_source: Security log and Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      Any 4719; or auditpol/wevtutil with /clear, /remove, cl, clear-log, sl ... /e:false,
+      /success:disable or /failure:disable.
+    sequence:
+      - The policy or channel is changed
+      - 4719 is recorded, or Sysmon records the command
+    investigation:
+      - Compare the current audit policy with the lab baseline (auditpol /get /category:*).
+      - Identify who changed it and what happened afterwards.
+    false_positives:
+      - Group Policy refreshes and planned hardening produce 4719
+    tuning:
+      - Expect 4719 during initial configuration; do not exclude permanently.
+    response:
+      - Restore the audit policy, review the account and check other hosts.
+
+  - id: DET-022
+    name: Microsoft Defender protection weakened
+    category: Defence Evasion
+    platforms: [windows]
+    rules: ["100404", "100405", "100406"]
+    attack:
+      - {technique: T1685, tactic: defense-impairment}
+    description: >-
+      Real-time protection switched off, or an exclusion added so that a folder, process
+      or file type is no longer scanned.
+    objective: Detect defences being disabled before a payload runs.
+    telemetry:
+      - Defender Event IDs 5001 (real-time protection disabled) and 5007 (configuration changed)
+      - Sysmon Event ID 1 for PowerShell Set-MpPreference and Add-MpPreference
+    data_source: Microsoft-Windows-Windows Defender/Operational and Sysmon
+    logic: >-
+      Event 5001; event 5007 whose new value is under Exclusions\Paths, Processes or
+      Extensions; or a command line that disables a protection or adds an exclusion.
+    sequence:
+      - The setting changes
+      - Defender logs the change; Sysmon records the command if PowerShell was used
+    investigation:
+      - Identify who made the change and what was excluded.
+      - Scan the excluded location and check what ran from it.
+    false_positives:
+      - Exclusions added for databases, build tools or other security products
+    tuning:
+      - Exclude approved exclusion paths by exact value.
+    response:
+      - Remove the exclusion or re-enable protection, run a full scan, investigate the account.
+
+  - id: DET-023
+    name: Windows Firewall being disabled
+    category: Defence Evasion
+    platforms: [windows]
+    rules: ["100407"]
+    attack:
+      - {technique: T1686.003, tactic: defense-impairment}
+    description: >-
+      Turning off the host firewall exposes services and helps lateral movement and
+      command and control.
+    objective: Detect the firewall being turned off by command.
+    telemetry:
+      - Sysmon Event ID 1 (netsh and PowerShell command lines)
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      "netsh advfirewall set ... state off", the legacy "netsh firewall set opmode
+      disable", or "Set-NetFirewallProfile -Enabled False".
+    sequence:
+      - The command runs
+      - Sysmon records Event ID 1
+    investigation:
+      - Confirm the firewall state and identify who ran the command.
+      - Check for new inbound connections afterwards.
+    false_positives:
+      - Troubleshooting by administrators
+    tuning:
+      - Do not suppress; ask for a ticket instead.
+    response:
+      - Re-enable the firewall (preferably enforced by Group Policy) and investigate.
+      - Changes made through the Windows UI or Group Policy are not covered by this rule.
+
+  - id: DET-024
+    name: Sysmon stopped or reconfigured
+    category: Defence Evasion
+    platforms: [windows]
+    rules: ["100408", "100409"]
+    attack:
+      - {technique: T1685, tactic: defense-impairment}
+    description: >-
+      Sysmon provides most endpoint visibility in this lab. Stopping it or loading a new
+      configuration can hide activity.
+    objective: Detect loss or change of endpoint telemetry.
+    telemetry:
+      - Sysmon Event ID 4 (service state changed) and 16 (configuration changed)
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: Event 4 with state Stopped, or any event 16 that names a configuration.
+    sequence:
+      - The service stops or the configuration is replaced
+      - Sysmon records the change before it takes effect
+    investigation:
+      - Check whether an update or configuration deployment was planned.
+      - Compare the configuration hash with the repository copy.
+    false_positives:
+      - Sysmon upgrades and planned configuration changes
+    tuning:
+      - Suppress during announced maintenance only.
+    response:
+      - Restart Sysmon with the approved configuration and review the gap.
+      - A host that stops sending events at all is covered by the agent health check, not by this rule.

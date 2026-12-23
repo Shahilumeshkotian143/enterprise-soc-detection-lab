@@ -1,0 +1,53 @@
+id: ATK-002
+name: Local account given sudo rights
+platforms: [linux]
+host: corp-lnx01 (10.10.20.20, Wazuh agent).
+script: atk-002-local-admin.sh
+objective: >-
+  Show two ways a back-door administrator appears on Linux: a new account added to the sudo
+  group, and an existing dormant system account quietly given sudo rights. The first is
+  reported by the correlation DET-018, the second by DET-042 alone.
+attack:
+  - T1136.001
+  - T1098.007
+prerequisites:
+  - >-
+    corp-lnx01 running with the lab marker /etc/soclab-lab-host and its Wazuh agent
+    connected.
+  - >-
+    The stock account games exists without sudo rights (the script refuses to touch it
+    otherwise) and the account soclab-persist does not exist.
+expected_behaviour: >-
+  LIVE-L02 creates soclab-persist (no password, so it cannot log in) and adds it to sudo.
+  useradd's message raises DET-017 (rule 100831); usermod's message is then reported as
+  DET-018 (rule 101007: the same user created within the previous 900 seconds), which
+  replaces DET-042 for that event, because Wazuh raises one alert per event. LIVE-L10 adds
+  the dormant account games to sudo, which raises DET-042 (rule 100830) on its own.
+telemetry:
+  - useradd, usermod and gpasswd messages in corp-lnx01's journal, read by the Wazuh agent.
+troubleshooting:
+  - problem: The script stops with "soclab-persist already exists; run cleanup first".
+    fix: A previous run did not clean up. Run the script with cleanup --yes, then again.
+  - problem: The script stops with "games already has sudo rights".
+    fix: >-
+      Someone gave games sudo rights outside the scenario. The script will not change it;
+      investigate that change first.
+  - problem: DET-042 is missing in LIVE-L02.
+    fix: >-
+      Expected: DET-018 (101007) replaces it for that event. LIVE-L10 is the test of DET-042.
+cleanup_note: >-
+  cleanup removes games from sudo only if the existing action made that change (it leaves a
+  marker in /run), and deletes soclab-persist with its home folder.
+atomic:
+  - technique: T1136.001
+    test: 1
+    name: "Create a user account on a Linux system"
+    guid: 40d8eabd-e394-46f6-8785-b9bfa1d011d2
+    executor: bash
+    platform: linux
+    comparison: >-
+      Creates a system account (useradd -M -N -r, default name evil_user) without adding it
+      to any privileged group; the lab scenario also gives the account sudo rights.
+atomic_note: >-
+  The index has no test for T1098.007 (Additional Local or Domain Groups), so the sudo group
+  change has no Atomic counterpart.

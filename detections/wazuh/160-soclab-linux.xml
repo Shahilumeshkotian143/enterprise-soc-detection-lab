@@ -1,0 +1,186 @@
+<!--
+  SOC lab detections: Linux (journald, auditd with the keys from
+  infrastructure/linux/audit/50-soclab.rules, and file integrity monitoring).
+  Rule IDs 100800-100899.
+-->
+<group name="soclab,linux,">
+
+  <!-- One failed SSH login, valid or invalid user. DET-039 counts these. These events
+       are reported as 100800 instead of the built-in 5710/5716. -->
+  <rule id="100800" level="5">
+    <if_sid>5710,5716</if_sid>
+    <description>SSH authentication failed from $(srcip)</description>
+    <group>authentication_failed,soclab_ssh_failure,</group>
+  </rule>
+
+  <!-- No "ignore": it would hide a second attacking address, and DET-028 depends on
+       this rule. -->
+  <rule id="100801" level="10" frequency="6" timeframe="120">
+    <if_matched_sid>100800</if_matched_sid>
+    <same_source_ip />
+    <description>DET-039: SSH brute force from $(srcip)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>attack_credential_access,authentication_failures,soclab_bruteforce,</group>
+  </rule>
+
+  <rule id="100810" level="12">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^soclab_exec$</field>
+    <field name="audit.exe" type="pcre2">^/(tmp|var/tmp|dev/shm)/</field>
+    <description>DET-040: Program executed from a world-writable directory: $(audit.exe)</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+    <group>attack_execution,</group>
+  </rule>
+
+  <rule id="100811" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^soclab_exec$</field>
+    <field name="audit.exe" type="pcre2">^/usr/bin/(bash|dash|sh|zsh|perl|python3(\.\d+)?)$</field>
+    <field name="audit.execve.a1" type="pcre2">^/(tmp|var/tmp|dev/shm)/</field>
+    <description>DET-040: Script executed from a world-writable directory: $(audit.execve.a1)</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+    <group>attack_execution,</group>
+  </rule>
+
+  <rule id="100820" level="3">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^soclab_exec$</field>
+    <field name="audit.exe" type="pcre2">^/usr/(s)?bin/(whoami|id|uname|hostname|hostnamectl|ifconfig|ip|netstat|ss|ps|w|who|last|lsof|getent)$</field>
+    <description>Linux discovery utility: $(audit.exe)</description>
+    <group>soclab_linux_discovery,</group>
+  </rule>
+
+  <!-- Tuning for DET-041. Ubuntu runs its login banner scripts (/etc/update-motd.d and
+       landscape-sysinfo) at every SSH login, and they call id, uname and who. An ordinary
+       login raised the detection without this. Those processes are root, start in "/" and
+       have no terminal; all three must be true. "sudo id" typed by a person keeps their
+       working directory, so it is still counted. Known gap: root commands run from "/"
+       without a terminal are not counted. -->
+  <rule id="100822" level="0">
+    <if_sid>100820</if_sid>
+    <field name="audit.uid" type="pcre2">^0$</field>
+    <field name="audit.cwd" type="pcre2">^/$</field>
+    <field name="audit.tty" type="pcre2">^\(none\)$</field>
+    <description>Discovery command run by a login-time script (not counted)</description>
+  </rule>
+
+  <rule id="100821" level="8" frequency="6" timeframe="60" ignore="120">
+    <if_matched_sid>100820</if_matched_sid>
+    <same_field>audit.auid</same_field>
+    <description>DET-041: Burst of discovery commands by login UID $(audit.auid)</description>
+    <mitre>
+      <id>T1082</id>
+      <id>T1033</id>
+      <id>T1049</id>
+    </mitre>
+    <group>attack_discovery,</group>
+  </rule>
+
+  <rule id="100830" level="12">
+    <if_sid>2947,2961</if_sid>
+    <description>DET-042: User added to the sudo group</description>
+    <mitre>
+      <id>T1098.007</id>
+      <id>T1098</id>
+    </mitre>
+    <group>attack_persistence,attack_privilege_escalation,soclab_privileged_group_add,</group>
+  </rule>
+
+  <rule id="100831" level="8">
+    <if_sid>5902</if_sid>
+    <description>DET-017: Linux account created</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+    <group>attack_persistence,soclab_account_created,</group>
+  </rule>
+
+  <rule id="100840" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^(soclab_cron|soclab_systemd)$</field>
+    <field name="audit.type" type="pcre2">^SYSCALL$</field>
+    <description>DET-043: Scheduled job or service definition changed: $(audit.file.name)</description>
+    <mitre>
+      <id>T1053.003</id>
+      <id>T1543.002</id>
+    </mitre>
+    <group>attack_persistence,</group>
+  </rule>
+
+  <rule id="100841" level="12">
+    <if_sid>550,554</if_sid>
+    <field name="file" type="pcre2">/\.ssh/authorized_keys$</field>
+    <description>DET-043: SSH authorized_keys changed: $(file)</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+    <group>attack_persistence,</group>
+  </rule>
+
+  <rule id="100850" level="13">
+    <if_sid>550,554</if_sid>
+    <list field="sha256" lookup="match_key">etc/lists/soclab-bad-hashes</list>
+    <description>DET-044: File with a known-bad SHA-256 written: $(file)</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <group>attack_command_and_control,</group>
+  </rule>
+
+  <!-- The DET-045 rules search the raw EXECVE record (a0="..." a1="..."), because the
+       interesting argument can be in any position. -R is not included: augenrules uses
+       "auditctl -R" every time an administrator reloads the rules. -->
+  <rule id="100860" level="13">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^soclab_exec$</field>
+    <field name="audit.exe" type="pcre2">/auditctl$</field>
+    <regex type="pcre2">\sa\d="(-D|-d|-W)"|\sa1="-e" a2="0"</regex>
+    <description>DET-045: Audit rules being disabled or removed with auditctl</description>
+    <mitre>
+      <id>T1685.004</id>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack_defense_impairment,</group>
+  </rule>
+
+  <rule id="100861" level="13">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^soclab_exec$</field>
+    <field name="audit.exe" type="pcre2">/systemctl$</field>
+    <regex type="pcre2">^(?=.*\sa\d="(stop|disable|mask|kill)")(?=.*\sa\d="(auditd|rsyslog|wazuh-agent|systemd-journald)(\.service|\.socket)?")</regex>
+    <description>DET-045: Security or logging service being stopped</description>
+    <mitre>
+      <id>T1685</id>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack_defense_impairment,</group>
+  </rule>
+
+  <rule id="100862" level="13">
+    <if_sid>80700</if_sid>
+    <field name="audit.key" type="pcre2">^soclab_exec$</field>
+    <field name="audit.exe" type="pcre2">/(rm|truncate|shred)$</field>
+    <regex type="pcre2">\sa\d="/var/log/</regex>
+    <description>DET-045: Log file deleted or truncated</description>
+    <mitre>
+      <id>T1685.006</id>
+    </mitre>
+    <group>attack_defense_impairment,</group>
+  </rule>
+
+  <rule id="100870" level="12">
+    <if_sid>5405</if_sid>
+    <description>DET-046: Account without sudo rights tried to use sudo</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>attack_privilege_escalation,</group>
+  </rule>
+
+</group>

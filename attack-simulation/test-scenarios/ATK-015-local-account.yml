@@ -1,0 +1,54 @@
+id: ATK-015
+name: Local account created on a Windows workstation
+platforms: [windows]
+host: >-
+  corp-ws01 (10.10.20.101, Windows 11 Enterprise Evaluation, Sysmon and the Wazuh agent);
+  the command is sent over SSH from the computer that manages the lab.
+objective: >-
+  Show that a new local account, which an intruder can use to come back later, is detected
+  from the Security log as soon as it is created.
+attack:
+  - T1136.001
+prerequisites:
+  - >-
+    corp-ws01 running with the lab audit policy (Set-LabLogging.ps1 turns on User Account
+    Management auditing) and its Wazuh agent connected.
+  - The lab marker C:\ProgramData\soclab\lab-host; the command exits with code 3 without it.
+  - No local account named soclab-w01 exists.
+expected_behaviour: >-
+  New-LocalUser creates soclab-w01 without a password, so it cannot be used to log on.
+  Windows writes Security Event ID 4720 (a user account was created); the manager raises
+  DET-017 (rule 100303), naming the new account and the administrator who created it.
+telemetry:
+  - Security Event ID 4720 (User Account Management auditing).
+troubleshooting:
+  - problem: No alert.
+    fix: >-
+      Check the audit policy with auditpol /get /subcategory:"User Account Management"
+      (Success must be on) and that Security events from corp-ws01 reach the manager.
+  - problem: The run fails because the account exists.
+    fix: >-
+      An earlier cleanup did not run; remove it with Remove-LocalUser -Name soclab-w01, or
+      use Clear-LabTest.ps1.
+cleanup_note: >-
+  Clear-LabTest.ps1 also removes leftover soclab- accounts that were not there when
+  Initialize-LabTest.ps1 took its baseline.
+atomic:
+  - technique: T1136.001
+    test: 5
+    name: "Create a new user in PowerShell"
+    guid: bc8be0ac-475c-4fbf-9b1d-9fffd77afbde
+    executor: powershell
+    platform: windows
+    comparison: >-
+      Practically the same command as the lab (New-LocalUser -NoPassword), with the account
+      name T1136.001_PowerShell.
+  - technique: T1136.001
+    test: 4
+    name: "Create a new user in a command prompt"
+    guid: 6657864e-0323-4206-9344-ac9cd7265a4f
+    executor: command_prompt
+    platform: windows
+    comparison: >-
+      Uses net user /add with a password on the command line; the lab's account has no
+      password.

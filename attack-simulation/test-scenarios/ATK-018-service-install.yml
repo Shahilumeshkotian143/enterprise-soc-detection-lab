@@ -1,0 +1,57 @@
+id: ATK-018
+name: Service installed with a command-line program path
+platforms: [windows]
+host: >-
+  corp-ws01 (10.10.20.101, Windows 11 Enterprise Evaluation, Sysmon and the Wazuh agent);
+  the commands are sent over SSH from the computer that manages the lab.
+objective: >-
+  Show that a new service whose program is a command line (cmd.exe /c ...), the pattern of
+  tools that run commands through the Service Control Manager, is detected when the service
+  is installed, before it ever runs.
+attack:
+  - T1543.003
+prerequisites:
+  - corp-ws01 running with its Wazuh agent connected (the System log needs no audit setting).
+  - The lab marker C:\ProgramData\soclab\lab-host; the command exits with code 3 without it.
+  - No service named soclab-w05 exists.
+expected_behaviour: >-
+  New-Service installs soclab-w05 with the program path cmd.exe /c echo soclab-w05 and
+  manual start; it is never started. The Service Control Manager writes System Event ID 7045
+  (a service was installed); the manager raises DET-014 (rule 100205: a program path that
+  names PowerShell, cmd with /c or /k, %COMSPEC%, mshta, rundll32, regsvr32, an -enc switch or
+  a user-writable folder such as AppData, Temp or Users\Public).
+telemetry:
+  - System Event ID 7045 (Service Control Manager), written without any audit setting.
+troubleshooting:
+  - problem: No alert.
+    fix: Check that System log events from corp-ws01 reach the manager (search the archives for 7045).
+  - problem: sc.exe delete reports that the service is marked for deletion.
+    fix: >-
+      A program still holds a handle to it (for example the Services console); close it and
+      the service disappears.
+cleanup_note: >-
+  Clear-LabTest.ps1 also removes leftover soclab- services that were not there when
+  Initialize-LabTest.ps1 took its baseline.
+atomic:
+  - technique: T1543.003
+    test: 3
+    name: "Service Installation PowerShell"
+    guid: 491a4af6-a521-4b74-b23b-f7b3f1ee9e77
+    executor: powershell
+    platform: windows
+    comparison: >-
+      Installs and starts a test service program shipped in the atomics folder
+      (AtomicService.exe) with New-Service and Start-Service; the lab's service would run
+      cmd.exe /c and is never started.
+  - technique: T1543.003
+    test: 2
+    name: "Service Installation CMD"
+    guid: 981e2942-e433-44e9-afc1-8c957a1496b6
+    executor: command_prompt
+    platform: windows
+    comparison: The same as test 3 with sc.exe create and sc.exe start.
+atomic_note: >-
+  T1569.002 test 1, "Execute a Command as a Service" (2382dee2-a75f-49aa-9378-f52df6ed3fb1),
+  is the closest in program path: sc.exe create with a cmd.exe /c powershell.exe command that
+  writes C:\art-marker.txt, then starts and deletes the service. Unlike the lab it starts the
+  service, which is Service Execution (T1569.002).

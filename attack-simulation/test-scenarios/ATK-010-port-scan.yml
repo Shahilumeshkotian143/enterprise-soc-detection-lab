@@ -1,0 +1,45 @@
+id: ATK-010
+name: TCP port scan of a host
+platforms: [network]
+host: >-
+  corp-lnx01 (10.10.20.20) scans the simulated internet server (203.0.113.50) on
+  soc-siem01, whose Zeek sensor sees the traffic.
+script: atk-010-port-scan.sh
+objective: >-
+  Show that one host trying many ports on another within a minute, the first step in
+  finding services to attack, is detected from network connection records alone.
+attack:
+  - T1046
+prerequisites:
+  - >-
+    Both VMs running with the lab marker; Zeek and the lab forwarder on soc-siem01; the
+    simulated server started there (sudo ./atk-net-server.sh start).
+  - >-
+    No scan by the same address in the last 60 seconds: rule 100911 is rate limited.
+expected_behaviour: >-
+  The script routes 203.0.113.0/24 through the sensor and tries TCP ports 8001 to 8040 on
+  203.0.113.50 with bash's /dev/tcp, one second at most each; all are closed. Zeek writes a
+  connection record for each attempt; the manager raises DET-032 (rule 100911: 20 rejected
+  connections from one address to different ports within 60 seconds).
+telemetry:
+  - Zeek conn.log records (connection state) on the sensor interface.
+troubleshooting:
+  - problem: No alert.
+    fix: >-
+      Check that the route to 203.0.113.0/24 goes via 10.10.20.5 during the run and that
+      Zeek is writing conn.log; records appear when connections end.
+  - problem: Alerts for ordinary traffic.
+    fix: >-
+      Many short-lived connections to different ports from one host (for example a
+      monitoring system) can look like a scan; check the source against the asset list.
+cleanup_note: cleanup removes the route to 203.0.113.0/24.
+atomic:
+  - technique: T1046
+    test: 1
+    name: "Port Scan"
+    guid: 68e907da-2539-48f6-9fc9-257a78c05540
+    executor: bash
+    platform: linux
+    comparison: >-
+      The same /dev/tcp method as the lab, but over all 65,535 ports of 192.168.1.1 by
+      default; the lab tries 40 ports of the simulated server only.

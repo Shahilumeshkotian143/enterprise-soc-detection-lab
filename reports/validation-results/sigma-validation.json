@@ -1,0 +1,2074 @@
+{
+ "environment": {
+  "run_at_utc": "2026-12-22T14:36:21Z",
+  "soclab_version": "1.0.0",
+  "sigma_sha256": "c762bdafba37a3cd2bd5ae5d2f0c16533c8345ee8490cedfb3e224d65396413a",
+  "method": "each converted Sigma query (soclab sigma) searched the archives index on the manager, restricted to the events of each recorded test case"
+ },
+ "data": {
+  "windows-replay": {
+   "source": "windows-replay.json (synthetic events)",
+   "since": "2026-12-22T14:05:50.987Z",
+   "until": "2026-12-22T14:13:08.000Z",
+   "case_window": "the case's own computer names within the run's window"
+  },
+  "linux-live": {
+   "source": "linux-live.json (real auditd and file integrity events, corp-lnx01)",
+   "since": "2026-12-22T14:22:09.898Z",
+   "until": "2026-12-22T14:27:50.885Z",
+   "case_window": "from the start of measuring to the end of the case"
+  },
+  "network-live": {
+   "source": "network-live.json (real Zeek events)",
+   "since": "2026-12-22T14:30:05.285Z",
+   "until": "2026-12-22T14:35:15.791Z",
+   "case_window": "from the start of measuring to the end of the case"
+  }
+ },
+ "summary": {
+  "rules": 49,
+  "rules_judged": 49,
+  "rules_with_failures": 0,
+  "verdicts_judged": 96,
+  "verdicts_passed": 96,
+  "verdicts_failed": 0,
+  "not_applicable": 1
+ },
+ "rules": [
+  {
+   "rule": "det-001-user-folder-execution.yml",
+   "detection": "DET-001",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-002-internet-download-motw.yml",
+   "detection": "DET-002",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-003-office-child-process.yml",
+   "detection": "DET-003",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-005-encoded-powershell.yml",
+   "detection": "DET-005",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 2,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-006-powershell-download-cradle.yml",
+   "detection": "DET-006",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-007-script-host-user-path.yml",
+   "detection": "DET-007",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-008a-certutil-download-decode.yml",
+   "detection": "DET-008",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-008b-bitsadmin-transfer.yml",
+   "detection": "DET-008",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-009a-regsvr32-remote-script.yml",
+   "detection": "DET-009",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-009b-rundll32-user-path.yml",
+   "detection": "DET-009",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-010-web-server-child.yml",
+   "detection": "DET-010",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-011a-scheduled-task-suspicious.yml",
+   "detection": "DET-011",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 2,
+   "negative_cases": 2,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-011b-schtasks-create.yml",
+   "detection": "DET-011",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 0,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-012-run-key-persistence.yml",
+   "detection": "DET-012",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 2,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-013-startup-folder-file.yml",
+   "detection": "DET-013",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-014-service-suspicious-path.yml",
+   "detection": "DET-014",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-015-wmi-subscription.yml",
+   "detection": "DET-015",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-016-privileged-group-member.yml",
+   "detection": "DET-016",
+   "product": "windows",
+   "positive_cases": 3,
+   "positive_matched": 3,
+   "negative_cases": 2,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-017-account-created.yml",
+   "detection": "DET-017",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 2,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-019-privileges-non-admin.yml",
+   "detection": "DET-019",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 2,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-020-security-log-cleared.yml",
+   "detection": "DET-020",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-021a-audit-policy-changed.yml",
+   "detection": "DET-021",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 0,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-021b-audit-tamper-command.yml",
+   "detection": "DET-021",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-022a-defender-disabled.yml",
+   "detection": "DET-022",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-022b-defender-exclusion.yml",
+   "detection": "DET-022",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-022c-mppreference-command.yml",
+   "detection": "DET-022",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 0,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-023-firewall-disabled.yml",
+   "detection": "DET-023",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-024a-sysmon-stopped.yml",
+   "detection": "DET-024",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-024b-sysmon-config-changed.yml",
+   "detection": "DET-024",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-025-lsass-access.yml",
+   "detection": "DET-025",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-026-credential-dump-command.yml",
+   "detection": "DET-026",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 2,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-029-kerberoast-rc4.yml",
+   "detection": "DET-029",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-030-ad-recon-command.yml",
+   "detection": "DET-030",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 2,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-033-admin-share-access.yml",
+   "detection": "DET-033",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-034-psexec-service.yml",
+   "detection": "DET-034",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-035-winrm-child.yml",
+   "detection": "DET-035",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-036-wmi-child.yml",
+   "detection": "DET-036",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-037-rdp-non-admin-workstation.yml",
+   "detection": "DET-037",
+   "product": "windows",
+   "positive_cases": 2,
+   "positive_matched": 2,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-040-world-writable-execution.yml",
+   "detection": "DET-040",
+   "product": "linux",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-043a-persistence-file-change.yml",
+   "detection": "DET-043",
+   "product": "linux",
+   "positive_cases": 2,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-043b-ssh-authorized-keys.yml",
+   "detection": "DET-043",
+   "product": "linux",
+   "positive_cases": 2,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-045a-auditctl-disable.yml",
+   "detection": "DET-045",
+   "product": "linux",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-045b-logging-service-stopped.yml",
+   "detection": "DET-045",
+   "product": "linux",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-045c-log-deleted.yml",
+   "detection": "DET-045",
+   "product": "linux",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-048a-dns-indicator-windows.yml",
+   "detection": "DET-048",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 0,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-048b-dns-indicator-zeek.yml",
+   "detection": "DET-048",
+   "product": "zeek",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 0,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-050a-attack-tool-port-windows.yml",
+   "detection": "DET-050",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-050b-attack-tool-port-zeek.yml",
+   "detection": "DET-050",
+   "product": "zeek",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  },
+  {
+   "rule": "det-053-password-protected-archive.yml",
+   "detection": "DET-053",
+   "product": "windows",
+   "positive_cases": 1,
+   "positive_matched": 1,
+   "negative_cases": 1,
+   "negative_matched": 0
+  }
+ ],
+ "verdicts": [
+  {
+   "case": "DET-001-P",
+   "set": "windows-replay",
+   "detection": "DET-001",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-001-user-folder-execution.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-001-N",
+   "set": "windows-replay",
+   "detection": "DET-001",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-001-user-folder-execution.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-002-P",
+   "set": "windows-replay",
+   "detection": "DET-002",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-002-internet-download-motw.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-002-N",
+   "set": "windows-replay",
+   "detection": "DET-002",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-002-internet-download-motw.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-003-P",
+   "set": "windows-replay",
+   "detection": "DET-003",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-003-office-child-process.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-003-N",
+   "set": "windows-replay",
+   "detection": "DET-003",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-003-office-child-process.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-005-P",
+   "set": "windows-replay",
+   "detection": "DET-005",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-005-encoded-powershell.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-005-N",
+   "set": "windows-replay",
+   "detection": "DET-005",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-005-encoded-powershell.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-005-P2",
+   "set": "windows-replay",
+   "detection": "DET-005",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-005-encoded-powershell.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-006-P",
+   "set": "windows-replay",
+   "detection": "DET-006",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-006-powershell-download-cradle.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-006-N",
+   "set": "windows-replay",
+   "detection": "DET-006",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-006-powershell-download-cradle.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-007-P",
+   "set": "windows-replay",
+   "detection": "DET-007",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-007-script-host-user-path.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-007-N",
+   "set": "windows-replay",
+   "detection": "DET-007",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-007-script-host-user-path.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-008-P",
+   "set": "windows-replay",
+   "detection": "DET-008",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-008a-certutil-download-decode.yml",
+     "events": 1,
+     "matched": 1
+    },
+    {
+     "rule": "det-008b-bitsadmin-transfer.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-008-P2",
+   "set": "windows-replay",
+   "detection": "DET-008",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-008a-certutil-download-decode.yml",
+     "events": 1,
+     "matched": 0
+    },
+    {
+     "rule": "det-008b-bitsadmin-transfer.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-008-N",
+   "set": "windows-replay",
+   "detection": "DET-008",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-008a-certutil-download-decode.yml",
+     "events": 1,
+     "matched": 0
+    },
+    {
+     "rule": "det-008b-bitsadmin-transfer.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-009-P",
+   "set": "windows-replay",
+   "detection": "DET-009",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-009a-regsvr32-remote-script.yml",
+     "events": 1,
+     "matched": 1
+    },
+    {
+     "rule": "det-009b-rundll32-user-path.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-009-P2",
+   "set": "windows-replay",
+   "detection": "DET-009",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-009a-regsvr32-remote-script.yml",
+     "events": 1,
+     "matched": 0
+    },
+    {
+     "rule": "det-009b-rundll32-user-path.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-009-N",
+   "set": "windows-replay",
+   "detection": "DET-009",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-009a-regsvr32-remote-script.yml",
+     "events": 2,
+     "matched": 0
+    },
+    {
+     "rule": "det-009b-rundll32-user-path.yml",
+     "events": 2,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-010-P",
+   "set": "windows-replay",
+   "detection": "DET-010",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-010-web-server-child.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-010-N",
+   "set": "windows-replay",
+   "detection": "DET-010",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-010-web-server-child.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-011-P",
+   "set": "windows-replay",
+   "detection": "DET-011",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-011a-scheduled-task-suspicious.yml",
+     "events": 1,
+     "matched": 1
+    },
+    {
+     "rule": "det-011b-schtasks-create.yml",
+     "events": 0,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-011-P3",
+   "set": "windows-replay",
+   "detection": "DET-011",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-011a-scheduled-task-suspicious.yml",
+     "events": 1,
+     "matched": 1
+    },
+    {
+     "rule": "det-011b-schtasks-create.yml",
+     "events": 0,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-011-P2",
+   "set": "windows-replay",
+   "detection": "DET-011",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-011a-scheduled-task-suspicious.yml",
+     "events": 0,
+     "matched": 0
+    },
+    {
+     "rule": "det-011b-schtasks-create.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-011-N",
+   "set": "windows-replay",
+   "detection": "DET-011",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-011a-scheduled-task-suspicious.yml",
+     "events": 1,
+     "matched": 0
+    },
+    {
+     "rule": "det-011b-schtasks-create.yml",
+     "events": 0,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-011-N2",
+   "set": "windows-replay",
+   "detection": "DET-011",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-011a-scheduled-task-suspicious.yml",
+     "events": 1,
+     "matched": 0
+    },
+    {
+     "rule": "det-011b-schtasks-create.yml",
+     "events": 0,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-012-P",
+   "set": "windows-replay",
+   "detection": "DET-012",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-012-run-key-persistence.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-012-N",
+   "set": "windows-replay",
+   "detection": "DET-012",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-012-run-key-persistence.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-012-P2",
+   "set": "windows-replay",
+   "detection": "DET-012",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-012-run-key-persistence.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-013-P",
+   "set": "windows-replay",
+   "detection": "DET-013",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-013-startup-folder-file.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-013-N",
+   "set": "windows-replay",
+   "detection": "DET-013",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-013-startup-folder-file.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-014-P",
+   "set": "windows-replay",
+   "detection": "DET-014",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-014-service-suspicious-path.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-014-N",
+   "set": "windows-replay",
+   "detection": "DET-014",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-014-service-suspicious-path.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-015-P",
+   "set": "windows-replay",
+   "detection": "DET-015",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-015-wmi-subscription.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-015-N",
+   "set": "windows-replay",
+   "detection": "DET-015",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-015-wmi-subscription.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-016-P",
+   "set": "windows-replay",
+   "detection": "DET-016",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-016-privileged-group-member.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-016-P2",
+   "set": "windows-replay",
+   "detection": "DET-016",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-016-privileged-group-member.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-016-P3",
+   "set": "windows-replay",
+   "detection": "DET-016",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-016-privileged-group-member.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-016-N",
+   "set": "windows-replay",
+   "detection": "DET-016",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-016-privileged-group-member.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-016-N2",
+   "set": "windows-replay",
+   "detection": "DET-016",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-016-privileged-group-member.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-017-P",
+   "set": "windows-replay",
+   "detection": "DET-017",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-017-account-created.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-017-P2",
+   "set": "windows-replay",
+   "detection": "DET-017",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-017-account-created.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-017-N",
+   "set": "windows-replay",
+   "detection": "DET-017",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-017-account-created.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-019-P",
+   "set": "windows-replay",
+   "detection": "DET-019",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-019-privileges-non-admin.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-019-N",
+   "set": "windows-replay",
+   "detection": "DET-019",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-019-privileges-non-admin.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-019-N2",
+   "set": "windows-replay",
+   "detection": "DET-019",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-019-privileges-non-admin.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-020-P",
+   "set": "windows-replay",
+   "detection": "DET-020",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-020-security-log-cleared.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-020-N",
+   "set": "windows-replay",
+   "detection": "DET-020",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-020-security-log-cleared.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-021-P",
+   "set": "windows-replay",
+   "detection": "DET-021",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-021a-audit-policy-changed.yml",
+     "events": 1,
+     "matched": 1
+    },
+    {
+     "rule": "det-021b-audit-tamper-command.yml",
+     "events": 0,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-021-P2",
+   "set": "windows-replay",
+   "detection": "DET-021",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-021a-audit-policy-changed.yml",
+     "events": 0,
+     "matched": 0
+    },
+    {
+     "rule": "det-021b-audit-tamper-command.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-021-N",
+   "set": "windows-replay",
+   "detection": "DET-021",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-021a-audit-policy-changed.yml",
+     "events": 0,
+     "matched": 0
+    },
+    {
+     "rule": "det-021b-audit-tamper-command.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-022-P",
+   "set": "windows-replay",
+   "detection": "DET-022",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-022a-defender-disabled.yml",
+     "events": 1,
+     "matched": 1
+    },
+    {
+     "rule": "det-022b-defender-exclusion.yml",
+     "events": 1,
+     "matched": 0
+    },
+    {
+     "rule": "det-022c-mppreference-command.yml",
+     "events": 0,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-022-P2",
+   "set": "windows-replay",
+   "detection": "DET-022",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-022a-defender-disabled.yml",
+     "events": 1,
+     "matched": 0
+    },
+    {
+     "rule": "det-022b-defender-exclusion.yml",
+     "events": 1,
+     "matched": 1
+    },
+    {
+     "rule": "det-022c-mppreference-command.yml",
+     "events": 0,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-022-P3",
+   "set": "windows-replay",
+   "detection": "DET-022",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-022a-defender-disabled.yml",
+     "events": 0,
+     "matched": 0
+    },
+    {
+     "rule": "det-022b-defender-exclusion.yml",
+     "events": 0,
+     "matched": 0
+    },
+    {
+     "rule": "det-022c-mppreference-command.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-022-N",
+   "set": "windows-replay",
+   "detection": "DET-022",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-022a-defender-disabled.yml",
+     "events": 1,
+     "matched": 0
+    },
+    {
+     "rule": "det-022b-defender-exclusion.yml",
+     "events": 1,
+     "matched": 0
+    },
+    {
+     "rule": "det-022c-mppreference-command.yml",
+     "events": 0,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-023-P",
+   "set": "windows-replay",
+   "detection": "DET-023",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-023-firewall-disabled.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-023-N",
+   "set": "windows-replay",
+   "detection": "DET-023",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-023-firewall-disabled.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-024-P",
+   "set": "windows-replay",
+   "detection": "DET-024",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-024a-sysmon-stopped.yml",
+     "events": 1,
+     "matched": 1
+    },
+    {
+     "rule": "det-024b-sysmon-config-changed.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-024-P2",
+   "set": "windows-replay",
+   "detection": "DET-024",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-024a-sysmon-stopped.yml",
+     "events": 1,
+     "matched": 0
+    },
+    {
+     "rule": "det-024b-sysmon-config-changed.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-024-N",
+   "set": "windows-replay",
+   "detection": "DET-024",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-024a-sysmon-stopped.yml",
+     "events": 1,
+     "matched": 0
+    },
+    {
+     "rule": "det-024b-sysmon-config-changed.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-025-P",
+   "set": "windows-replay",
+   "detection": "DET-025",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-025-lsass-access.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-025-N",
+   "set": "windows-replay",
+   "detection": "DET-025",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-025-lsass-access.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-026-P",
+   "set": "windows-replay",
+   "detection": "DET-026",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-026-credential-dump-command.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-026-P2",
+   "set": "windows-replay",
+   "detection": "DET-026",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-026-credential-dump-command.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-026-N",
+   "set": "windows-replay",
+   "detection": "DET-026",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-026-credential-dump-command.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-029-P",
+   "set": "windows-replay",
+   "detection": "DET-029",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-029-kerberoast-rc4.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-029-N",
+   "set": "windows-replay",
+   "detection": "DET-029",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-029-kerberoast-rc4.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-030-P",
+   "set": "windows-replay",
+   "detection": "DET-030",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-030-ad-recon-command.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-030-P2",
+   "set": "windows-replay",
+   "detection": "DET-030",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-030-ad-recon-command.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-030-N",
+   "set": "windows-replay",
+   "detection": "DET-030",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-030-ad-recon-command.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-033-P",
+   "set": "windows-replay",
+   "detection": "DET-033",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-033-admin-share-access.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-033-N",
+   "set": "windows-replay",
+   "detection": "DET-033",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-033-admin-share-access.yml",
+     "events": 2,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-034-P",
+   "set": "windows-replay",
+   "detection": "DET-034",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-034-psexec-service.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-034-N",
+   "set": "windows-replay",
+   "detection": "DET-034",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-034-psexec-service.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-035-P",
+   "set": "windows-replay",
+   "detection": "DET-035",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-035-winrm-child.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-035-N",
+   "set": "windows-replay",
+   "detection": "DET-035",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-035-winrm-child.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-036-P",
+   "set": "windows-replay",
+   "detection": "DET-036",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-036-wmi-child.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-036-N",
+   "set": "windows-replay",
+   "detection": "DET-036",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-036-wmi-child.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-037-P",
+   "set": "windows-replay",
+   "detection": "DET-037",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-037-rdp-non-admin-workstation.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-037-P2",
+   "set": "windows-replay",
+   "detection": "DET-037",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-037-rdp-non-admin-workstation.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-037-N",
+   "set": "windows-replay",
+   "detection": "DET-037",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-037-rdp-non-admin-workstation.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-048-P",
+   "set": "windows-replay",
+   "detection": "DET-048",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-048a-dns-indicator-windows.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-050-P",
+   "set": "windows-replay",
+   "detection": "DET-050",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-050a-attack-tool-port-windows.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-050-N",
+   "set": "windows-replay",
+   "detection": "DET-050",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-050a-attack-tool-port-windows.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "DET-053-P",
+   "set": "windows-replay",
+   "detection": "DET-053",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-053-password-protected-archive.yml",
+     "events": 1,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "DET-053-N",
+   "set": "windows-replay",
+   "detection": "DET-053",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-053-password-protected-archive.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "LIVE-L90",
+   "set": "linux-live",
+   "detection": "DET-040",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-040-world-writable-execution.yml",
+     "events": 433,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "LIVE-L90",
+   "set": "linux-live",
+   "detection": "DET-043",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-043a-persistence-file-change.yml",
+     "events": 433,
+     "matched": 0
+    },
+    {
+     "rule": "det-043b-ssh-authorized-keys.yml",
+     "events": 23,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "LIVE-L90",
+   "set": "linux-live",
+   "detection": "DET-045",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-045a-auditctl-disable.yml",
+     "events": 433,
+     "matched": 0
+    },
+    {
+     "rule": "det-045b-logging-service-stopped.yml",
+     "events": 433,
+     "matched": 0
+    },
+    {
+     "rule": "det-045c-log-deleted.yml",
+     "events": 433,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "LIVE-L03",
+   "set": "linux-live",
+   "detection": "DET-040",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-040-world-writable-execution.yml",
+     "events": 94,
+     "matched": 2
+    }
+   ]
+  },
+  {
+   "case": "LIVE-L05",
+   "set": "linux-live",
+   "detection": "DET-043",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-043a-persistence-file-change.yml",
+     "events": 78,
+     "matched": 3
+    },
+    {
+     "rule": "det-043b-ssh-authorized-keys.yml",
+     "events": 2,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "LIVE-L06",
+   "set": "linux-live",
+   "detection": "DET-043",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-043a-persistence-file-change.yml",
+     "events": 88,
+     "matched": 0
+    },
+    {
+     "rule": "det-043b-ssh-authorized-keys.yml",
+     "events": 3,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "LIVE-L08",
+   "set": "linux-live",
+   "detection": "DET-045",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-045a-auditctl-disable.yml",
+     "events": 97,
+     "matched": 1
+    },
+    {
+     "rule": "det-045b-logging-service-stopped.yml",
+     "events": 97,
+     "matched": 1
+    },
+    {
+     "rule": "det-045c-log-deleted.yml",
+     "events": 97,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "LIVE-N90",
+   "set": "network-live",
+   "detection": "DET-048",
+   "kind": "negative",
+   "verdict": "not applicable",
+   "rules": [
+    {
+     "rule": "det-048b-dns-indicator-zeek.yml",
+     "events": 0,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "LIVE-N90",
+   "set": "network-live",
+   "detection": "DET-050",
+   "kind": "negative",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-050b-attack-tool-port-zeek.yml",
+     "events": 1,
+     "matched": 0
+    }
+   ]
+  },
+  {
+   "case": "LIVE-N03",
+   "set": "network-live",
+   "detection": "DET-048",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-048b-dns-indicator-zeek.yml",
+     "events": 2,
+     "matched": 1
+    }
+   ]
+  },
+  {
+   "case": "LIVE-N05",
+   "set": "network-live",
+   "detection": "DET-050",
+   "kind": "positive",
+   "verdict": "PASS",
+   "rules": [
+    {
+     "rule": "det-050b-attack-tool-port-zeek.yml",
+     "events": 2,
+     "matched": 1
+    }
+   ]
+  }
+ ],
+ "other_matches": [
+  {
+   "case": "DET-018-P",
+   "set": "windows-replay",
+   "rule": "det-016-privileged-group-member.yml",
+   "detection": "DET-016",
+   "events": 2,
+   "matched": 1,
+   "native_rule_fired": false
+  },
+  {
+   "case": "DET-018-P",
+   "set": "windows-replay",
+   "rule": "det-017-account-created.yml",
+   "detection": "DET-017",
+   "events": 2,
+   "matched": 1,
+   "native_rule_fired": true
+  },
+  {
+   "case": "DET-018-N",
+   "set": "windows-replay",
+   "rule": "det-016-privileged-group-member.yml",
+   "detection": "DET-016",
+   "events": 2,
+   "matched": 1,
+   "native_rule_fired": true
+  },
+  {
+   "case": "DET-018-N",
+   "set": "windows-replay",
+   "rule": "det-017-account-created.yml",
+   "detection": "DET-017",
+   "events": 2,
+   "matched": 1,
+   "native_rule_fired": true
+  },
+  {
+   "case": "DET-054-P",
+   "set": "windows-replay",
+   "rule": "det-005-encoded-powershell.yml",
+   "detection": "DET-005",
+   "events": 1,
+   "matched": 1,
+   "native_rule_fired": true
+  },
+  {
+   "case": "DET-054-N",
+   "set": "windows-replay",
+   "rule": "det-005-encoded-powershell.yml",
+   "detection": "DET-005",
+   "events": 1,
+   "matched": 1,
+   "native_rule_fired": true
+  },
+  {
+   "case": "DET-055-P",
+   "set": "windows-replay",
+   "rule": "det-011a-scheduled-task-suspicious.yml",
+   "detection": "DET-011",
+   "events": 1,
+   "matched": 1,
+   "native_rule_fired": true
+  },
+  {
+   "case": "DET-055-N2",
+   "set": "windows-replay",
+   "rule": "det-011a-scheduled-task-suspicious.yml",
+   "detection": "DET-011",
+   "events": 1,
+   "matched": 1,
+   "native_rule_fired": true
+  }
+ ]
+}

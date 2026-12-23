@@ -1,0 +1,96 @@
+{
+  "playbook": "PB-007",
+  "parameters": {
+    "domain": {"default": "soclab.test", "description": "domain under investigation; the searches cover the domain and every name below it"}
+  },
+  "queries": [
+    {
+      "id": "PB-007-Q1",
+      "title": "DNS detections by name, source and computer",
+      "purpose": "Scope: very long labels that suggest tunnelling (DET-047) and known indicator domains (DET-048), seen on the network sensor (Zeek) and on Windows endpoints (Sysmon Event ID 22).",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"terms": {"rule.id": ["100901", "100902", "100903", "100904"]}},
+        "aggs": {
+          "detections": {"terms": {"field": "rule.id", "size": 5}},
+          "network_names": {"terms": {"field": "data.query", "size": 10},
+            "aggs": {"sources": {"terms": {"field": "data.src_ip", "size": 3}}}},
+          "endpoint_names": {"terms": {"field": "data.win.eventdata.queryName", "size": 10},
+            "aggs": {"computers": {"terms": {"field": "data.win.system.computer", "size": 3}}}}
+        }
+      }
+    },
+    {
+      "id": "PB-007-Q2",
+      "title": "Every network DNS query for the domain: who asked, how often, how many different names",
+      "purpose": "Zeek DNS logs for the domain and its subdomains. Many different names under one domain from one source is the shape of DNS tunnelling; the same name asked at regular intervals is the shape of beaconing.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 5,
+        "sort": [{"timestamp": "asc"}],
+        "_source": ["timestamp", "data.src_ip", "data.dest_ip", "data.query", "data.qtype_name", "data.rcode_name"],
+        "query": {"bool": {"filter": [
+          {"term": {"data.zeek_log": "dns"}},
+          {"bool": {"minimum_should_match": 1, "should": [
+            {"term": {"data.query": "{{domain}}"}},
+            {"wildcard": {"data.query": {"value": "*.{{domain}}", "case_insensitive": true}}}
+          ]}}
+        ]}},
+        "aggs": {
+          "sources": {"terms": {"field": "data.src_ip", "size": 10},
+            "aggs": {"different_names": {"cardinality": {"field": "data.query"}},
+                     "resolvers": {"terms": {"field": "data.dest_ip", "size": 3}}}},
+          "names": {"terms": {"field": "data.query", "size": 10}},
+          "query_types": {"terms": {"field": "data.qtype_name", "size": 5}},
+          "response_codes": {"terms": {"field": "data.rcode_name", "size": 5, "missing": "no response"}},
+          "first_seen": {"min": {"field": "timestamp"}},
+          "last_seen": {"max": {"field": "timestamp"}}
+        }
+      }
+    },
+    {
+      "id": "PB-007-Q3",
+      "title": "Which program on which Windows computer looked the domain up",
+      "purpose": "Sysmon Event ID 22 names the process that made each DNS query, which the network sensor cannot see. A browser is expected; PowerShell, a script host or an unknown program in a user folder is not.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"filter": [
+          {"term": {"data.win.system.channel": "Microsoft-Windows-Sysmon/Operational"}},
+          {"term": {"data.win.system.eventID": "22"}},
+          {"bool": {"minimum_should_match": 1, "should": [
+            {"wildcard": {"data.win.eventdata.queryName": {"value": "{{domain}}", "case_insensitive": true}}},
+            {"wildcard": {"data.win.eventdata.queryName": {"value": "*.{{domain}}", "case_insensitive": true}}}
+          ]}}
+        ]}},
+        "aggs": {
+          "computers": {"terms": {"field": "data.win.system.computer", "size": 10},
+            "aggs": {"programs": {"terms": {"field": "data.win.eventdata.image", "size": 5}},
+                     "accounts": {"terms": {"field": "data.win.eventdata.user", "size": 3}}}},
+          "names": {"terms": {"field": "data.win.eventdata.queryName", "size": 10}}
+        }
+      }
+    },
+    {
+      "id": "PB-007-Q4",
+      "title": "Is it only this domain? Every domain by number of different names, and every long label",
+      "purpose": "All Zeek DNS queries except local multicast name resolution (ports 5353, 5355, 137), grouped by their last two labels. A domain with far more different names than the others, or labels of 40 characters or more (the DET-047 threshold), deserves the same investigation.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {
+          "filter": [{"term": {"data.zeek_log": "dns"}}],
+          "must_not": [{"terms": {"data.dest_port": ["5353", "5355", "137"]}}]
+        }},
+        "aggs": {
+          "domains_by_different_names": {"terms": {"script": {"lang": "painless", "source": "if (doc['data.query'].size() == 0) { return 'none'; } String[] p = doc['data.query'].value.toLowerCase().splitOnToken('.'); if (p.length < 2) { return doc['data.query'].value.toLowerCase(); } return p[p.length - 2] + '.' + p[p.length - 1];"}, "size": 10, "order": {"different_names": "desc"}},
+            "aggs": {"different_names": {"cardinality": {"field": "data.query"}},
+                     "sources": {"terms": {"field": "data.src_ip", "size": 3}}}},
+          "long_labels": {"filter": {"regexp": {"data.query": "(.*[.])?[A-Za-z0-9_\\-]{40,}[.].*"}},
+            "aggs": {"names": {"terms": {"field": "data.query", "size": 10}}}}
+        }
+      }
+    }
+  ]
+}

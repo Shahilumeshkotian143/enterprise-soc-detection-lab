@@ -1,0 +1,144 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "decoder.name": "sshd"
+                }
+              },
+              {
+                "bool": {
+                  "minimum_should_match": 1,
+                  "should": [
+                    {
+                      "match_phrase": {
+                        "full_log": "failed password"
+                      }
+                    },
+                    {
+                      "match_phrase": {
+                        "full_log": "invalid user"
+                      }
+                    },
+                    {
+                      "match_phrase": {
+                        "full_log": "authentication failure"
+                      }
+                    },
+                    {
+                      "match_phrase": {
+                        "full_log": "accepted password"
+                      }
+                    },
+                    {
+                      "match_phrase": {
+                        "full_log": "accepted publickey"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "sources": {
+      "terms": {
+        "field": "data.srcip",
+        "size": 20
+      },
+      "aggs": {
+        "failed_password": {
+          "filter": {
+            "match_phrase": {
+              "full_log": "failed password"
+            }
+          }
+        },
+        "invalid_user": {
+          "filter": {
+            "match_phrase": {
+              "full_log": "invalid user"
+            }
+          }
+        },
+        "accepted": {
+          "filter": {
+            "bool": {
+              "minimum_should_match": 1,
+              "should": [
+                {
+                  "match_phrase": {
+                    "full_log": "accepted password"
+                  }
+                },
+                {
+                  "match_phrase": {
+                    "full_log": "accepted publickey"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "servers": {
+          "terms": {
+            "field": "agent.name",
+            "size": 5
+          }
+        },
+        "accounts_tried": {
+          "terms": {
+            "field": "data.srcuser",
+            "size": 10
+          }
+        },
+        "accounts_logged_in": {
+          "terms": {
+            "field": "data.dstuser",
+            "size": 10
+          }
+        },
+        "first_seen": {
+          "min": {
+            "field": "timestamp"
+          }
+        },
+        "last_seen": {
+          "max": {
+            "field": "timestamp"
+          }
+        },
+        "oldest_example": {
+          "top_hits": {
+            "size": 1,
+            "sort": [
+              {
+                "timestamp": "asc"
+              }
+            ],
+            "_source": [
+              "full_log"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

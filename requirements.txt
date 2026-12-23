@@ -1,0 +1,14 @@
+# Python packages for the lab's own tools: the soclab toolkit (scripts/python/soclab),
+# labctl (infrastructure/virtualbox/labctl.py) and the validation scripts
+# (tests/detection-validation). They need Python 3.10 or newer.
+#
+#   python -m venv .venv
+#   .venv/bin/pip install -r requirements.txt        (Windows: .venv\Scripts\pip.exe ...)
+#
+# Pinned to the versions the lab was tested with (2026-12-22). For tests and the Sigma
+# syntax check, install requirements-dev.txt instead.
+
+PyYAML==6.0.5
+
+# labctl only: writes the cloud-init seed image (an ISO 9660 file) for the Linux VMs.
+pycdlib==1.23.0

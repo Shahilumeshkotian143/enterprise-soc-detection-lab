@@ -1,0 +1,44 @@
+title: Scheduled task that runs a script or user-writable program - scheduled task suspicious
+id: e90e8fb1-522a-5e17-99d8-e356022f2e46
+status: experimental
+description: Scheduled tasks start programs later or repeatedly. This alerts on tasks whose action is
+  a shell or script host, lives in a user-writable folder or starts with a URL. Lab detection DET-011.
+  Every task definition carries the namespace http://schemas.microsoft.com/windows/2004/02/mit/task,
+  so a bare "http://" would match every task; URLs are therefore only matched at the start of the
+  arguments. Without regular expressions the other strings are searched in the whole task XML,
+  while the Wazuh rule (100201) searches only the command and its arguments.
+references:
+- https://attack.mitre.org/techniques/T1053/005/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.persistence
+- attack.t1053.005
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4698
+    TaskContent|contains:
+    - powershell
+    - pwsh
+    - cmd.exe
+    - wscript
+    - cscript
+    - mshta
+    - rundll32
+    - regsvr32
+    - \AppData\
+    - \Temp\
+    - \Users\Public
+    - <Arguments>http://
+    - <Arguments>https://
+    - <Command>cmd</Command>
+    - bitsadmin
+    - certutil
+  condition: selection
+falsepositives:
+- Vendor updaters and backup agents that schedule scripts
+- Administrator maintenance tasks
+level: high

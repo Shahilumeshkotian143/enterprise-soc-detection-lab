@@ -1,0 +1,109 @@
+id: HUNT-013
+name: Linux programs run from temporary, shared-memory or hidden folders
+platform: linux
+hypothesis: >-
+  Attackers often download a tool into a folder anyone can write to (/tmp, /var/tmp,
+  /dev/shm) or into a hidden folder, and run it there. If so, auditd records program
+  executions (execve) whose program path is in such a folder.
+objective: >-
+  List every program executed from /tmp, /var/tmp, /dev/shm, /run/user or a hidden folder
+  (a path component starting with a dot), with the account that started it, its working
+  folder and when it ran.
+attack:
+  - {technique: T1059.004, tactic: execution}
+telemetry:
+  - auditd SYSCALL records of execve (syscall 59 for 64-bit and 11 for 32-bit programs) from the lab's audit rule with key soclab_exec, which records programs started in a login session (auid 1000 or above) with exe, auid (the login account), uid, cwd and command. Programs started by services (auid unset) are not recorded.
+  - Wazuh file integrity monitoring (syscheck) of /tmp, /var/tmp and /dev/shm (the lab's linux agent group), which records files added, changed and deleted there.
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - bool:
+            minimum_should_match: 1
+            should:
+              - bool:
+                  filter:
+                    - term: {decoder.name: auditd}
+                    - term: {data.audit.type: SYSCALL}
+                    - terms: {data.audit.syscall: ["59", "11"]}
+                    - bool:
+                        minimum_should_match: 1
+                        should:
+                          - prefix: {data.audit.exe: /tmp/}
+                          - prefix: {data.audit.exe: /var/tmp/}
+                          - prefix: {data.audit.exe: /dev/shm/}
+                          - prefix: {data.audit.exe: /run/user/}
+                          - wildcard: {data.audit.exe: "*/.*"}
+              - bool:
+                  filter:
+                    - term: {location: syscheck}
+                    - bool:
+                        minimum_should_match: 1
+                        should:
+                          - prefix: {syscheck.path: /tmp/}
+                          - prefix: {syscheck.path: /var/tmp/}
+                          - prefix: {syscheck.path: /dev/shm/}
+  aggs:
+    programs_run:
+      filter: {term: {decoder.name: auditd}}
+      aggs:
+        programs:
+          terms: {field: data.audit.exe, size: 25}
+          aggs:
+            servers: {terms: {field: agent.name, size: 5}}
+            login_accounts: {terms: {field: data.audit.auid, size: 5}}
+            run_as_uid: {terms: {field: data.audit.uid, size: 5}}
+            working_folders: {terms: {field: data.audit.cwd, size: 3}}
+            first_seen: {min: {field: timestamp}}
+            last_seen: {max: {field: timestamp}}
+    files_in_temporary_folders:
+      filter: {term: {location: syscheck}}
+      aggs:
+        change_types: {terms: {field: syscheck.event, size: 5}}
+        files:
+          multi_terms:
+            terms:
+              - {field: agent.name}
+              - {field: syscheck.path}
+              - {field: syscheck.event}
+            size: 25
+explanation: >-
+  The search combines two sources. From auditd it keeps program executions (execve) whose
+  program (exe) is under /tmp, /var/tmp, /dev/shm or /run/user, or has a path component that
+  starts with a dot. auditd gives two user IDs: auid is the account that logged in (it
+  stays the same after sudo or su), uid the account the program ran as; a program in these
+  places that ran as root (uid 0) from an ordinary login account is the most important
+  case. Account numbers can be mapped to names with getent passwd on the server. From file
+  integrity monitoring it keeps files added, changed or deleted in the three temporary
+  folders, which shows tools that were dropped there even if they never ran in a login
+  session.
+expected_findings: >-
+  Normally: little or nothing; some installers unpack and run helpers under /tmp, and some
+  desktop applications run from hidden folders in home directories. If the hypothesis is
+  true: an unknown program under /tmp or /dev/shm, often with a name chosen to look harmless
+  (for example "updater"), started from an SSH session.
+investigation:
+  - Collect the file (hash, size, type) before it is deleted; check the hash against known-good and known-bad lists (the lab's soclab hash command).
+  - Find the session that started it (auid and session in the audit record, SSH logins in HUNT-011) and how the file arrived (download commands, scp).
+  - Look for network connections from the server at that time (Zeek conn) and for persistence (HUNT-014).
+false_positives:
+  - Package installers, compilers and update tools that run helpers from /tmp.
+  - Programs installed per user in hidden folders such as ~/.local/bin.
+recommended_rule: >-
+  Covered by DET-040 (execution from a world-writable directory). The hidden-folder part of
+  this hunt is not a rule because ~/.local/bin and similar folders are normal; a rule would
+  need an allow-list per server.
+related_detections: [DET-040]
+reviewed_run: '2026-12-23T16:01:00Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 366 events, 360 of them
+  file-integrity records for temporary folders (added 167, deleted 167, modified 26). All are on
+  corp-lnx01 and all are recorded tests: /tmp/soclab-atk012/random.bin (the ATK-012 upload
+  payload, modified), /dev/shm/soclab-atk003.sh and /tmp/soclab-atk003/soclab-updater (the
+  ATK-003 tmp-execution files, each added then deleted). corp-lnx01 has been in saved state
+  since 2026-12-22 14:35, so there is no newer Linux activity. No execution from a
+  world-writable folder outside the recorded tests.
+outcome: >-
+  Executed on real corp-lnx01 activity; every temp-folder file is an ATK-003/012 artefact that
+  was cleaned up. No new rule: DET-040 covers execution from world-writable folders.

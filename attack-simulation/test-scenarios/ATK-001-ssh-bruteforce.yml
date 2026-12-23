@@ -1,0 +1,65 @@
+id: ATK-001
+name: SSH brute force followed by a successful login
+platforms: [linux]
+host: >-
+  soc-siem01 (10.10.20.5) plays the attacker; corp-lnx01 (10.10.20.20, Wazuh agent) is the
+  target.
+script: atk-001-ssh-bruteforce.sh
+objective: >-
+  Show that a burst of failed SSH logins from one address is detected as a brute force, and
+  that a successful login from the same address soon afterwards is raised as a probable
+  successful guess: the alert that matters most to an analyst.
+attack:
+  - T1110.001
+  - T1078
+prerequisites:
+  - >-
+    Both VMs running with the lab marker /etc/soclab-lab-host (written by the cloud-init
+    template), and corp-lnx01's Wazuh agent connected to the manager.
+  - >-
+    The scenario scripts on both VMs. The validator copies attack-simulation/test-scenarios
+    to ~/soclab-sim itself.
+  - >-
+    The setup makes a key pair on soc-siem01 and the test account soclab-victim on
+    corp-lnx01, which accepts only that key. No password is used anywhere.
+expected_behaviour: >-
+  soc-siem01 tries eight SSH logins to corp-lnx01 as accounts that do not exist
+  (soclab-guess1 to soclab-guess8), one a second, offering neither a key nor a password, so
+  each fails. It then logs in as soclab-victim with the key from the setup, which succeeds.
+  The agent sends corp-lnx01's sshd messages to the manager, which raises DET-039 (rule
+  100801: six matches of the sshd failure rule from one address within 120 seconds) and then
+  DET-028 (rule 101003: a successful SSH login from an address that raised rule 100801
+  within the previous 300 seconds).
+telemetry:
+  - >-
+    sshd messages in corp-lnx01's journal (invalid user, failed attempts, accepted
+    publickey), read by the Wazuh agent.
+troubleshooting:
+  - problem: >-
+      The run stops with "the successful login failed: was 'prepare' run on the target?"
+    fix: >-
+      Run keygen on soc-siem01 and pass its last line (the public key) to prepare on
+      corp-lnx01, then check /home/soclab-victim/.ssh/authorized_keys.
+  - problem: DET-039 fires but DET-028 does not.
+    fix: >-
+      The success must come from the same source address within 300 seconds of the brute
+      force alert. Compare srcip in both alerts; NAT between the hosts would change it.
+  - problem: No alert at all.
+    fix: >-
+      Check that the agent reads sshd messages: search the archives for sshd events from
+      corp-lnx01 in the minutes of the run.
+atomic:
+  - technique: T1110.001
+    test: 5
+    name: "SUDO Brute Force - Debian"
+    guid: ba1bf0b6-f32b-4db0-b7cc-d78cacc76700
+    executor: bash
+    platform: linux
+    comparison: >-
+      Guesses sudo passwords, not SSH logins: it creates the account art (password
+      password123, group sudo) and runs a brute-force script downloaded from GitHub at run
+      time. Not used here because of the known password and the code fetched from the
+      internet.
+atomic_note: >-
+  The other T1110.001 tests in the index target Active Directory (SMB, LDAP, Kerbrute), Azure
+  AD or ESXi, none of which this lab has.

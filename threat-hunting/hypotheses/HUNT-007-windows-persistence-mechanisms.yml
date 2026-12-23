@@ -1,0 +1,131 @@
+id: HUNT-007
+name: Windows persistence through Run keys, Startup folders, scheduled tasks and WMI
+platform: windows
+hypothesis: >-
+  An attacker who has run code once makes it run again after a restart or logon. The common
+  ways leave events: a value under a Run or RunOnce registry key (Sysmon Event ID 13), a
+  file in a Startup folder (Sysmon Event ID 11), a scheduled task (Security Event ID 4698)
+  or a WMI event subscription (Sysmon Event IDs 19, 20 and 21). If so, those events show
+  entries that no installer or administrator explains.
+objective: >-
+  Count each persistence mechanism in the window and list the registry values, Startup
+  files, task names and WMI objects with the program they point to, so unknown entries can
+  be checked.
+attack:
+  - {technique: T1547.001, tactic: persistence}
+  - {technique: T1053.005, tactic: persistence}
+  - {technique: T1546.003, tactic: persistence}
+telemetry:
+  - Sysmon Event ID 13 (registry value set) with TargetObject and Details.
+  - Sysmon Event ID 11 (file created) with TargetFilename.
+  - Security Event ID 4698 (scheduled task created) with TaskName and TaskContent.
+  - Sysmon Event IDs 19, 20 and 21 (WMI filter, consumer and binding).
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {location: EventChannel}
+        - bool:
+            minimum_should_match: 1
+            should:
+              - bool:
+                  filter:
+                    - term: {data.win.system.eventID: "13"}
+                    - wildcard: {data.win.eventdata.targetObject: {value: "*currentversion*run*", case_insensitive: true}}
+              - bool:
+                  filter:
+                    - term: {data.win.system.eventID: "11"}
+                    - wildcard: {data.win.eventdata.targetFilename: {value: "*start menu*programs*startup*", case_insensitive: true}}
+              - term: {data.win.system.eventID: "4698"}
+              - terms: {data.win.system.eventID: ["19", "20", "21"]}
+  aggs:
+    mechanisms:
+      filters:
+        filters:
+          run_keys: {term: {data.win.system.eventID: "13"}}
+          startup_folder: {term: {data.win.system.eventID: "11"}}
+          scheduled_tasks: {term: {data.win.system.eventID: "4698"}}
+          wmi_subscriptions: {terms: {data.win.system.eventID: ["19", "20", "21"]}}
+    run_key_values:
+      filter: {term: {data.win.system.eventID: "13"}}
+      aggs:
+        values:
+          multi_terms:
+            terms:
+              - {field: data.win.eventdata.targetObject}
+              - {field: data.win.eventdata.details}
+              - {field: data.win.eventdata.image}
+            size: 20
+    startup_files:
+      filter: {term: {data.win.system.eventID: "11"}}
+      aggs:
+        files:
+          multi_terms:
+            terms:
+              - {field: data.win.eventdata.targetFilename}
+              - {field: data.win.eventdata.image}
+            size: 20
+    scheduled_tasks:
+      filter: {term: {data.win.system.eventID: "4698"}}
+      aggs:
+        tasks:
+          multi_terms:
+            terms:
+              - {field: data.win.eventdata.taskName}
+              - {field: data.win.eventdata.subjectUserName}
+            size: 20
+          aggs:
+            content: {top_hits: {size: 1, sort: [{timestamp: asc}], _source: [data.win.eventdata.taskContent]}}
+    wmi_objects:
+      filter: {terms: {data.win.system.eventID: ["19", "20", "21"]}}
+      aggs:
+        objects:
+          multi_terms:
+            terms:
+              - {field: data.win.eventdata.eventType}
+              - {field: data.win.eventdata.operation}
+              - {field: data.win.eventdata.name}
+            size: 20
+          aggs:
+            consumer_command: {top_hits: {size: 1, sort: [{timestamp: asc}], _source: [data.win.eventdata.destination]}}
+explanation: >-
+  The search keeps four kinds of event: registry values set under a key whose path contains
+  CurrentVersion and Run (Run, RunOnce, RunServices and the policy Run key), files created
+  in a Startup folder, scheduled task creation and WMI subscription objects. Each mechanism
+  then gets its own table with what an analyst needs to judge it: the registry value and
+  the program it points to and which process wrote it; the Startup file and its creator; the
+  task name, its creator and the task's XML; the WMI object type, operation and name and, for
+  consumers, the command they run.
+expected_findings: >-
+  Normally: Run values and tasks written by installers (msiexec.exe, setup programs) that
+  point to programs under Program Files, and no WMI subscriptions at all on workstations. If
+  the hypothesis is true: values or tasks that start PowerShell, script hosts or programs in
+  user folders, written by a user process, or a WMI command-line consumer.
+investigation:
+  - For each unknown entry, check the program it starts (hash, signature, location) and when it first appeared.
+  - Find the process that created it (Image in Sysmon events, SubjectUserName in 4698) and its parent chain.
+  - Look for the same entry on other hosts.
+  - Remove confirmed malicious entries after exporting them (reg export, the task XML, the WMI objects).
+false_positives:
+  - Software installers and updaters adding Run values and tasks.
+  - Management tools that use WMI subscriptions (rare on workstations).
+recommended_rule: >-
+  Covered by DET-012 (Run key pointing to a script or user-writable program), DET-013 (file
+  in a Startup folder), DET-011 (scheduled task running a script or user-writable program),
+  DET-055 (new scheduled task ran a suspicious process) and DET-015 (WMI event subscription
+  created).
+related_detections: [DET-011, DET-012, DET-013, DET-015, DET-055]
+reviewed_run: '2026-12-23T16:00:58Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 123 persistence objects -
+  scheduled_tasks 55, run_keys 32, wmi_subscriptions 29, startup_folder 7. corp-ws01 now
+  contributes real entries: the ATK-016 scheduled task and ATK-019 Run key from the live cases,
+  and the 2026-12-23 Atomic Red Team tests (the 'spawn' and 'AtomicTask' scheduled tasks and the
+  'Atomic Red Team' HKCU Run value), all created then removed. The rest are the synthetic
+  DET-011/012/013/015/055 cases; the WMI subscriptions are all synthetic (corp-ws01 has none of
+  its own).
+outcome: >-
+  Executed on real and synthetic data. Every real persistence entry is a recorded lab test that
+  cleaned up (confirmed on the host); none survives. No new rule: DET-011/012/013/015/055 cover
+  these mechanisms.

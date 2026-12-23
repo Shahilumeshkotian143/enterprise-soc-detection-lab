@@ -1,0 +1,93 @@
+id: HUNT-016
+name: LLMNR, NBT-NS and mDNS name queries on the lab network
+platform: network
+hypothesis: >-
+  Windows hosts that cannot resolve a name through DNS fall back to broadcast and multicast
+  name resolution (LLMNR on UDP 5355, NetBIOS name service on UDP 137, mDNS on UDP 5353).
+  Any host on the same network can answer these queries, so an attacker on the network can
+  pretend to be the requested host and collect credential hashes. If hosts use these
+  protocols, Zeek sees their queries; if someone answers them falsely, Zeek sees answers
+  from a host that should not answer.
+objective: >-
+  Find which hosts send LLMNR, NBT-NS or mDNS queries, for which names, and whether any host
+  answers them, so the exposure can be removed by configuration before someone abuses it.
+attack:
+  - {technique: T1557.001, tactic: credential-access}
+telemetry:
+  - Zeek dns.log (it records LLMNR, NetBIOS name service and mDNS as DNS), forwarded to the manager as JSON (data.zeek_log = dns).
+index: wazuh-archives-4.x-*
+query:
+  size: 10
+  sort: [{timestamp: desc}]
+  _source: [timestamp, data.src_ip, data.dest_ip, data.dest_port, data.query, data.qtype_name, data.rcode_name, data.answers]
+  query:
+    bool:
+      filter:
+        - term: {data.zeek_log: dns}
+        - terms: {data.dest_port: ["5355", "137", "5353"]}
+  aggs:
+    protocols:
+      filters:
+        filters:
+          llmnr_udp_5355: {term: {data.dest_port: "5355"}}
+          netbios_name_service_udp_137: {term: {data.dest_port: "137"}}
+          mdns_udp_5353: {term: {data.dest_port: "5353"}}
+    querying_hosts:
+      terms: {field: data.src_ip, size: 20}
+      aggs:
+        protocols: {terms: {field: data.dest_port, size: 5}}
+        names: {terms: {field: data.query, size: 10}}
+        first_seen: {min: {field: timestamp}}
+        last_seen: {max: {field: timestamp}}
+    names_asked:
+      terms: {field: data.query, size: 25}
+    answered:
+      filter: {exists: {field: data.answers}}
+      aggs:
+        by_name: {terms: {field: data.query, size: 20}}
+show:
+  Time: timestamp
+  Source: data.src_ip
+  Destination: data.dest_ip
+  Port: data.dest_port
+  Name: data.query
+  Type: data.qtype_name
+  Answers: data.answers
+explanation: >-
+  Zeek writes LLMNR, NetBIOS name service and mDNS traffic to its dns log like ordinary DNS,
+  so the search keeps Zeek DNS records sent to UDP port 5355 (LLMNR), 137 (NetBIOS name
+  service) or 5353 (mDNS). The querying hosts table shows each sender with its protocols
+  and the names it asked for; the answered filter counts records that carry an answer. In
+  a network where these protocols are switched off the search returns nothing.
+expected_findings: >-
+  In a hardened network: nothing, because LLMNR and NetBIOS over TCP/IP are switched off by
+  policy and mDNS is limited. In a default Windows network: every Windows host asks for
+  names it cannot resolve, often its own name or the workgroup. An answer to an LLMNR or
+  NBT-NS query from a host that is not the one named is the sign of poisoning.
+investigation:
+  - Identify each querying host (address to host name, through the asset inventory or DHCP records).
+  - For each answered query, check that the answering host really has that name; an unknown host answering many different names is the classic sign of a poisoning tool.
+  - Look for connections from the victim to the answering host just after the answer (Zeek conn records to TCP 445 or 80, Sysmon Event ID 3 on the victim); a poisoning tool waits for exactly that connection to collect the NTLM authentication.
+false_positives:
+  - Normal behaviour of default Windows installations and of printers and media devices (mDNS); the finding is the exposure, not an attack.
+recommended_rule: >-
+  Not implemented: switch LLMNR off with the policy "Turn off multicast name resolution"
+  (EnableMulticast = 0, which scripts/powershell/Test-LabPosture.ps1 checks) and NetBIOS over
+  TCP/IP off on the network adapters, then alert on any LLMNR or NBT-NS answer that Zeek
+  sees, which should then never happen.
+related_detections: []
+reviewed_run: '2026-12-23T16:01:01Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 975 multicast
+  name-resolution queries, up sharply because corp-ws01 (a real Windows host) now does its own
+  name resolution: mDNS (UDP 5353) 672, LLMNR (UDP 5355) 165, NetBIOS name service (UDP 137)
+  138. The querying hosts are corp-ws01's link-local IPv6 (fe80::), its lab address 10.10.20.101
+  and its APIPA address 169.254.x, asking for _dosvc._tcp.local (Windows Delivery Optimization),
+  its own name, WORKGROUP and reverse-lookup names. This is normal Windows multicast resolution
+  on a network with no DNS for those names - the benign baseline a real LLMNR/mDNS-poisoning
+  hunt must know. No spoofed answers were seen (the responses are empty); poisoning would need a
+  responder, which is not present.
+outcome: >-
+  Executed on real corp-ws01 multicast traffic; all of it is ordinary Windows name resolution
+  (Delivery Optimization, NetBIOS, mDNS), the benign baseline for this hunt. No new rule; a
+  poisoning detection would need a responder on the segment.

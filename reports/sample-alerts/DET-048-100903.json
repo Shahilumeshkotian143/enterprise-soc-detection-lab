@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-12-22T14:34:04.678+0000",
+  "rule": {
+    "level": 12,
+    "description": "DET-048: DNS query for a known test indicator: beacon.soclab-c2.test from 10.10.20.20",
+    "id": "100903",
+    "mitre": {
+      "id": [
+        "T1071.004"
+      ],
+      "tactic": [
+        "Command and Control"
+      ],
+      "technique": [
+        "DNS"
+      ]
+    },
+    "firedtimes": 1,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "network",
+      "attack_command_and_control",
+      "soclab_network_indicator"
+    ]
+  },
+  "agent": {
+    "id": "000",
+    "name": "soc-siem01"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797950044.32163863",
+  "full_log": "{\"ts\":\"2026-12-22T14:33:53.618620Z\",\"uid\":\"CqsKdF1uzMrKmeqey9\",\"src_ip\":\"10.10.20.20\",\"src_port\":46896,\"dest_ip\":\"203.0.113.50\",\"dest_port\":53,\"proto\":\"udp\",\"trans_id\":13878,\"query\":\"beacon.soclab-c2.test\",\"qclass\":1,\"qclass_name\":\"C_INTERNET\",\"qtype\":1,\"qtype_name\":\"A\",\"AA\":false,\"TC\":false,\"RD\":true,\"RA\":false,\"Z\":2,\"rejected\":false,\"opcode\":0,\"opcode_name\":\"query\",\"zeek_log\":\"dns\"}",
+  "decoder": {
+    "name": "json"
+  },
+  "data": {
+    "ts": "2026-12-22T14:33:53.618620Z",
+    "uid": "CqsKdF1uzMrKmeqey9",
+    "src_ip": "10.10.20.20",
+    "src_port": "46896",
+    "dest_ip": "203.0.113.50",
+    "dest_port": "53",
+    "proto": "udp",
+    "trans_id": "13878",
+    "query": "beacon.soclab-c2.test",
+    "qclass": "1",
+    "qclass_name": "C_INTERNET",
+    "qtype": "1",
+    "qtype_name": "A",
+    "AA": "false",
+    "TC": "false",
+    "RD": "true",
+    "RA": "false",
+    "Z": "2",
+    "rejected": "false",
+    "opcode": "0",
+    "opcode_name": "query",
+    "zeek_log": "dns"
+  },
+  "location": "/var/log/soclab/zeek.json"
+}

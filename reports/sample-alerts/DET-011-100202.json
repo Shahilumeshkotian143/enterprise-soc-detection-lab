@@ -1,0 +1,90 @@
+{
+  "timestamp": "2026-12-22T14:17:59.581+0000",
+  "rule": {
+    "level": 12,
+    "description": "DET-011: schtasks.exe creating a task that runs a script or user-writable program",
+    "id": "100202",
+    "mitre": {
+      "id": [
+        "T1053.005"
+      ],
+      "tactic": [
+        "Execution",
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "technique": [
+        "Scheduled Task"
+      ]
+    },
+    "firedtimes": 2,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "windows",
+      "attack_persistence",
+      "attack_execution",
+      "soclab_scheduled_task"
+    ]
+  },
+  "agent": {
+    "id": "002",
+    "name": "corp-ws01",
+    "ip": "10.10.20.101"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949079.30908674",
+  "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:17:58.8496565Z\",\"eventRecordID\":\"4758\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:17:58.838\\r\\nProcessGuid: {64341179-8696-6b2a-7a03-000000000700}\\r\\nProcessId: 3440\\r\\nImage: C:\\\\Windows\\\\System32\\\\schtasks.exe\\r\\nFileVersion: 10.0.26100.9974 (WinBuild.160101.0800)\\r\\nDescription: Task Scheduler Configuration Tool\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: schtasks.exe\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\schtasks.exe\\\" /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr \\\"powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03\\\"\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-8696-6b2a-8291-200100000000}\\r\\nLogonId: 0x1209182\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=020F91505129B8CCB2375D9967503C6F05C1C800F7094A7B7F74D37C9D5C185E\\r\\nParentProcessGuid: {64341179-8696-6b2a-7903-000000000700}\\r\\nParentProcessId: 6416\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; schtasks.exe /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr 'powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03' | Out-Null; exit $LASTEXITCODE\\\"\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:17:58.838\",\"processGuid\":\"{64341179-8696-6b2a-7a03-000000000700}\",\"processId\":\"3440\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\schtasks.exe\",\"fileVersion\":\"10.0.26100.9974 (WinBuild.160101.0800)\",\"description\":\"Task Scheduler Configuration Tool\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"schtasks.exe\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\schtasks.exe\\\\\\\" /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr \\\\\\\"powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03\\\\\\\"\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-8696-6b2a-8291-200100000000}\",\"logonId\":\"0x1209182\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=020F91505129B8CCB2375D9967503C6F05C1C800F7094A7B7F74D37C9D5C185E\",\"parentProcessGuid\":\"{64341179-8696-6b2a-7903-000000000700}\",\"parentProcessId\":\"6416\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe  -NoProfile -NonInteractive -Command \\\\\\\"if (-not (Test-Path C:\\\\\\\\ProgramData\\\\\\\\soclab\\\\\\\\lab-host)) { exit 3 }; schtasks.exe /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr 'powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03' | Out-Null; exit $LASTEXITCODE\\\\\\\"\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}",
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "eventID": "1",
+        "version": "5",
+        "level": "4",
+        "task": "1",
+        "opcode": "0",
+        "keywords": "0x8000000000000000",
+        "systemTime": "2026-12-22T14:17:58.8496565Z",
+        "eventRecordID": "4758",
+        "processID": "3080",
+        "threadID": "3736",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-22 14:17:58.838\r\nProcessGuid: {64341179-8696-6b2a-7a03-000000000700}\r\nProcessId: 3440\r\nImage: C:\\Windows\\System32\\schtasks.exe\r\nFileVersion: 10.0.26100.9974 (WinBuild.160101.0800)\r\nDescription: Task Scheduler Configuration Tool\r\nProduct: Microsoft\u00ae Windows\u00ae Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: schtasks.exe\r\nCommandLine: \"C:\\WINDOWS\\system32\\schtasks.exe\" /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr \"powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03\"\r\nCurrentDirectory: C:\\Users\\socadmin\\\r\nUser: CORP-WS01\\socadmin\r\nLogonGuid: {64341179-8696-6b2a-8291-200100000000}\r\nLogonId: 0x1209182\r\nTerminalSessionId: 0\r\nIntegrityLevel: High\r\nHashes: SHA256=020F91505129B8CCB2375D9967503C6F05C1C800F7094A7B7F74D37C9D5C185E\r\nParentProcessGuid: {64341179-8696-6b2a-7903-000000000700}\r\nParentProcessId: 6416\r\nParentImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; schtasks.exe /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr 'powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03' | Out-Null; exit $LASTEXITCODE\"\r\nParentUser: CORP-WS01\\socadmin\""
+      },
+      "eventdata": {
+        "utcTime": "2026-12-22 14:17:58.838",
+        "processGuid": "{64341179-8696-6b2a-7a03-000000000700}",
+        "processId": "3440",
+        "image": "C:\\\\Windows\\\\System32\\\\schtasks.exe",
+        "fileVersion": "10.0.26100.9974 (WinBuild.160101.0800)",
+        "description": "Task Scheduler Configuration Tool",
+        "product": "Microsoft\u00ae Windows\u00ae Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "schtasks.exe",
+        "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\schtasks.exe\\\" /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr \\\"powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03\\\"",
+        "currentDirectory": "C:\\\\Users\\\\socadmin\\\\",
+        "user": "CORP-WS01\\\\socadmin",
+        "logonGuid": "{64341179-8696-6b2a-8291-200100000000}",
+        "logonId": "0x1209182",
+        "terminalSessionId": "0",
+        "integrityLevel": "High",
+        "hashes": "SHA256=020F91505129B8CCB2375D9967503C6F05C1C800F7094A7B7F74D37C9D5C185E",
+        "parentProcessGuid": "{64341179-8696-6b2a-7903-000000000700}",
+        "parentProcessId": "6416",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "parentCommandLine": "powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; schtasks.exe /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr 'powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03' | Out-Null; exit $LASTEXITCODE\\\"",
+        "parentUser": "CORP-WS01\\\\socadmin"
+      }
+    }
+  },
+  "location": "EventChannel"
+}

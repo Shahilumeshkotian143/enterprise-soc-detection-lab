@@ -1,0 +1,278 @@
+# Detection metadata: Linux. See windows-execution.yml for the format.
+detections:
+  - id: DET-039
+    name: SSH brute force
+    category: Credential Access
+    platforms: [linux]
+    rules: ["100801"]
+    attack:
+      - {technique: T1110.001, tactic: credential-access}
+    description: Repeated SSH authentication failures from one address.
+    objective: Detect password or account guessing against SSH.
+    telemetry:
+      - sshd messages (invalid user, failed password) from the journal
+    data_source: Linux journal (collected by the Wazuh agent)
+    logic: >-
+      Six SSH authentication failures (rules 5710 and 5716, counted as 100800) from one
+      source address within 120 seconds.
+    sigma_note: >-
+      No Sigma rule. This is a threshold: six SSH authentication failures from one source
+      address within 120 seconds, taken from Wazuh's built-in sshd rules 5710 and 5716. In
+      Sigma that is an `event_count` correlation over sshd log lines; the lab's converter
+      (`soclab sigma`) translates neither correlation rules nor an sshd log source (on
+      Linux it supports auditd only).
+    sequence:
+      - A client tries several accounts or passwords
+      - sshd logs each failure
+    investigation:
+      - Read the user names tried and whether any later login from that address succeeded (DET-028).
+      - Check whether the address is internal - an internal brute force means a compromised host.
+    false_positives:
+      - Automation with an outdated key or password
+      - Users mistyping repeatedly
+    tuning:
+      - Disable password authentication (keys only) rather than raising the threshold.
+    response:
+      - Block the source, review accounts it reached, and disable password login.
+
+  - id: DET-040
+    name: Execution from a world-writable directory
+    category: Execution
+    platforms: [linux]
+    rules: ["100810", "100811"]
+    attack:
+      - {technique: T1059.004, tactic: execution}
+    description: >-
+      /tmp, /var/tmp and /dev/shm are writable by every user. Running programs or
+      scripts from them is a common step after a download.
+    objective: Detect dropped tools being run.
+    telemetry:
+      - auditd execve events with key soclab_exec (commands run by login users)
+    data_source: /var/log/audit/audit.log
+    logic: >-
+      An executable path under /tmp, /var/tmp or /dev/shm, or a shell, Perl or Python
+      interpreter whose first argument is a file there.
+    sequence:
+      - A file is written to the folder
+      - A login user (or their sudo) runs it
+      - auditd records the execve
+    investigation:
+      - Read the full command line, the login UID and the parent process ID.
+      - Collect the file before it is removed; hash it.
+    false_positives:
+      - Installers and build tools that unpack into /tmp
+      - Administrators running their own temporary scripts
+    tuning:
+      - Exclude a specific path and user; do not exclude /tmp.
+      - Processes started by services (no login UID) are not audited by the lab rules.
+    response:
+      - Kill the process, preserve the file, and check how it arrived.
+
+  - id: DET-041
+    name: Burst of discovery commands
+    category: Discovery
+    platforms: [linux]
+    rules: ["100821"]
+    attack:
+      - {technique: T1082, tactic: discovery}
+      - {technique: T1033, tactic: discovery}
+      - {technique: T1049, tactic: discovery}
+    description: >-
+      Several commands that describe the system, users and network connections run close
+      together in one login session.
+    objective: Detect post-access reconnaissance.
+    telemetry:
+      - auditd execve events with key soclab_exec
+    data_source: /var/log/audit/audit.log
+    logic: >-
+      Six of whoami, id, uname, hostname, hostnamectl, ifconfig, ip, netstat, ss, ps, w,
+      who, last, lsof or getent with the same login UID within 60 seconds. Commands run
+      by the login banner scripts are not counted (rule 100822). Silent for 120 seconds
+      after firing.
+    sigma_note: >-
+      No Sigma rule. This is a threshold: six discovery commands recorded by auditd with
+      the same login UID within 60 seconds, not counting the login banner scripts (rule
+      100822). In Sigma that is an `event_count` correlation grouped by `auid`, which the
+      lab's converter (`soclab sigma`) does not translate.
+    sequence:
+      - A session runs many read-only commands
+      - The sixth raises the alert
+    investigation:
+      - List the commands and arguments; check where the session came from.
+    false_positives:
+      - Administrators troubleshooting
+      - Monitoring scripts run from a login session
+      - Ubuntu's login banner scripts, excluded by rule 100822 after the lab measured them
+    tuning:
+      - Raise the threshold on hosts where operators troubleshoot interactively.
+    tuning_history:
+      - >-
+        Live testing - an ordinary SSH login raised it (login banner scripts run id, uname and who); excluded by rule 100822, with benign case LIVE-L90 as the regression test.
+    response:
+      - Confirm with the account owner; if unexpected, end the session and investigate.
+
+  - id: DET-042
+    name: User added to the sudo group
+    category: Privilege Escalation
+    platforms: [linux]
+    rules: ["100830"]
+    attack:
+      - {technique: T1098.007, tactic: privilege-escalation}
+    description: Members of the sudo group can run anything as root.
+    objective: Detect new administrative rights.
+    telemetry:
+      - usermod and gpasswd messages in the journal
+    data_source: Linux journal
+    logic: Wazuh rules 2947 and 2961 (user added to group "sudo").
+    sigma_note: >-
+      No Sigma rule. Rule 100830 builds on Wazuh's built-in rules 2947 and 2961 ("User
+      added to group sudo"), which read the messages of usermod and gpasswd through
+      Wazuh's own decoders. The lab's converter (`soclab sigma`) supports Windows, Linux
+      auditd and Zeek log sources only, so a Sigma version could not be converted or
+      tested here.
+    sequence:
+      - usermod or gpasswd adds the user
+      - The change is logged
+    investigation:
+      - Confirm the change request; identify who ran it.
+    false_positives:
+      - Planned administration
+    tuning:
+      - Do not suppress; record the ticket.
+    response:
+      - Remove the group membership, check what the account did since.
+
+  - id: DET-043
+    name: Persistence through cron, systemd or SSH keys
+    category: Persistence
+    platforms: [linux]
+    rules: ["100840", "100841"]
+    attack:
+      - {technique: T1053.003, tactic: persistence}
+      - {technique: T1543.002, tactic: persistence}
+      - {technique: T1098.004, tactic: persistence}
+    description: >-
+      New cron jobs, systemd units or SSH authorised keys give an attacker a way back
+      in.
+    objective: Detect changes to common persistence locations.
+    telemetry:
+      - auditd watches on cron and systemd directories
+      - Real-time file integrity monitoring of authorized_keys
+    data_source: audit.log and Wazuh syscheck
+    logic: >-
+      100840 - a write under /etc/cron.d, /etc/crontab, /var/spool/cron/crontabs or
+      /etc/systemd/system; 100841 - a change to any .ssh/authorized_keys file.
+    sequence:
+      - A file is created or changed
+      - auditd or syscheck records it
+    investigation:
+      - Read the new entry or key. Who wrote it, from which session?
+    false_positives:
+      - Package installation adds units and cron files
+      - Legitimate key rotation
+    tuning:
+      - Correlate with package manager activity before closing; exclude specific package files.
+    response:
+      - Remove the entry or key after saving a copy, and find how access was obtained.
+
+  - id: DET-044
+    name: File with a known-bad hash written
+    category: Command and Control
+    platforms: [linux]
+    rules: ["100850"]
+    attack:
+      - {technique: T1105, tactic: command-and-control}
+    description: >-
+      A file in a monitored folder matches a SHA-256 in the lab's known-bad list. The
+      lab list contains the harmless EICAR antivirus test file.
+    objective: Show hash-based detection with a maintainable list.
+    telemetry:
+      - Wazuh file integrity monitoring (real time) with SHA-256
+    data_source: Wazuh syscheck
+    logic: >-
+      A new or changed monitored file whose SHA-256 is a key in the CDB list
+      etc/lists/soclab-bad-hashes.
+    sigma_note: >-
+      No Sigma rule. Rule 100850 checks the SHA-256 that Wazuh's file integrity monitoring
+      records for a new or changed file (built-in rules 554 and 550) against the CDB list
+      `etc/lists/soclab-bad-hashes`, so that hashes can be added without editing the rule.
+      The lab's converter (`soclab sigma`) has no log source for file integrity events and
+      does not translate value placeholders (Sigma's `expand` modifier), so a Sigma
+      version could not be converted or tested here.
+    sequence:
+      - The file is written to a monitored folder
+      - syscheck hashes it and the manager looks the hash up
+    investigation:
+      - Identify the writer (audit.log), and the source of the file.
+      - Check the endpoint and sensor for a download at the same time.
+    false_positives:
+      - Very few with hashes; antivirus testing with EICAR
+    tuning:
+      - Maintain the list from trusted intelligence; remove stale entries.
+    response:
+      - Quarantine the file, investigate the source and search for the hash elsewhere.
+
+  - id: DET-045
+    name: Linux logging or auditing tampered with
+    category: Defence Evasion
+    platforms: [linux]
+    rules: ["100860", "100861", "100862"]
+    attack:
+      - {technique: T1685.004, tactic: defense-impairment}
+      - {technique: T1685, tactic: defense-impairment}
+      - {technique: T1685.006, tactic: defense-impairment}
+    description: >-
+      Removing audit rules, stopping logging services or deleting logs hides what
+      happens next.
+    objective: Detect attempts to blind monitoring on Linux.
+    telemetry:
+      - auditd execve events for auditctl, systemctl, rm, truncate and shred
+    data_source: /var/log/audit/audit.log
+    logic: >-
+      auditctl with -D, -d, -W or "-e 0"; systemctl stop, disable, mask or kill of
+      auditd, rsyslog, journald or the Wazuh agent; or rm, truncate or shred of a file
+      under /var/log.
+    sequence:
+      - The command runs
+      - auditd records it before the change takes effect
+    investigation:
+      - Identify the session and what else it did. Restore the service and rules.
+    false_positives:
+      - Maintenance that restarts logging (a restart does not match; stop does)
+      - Manual log cleanup by administrators
+    tuning:
+      - Use logrotate rather than manual deletion, so the alert keeps its meaning.
+      - Only commands run from login sessions are audited.
+    response:
+      - Restore logging, then treat the preceding activity as potentially hidden.
+
+  - id: DET-046
+    name: Sudo refused for an account without sudo rights
+    category: Privilege Escalation
+    platforms: [linux]
+    rules: ["100870"]
+    attack:
+      - {technique: T1548.003, tactic: privilege-escalation}
+    description: A user who is not a sudoer tried to use sudo.
+    objective: Detect attempts to escalate from an ordinary or service account.
+    telemetry:
+      - sudo messages in the journal ("user NOT in sudoers")
+    data_source: Linux journal
+    logic: Wazuh rule 5405.
+    sigma_note: >-
+      No Sigma rule. Rule 100870 builds on Wazuh's built-in rule 5405 ("Unauthorized user
+      attempted to use sudo"), which reads sudo's `user NOT in sudoers` message through
+      Wazuh's own decoder. The lab's converter (`soclab sigma`) supports Windows, Linux
+      auditd and Zeek log sources only, so a Sigma version could not be converted or
+      tested here.
+    sequence:
+      - The account runs sudo and authenticates
+      - sudo refuses and logs it
+    investigation:
+      - Check how the account was accessed and what it ran.
+    false_positives:
+      - A user on the wrong host or a new starter without rights yet
+    tuning:
+      - Do not suppress service accounts; they should never call sudo.
+    response:
+      - Contact the user; if unexpected, lock the account and investigate the session.

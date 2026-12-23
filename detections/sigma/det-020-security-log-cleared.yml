@@ -1,0 +1,22 @@
+title: Windows Security event log cleared
+id: 25e6e0d5-ed06-5044-8920-d59a9a5563b0
+status: experimental
+description: Clearing the Security log removes evidence. It is almost never part of routine operations.
+  Lab detection DET-020.
+references:
+- https://attack.mitre.org/techniques/T1685/005/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.defense-impairment
+- attack.t1685.005
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 1102
+  condition: selection
+falsepositives:
+- Log maintenance during system builds (rare; should be planned)
+level: critical

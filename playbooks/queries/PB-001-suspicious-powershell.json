@@ -1,0 +1,98 @@
+{
+  "playbook": "PB-001",
+  "parameters": {
+    "host": {"default": "corp-ws01", "description": "Wazuh agent name of the computer under investigation"}
+  },
+  "queries": [
+    {
+      "id": "PB-001-Q1",
+      "title": "PowerShell detections by computer and account",
+      "purpose": "Scope: which computers and accounts raised DET-005, DET-006 or DET-054, and when.",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"terms": {"rule.id": ["100110", "100111", "101005"]}},
+        "aggs": {
+          "computers": {
+            "terms": {"field": "agent.name", "size": 10},
+            "aggs": {
+              "detections": {"terms": {"field": "rule.id", "size": 5}},
+              "accounts": {"terms": {"field": "data.win.eventdata.user", "size": 5}},
+              "first_seen": {"min": {"field": "timestamp"}},
+              "last_seen": {"max": {"field": "timestamp"}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "PB-001-Q2",
+      "title": "PowerShell processes on the computer and what started them",
+      "purpose": "Parent processes and accounts behind every PowerShell start (Sysmon Event ID 1); an Office program, a browser or a script host as parent is a strong lead.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 5,
+        "sort": [{"timestamp": "desc"}],
+        "_source": ["timestamp", "data.win.eventdata.user", "data.win.eventdata.parentImage", "data.win.eventdata.commandLine"],
+        "query": {"bool": {"filter": [
+          {"term": {"agent.name": "{{host}}"}},
+          {"term": {"data.win.system.channel": "Microsoft-Windows-Sysmon/Operational"}},
+          {"term": {"data.win.system.eventID": "1"}},
+          {"bool": {"minimum_should_match": 1, "should": [
+            {"wildcard": {"data.win.eventdata.image": {"value": "*powershell.exe", "case_insensitive": true}}},
+            {"wildcard": {"data.win.eventdata.image": {"value": "*pwsh.exe", "case_insensitive": true}}}
+          ]}}
+        ]}},
+        "aggs": {
+          "parents": {"terms": {"field": "data.win.eventdata.parentImage", "size": 10}},
+          "accounts": {"terms": {"field": "data.win.eventdata.user", "size": 10}},
+          "encoded_commands": {"filter": {"wildcard": {"data.win.eventdata.commandLine": {"value": "*-enc*", "case_insensitive": true}}}}
+        }
+      }
+    },
+    {
+      "id": "PB-001-Q3",
+      "title": "Script block logging on the computer",
+      "purpose": "Event ID 4104 records the code PowerShell actually ran, even when the command line was encoded. Level 3 (Warning) is PowerShell's own flag for suspicious content; blocks without a path came from the command line or from generated code.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"filter": [
+          {"term": {"agent.name": "{{host}}"}},
+          {"term": {"data.win.system.channel": "Microsoft-Windows-PowerShell/Operational"}},
+          {"term": {"data.win.system.eventID": "4104"}}
+        ]}},
+        "aggs": {
+          "levels": {"terms": {"field": "data.win.system.level", "size": 5}},
+          "script_paths": {"terms": {"field": "data.win.eventdata.path", "size": 10, "missing": "(no file)"}},
+          "newest": {"top_hits": {"size": 3, "sort": [{"timestamp": "desc"}],
+                                  "_source": ["timestamp", "data.win.system.level", "data.win.eventdata.path", "data.win.eventdata.scriptBlockId"]}}
+        }
+      }
+    },
+    {
+      "id": "PB-001-Q4",
+      "title": "Network connections made by PowerShell on the computer",
+      "purpose": "Where PowerShell connected to (Sysmon Event ID 3): the download or command-and-control half of DET-054.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"filter": [
+          {"term": {"agent.name": "{{host}}"}},
+          {"term": {"data.win.system.channel": "Microsoft-Windows-Sysmon/Operational"}},
+          {"term": {"data.win.system.eventID": "3"}},
+          {"bool": {"minimum_should_match": 1, "should": [
+            {"wildcard": {"data.win.eventdata.image": {"value": "*powershell.exe", "case_insensitive": true}}},
+            {"wildcard": {"data.win.eventdata.image": {"value": "*pwsh.exe", "case_insensitive": true}}}
+          ]}}
+        ]}},
+        "aggs": {
+          "destinations": {
+            "multi_terms": {"terms": [{"field": "data.win.eventdata.destinationIp"}, {"field": "data.win.eventdata.destinationPort"}], "size": 15},
+            "aggs": {"first_seen": {"min": {"field": "timestamp"}}, "last_seen": {"max": {"field": "timestamp"}}}
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+<!--
+  SOC lab detections: defence evasion - ATT&CK v19+ tactics "Stealth" and
+  "Defense Impairment". Rule IDs 100400-100499.
+
+  Where ATT&CK v19 revoked a technique, the current ID is listed first and the legacy
+  ID second so that the Wazuh 4.14 MITRE module (older database) can still name it.
+-->
+<group name="soclab,windows,">
+
+  <rule id="100401" level="14">
+    <if_sid>63103</if_sid>
+    <field name="win.system.eventID" type="pcre2">^1102$</field>
+    <description>DET-020: Windows Security event log cleared</description>
+    <mitre>
+      <id>T1685.005</id>
+      <id>T1070.001</id>
+    </mitre>
+    <group>attack_defense_impairment,</group>
+  </rule>
+
+  <rule id="100402" level="12">
+    <if_sid>60112</if_sid>
+    <field name="win.system.eventID" type="pcre2">^4719$</field>
+    <description>DET-021: System audit policy changed by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1685.001</id>
+      <id>T1562.002</id>
+    </mitre>
+    <group>attack_defense_impairment,</group>
+  </rule>
+
+  <rule id="100403" level="12">
+    <if_sid>61603,92069</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(auditpol|wevtutil)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(\s/(clear|remove)\b|\s(cl|clear-log)\s|\ssl\s.*\s/e:false|/success:disable|/failure:disable)</field>
+    <description>DET-021: Audit or event log configuration tampering: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1685.001</id>
+      <id>T1562.002</id>
+    </mitre>
+    <group>attack_defense_impairment,</group>
+  </rule>
+
+  <rule id="100404" level="12">
+    <if_sid>62152</if_sid>
+    <field name="win.system.eventID" type="pcre2">^5001$</field>
+    <description>DET-022: Microsoft Defender real-time protection was disabled</description>
+    <mitre>
+      <id>T1685</id>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack_defense_impairment,</group>
+  </rule>
+
+  <rule id="100405" level="12">
+    <if_sid>62154</if_sid>
+    <field name="win.eventdata.newValue" type="pcre2">(?i)\\+Exclusions\\+(Paths|Processes|Extensions)</field>
+    <description>DET-022: Microsoft Defender exclusion added: $(win.eventdata.newValue)</description>
+    <mitre>
+      <id>T1685</id>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack_defense_impairment,</group>
+  </rule>
+
+  <rule id="100406" level="12">
+    <if_sid>61603,92007,92008,92009,92010,92011,92012,92013,92014,92015,92028,92057,92069,92070,92071</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(Set-MpPreference\s.*-Disable\w+\s+(\$true|1)|Add-MpPreference\s.*-Exclusion(Path|Process|Extension))</field>
+    <description>DET-022: PowerShell changing Microsoft Defender protection settings</description>
+    <mitre>
+      <id>T1685</id>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack_defense_impairment,soclab_suspicious_powershell,</group>
+  </rule>
+
+  <rule id="100407" level="12">
+    <if_sid>61603,92028,92042,92043,92069</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(netsh(\.exe)?[\\"]*\s+advfirewall\s+set\s+\w*profile[s]?\s+state\s+off|netsh(\.exe)?[\\"]*\s+firewall\s+set\s+opmode\s+(mode=)?disable|Set-NetFirewallProfile\s.*-Enabled\s+(\$false|False|0))</field>
+    <description>DET-023: Windows Firewall being disabled: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1686.003</id>
+      <id>T1562.004</id>
+    </mitre>
+    <group>attack_defense_impairment,</group>
+  </rule>
+
+  <rule id="100408" level="12">
+    <if_sid>61606</if_sid>
+    <field name="win.eventdata.state" type="pcre2">(?i)^Stopped$</field>
+    <description>DET-024: Sysmon service stopped - endpoint telemetry lost</description>
+    <mitre>
+      <id>T1685</id>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack_defense_impairment,</group>
+  </rule>
+
+  <rule id="100409" level="10">
+    <if_sid>61644</if_sid>
+    <field name="win.eventdata.configuration" type="pcre2">\S</field>
+    <description>DET-024: Sysmon configuration changed: $(win.eventdata.configuration)</description>
+    <mitre>
+      <id>T1685</id>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack_defense_impairment,</group>
+  </rule>
+
+</group>

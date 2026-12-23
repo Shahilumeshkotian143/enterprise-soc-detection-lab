@@ -1,0 +1,142 @@
+{
+  "playbook": "PB-011",
+  "parameters": {},
+  "queries": [
+    {
+      "id": "PB-011-Q1",
+      "title": "Logging and defence tampering detections by computer",
+      "purpose": "Scope: cleared Security log (DET-020), audit policy changes (DET-021), Defender weakened (DET-022), firewall disabled (DET-023), Sysmon stopped or reconfigured (DET-024) and Linux auditing or logging tampered with (DET-045). Not limited to one computer: tampering on one machine is a reason to check the others.",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"terms": {"rule.id": ["100401", "100402", "100403", "100404", "100405", "100406", "100407", "100408", "100409", "100860", "100861", "100862"]}},
+        "aggs": {
+          "detections": {"terms": {"field": "rule.id", "size": 15}},
+          "agents": {"terms": {"field": "agent.name", "size": 10}},
+          "windows_computers": {"terms": {"field": "data.win.system.computer", "size": 10}},
+          "linux_commands": {"terms": {"field": "data.audit.command", "size": 10}},
+          "linux_files": {"terms": {"field": "data.audit.file.name", "size": 10}}
+        }
+      }
+    },
+    {
+      "id": "PB-011-Q2",
+      "title": "Windows log, audit, Sysmon and Defender changes",
+      "purpose": "Security 1102 (log cleared), 1100 (event logging stopped) and 4719 (audit policy changed); System 104 (a log cleared); Sysmon 4 (service state) and 16 (configuration); Defender 5001 (real-time protection off) and 5007 (settings changed, including exclusions); and wevtutil or auditpol being run (Sysmon Event ID 1).",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"minimum_should_match": 1, "should": [
+          {"bool": {"filter": [{"term": {"data.win.system.channel": "Security"}}, {"terms": {"data.win.system.eventID": ["1102", "1100", "4719"]}}]}},
+          {"bool": {"filter": [{"term": {"data.win.system.channel": "System"}}, {"term": {"data.win.system.eventID": "104"}}]}},
+          {"bool": {"filter": [{"term": {"data.win.system.channel": "Microsoft-Windows-Sysmon/Operational"}}, {"terms": {"data.win.system.eventID": ["4", "16"]}}]}},
+          {"bool": {"filter": [{"term": {"data.win.system.channel": "Microsoft-Windows-Windows Defender/Operational"}}, {"terms": {"data.win.system.eventID": ["5001", "5007"]}}]}},
+          {"bool": {"filter": [
+            {"term": {"data.win.system.eventID": "1"}},
+            {"bool": {"minimum_should_match": 1, "should": [
+              {"wildcard": {"data.win.eventdata.image": {"value": "*wevtutil.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*auditpol.exe", "case_insensitive": true}}}
+            ]}}
+          ]}}
+        ]}},
+        "aggs": {
+          "channels": {"terms": {"field": "data.win.system.channel", "size": 6},
+            "aggs": {"events": {"terms": {"field": "data.win.system.eventID", "size": 5},
+              "aggs": {"computers": {"terms": {"field": "data.win.system.computer", "size": 3}}}}}},
+          "sysmon_states": {"terms": {"field": "data.win.eventdata.state", "size": 5}},
+          "defender_exclusions": {"filter": {"wildcard": {"data.win.eventdata.newValue": {"value": "*exclusions*", "case_insensitive": true}}},
+            "aggs": {"values": {"terms": {"field": "data.win.eventdata.newValue", "size": 5}}}},
+          "audit_policy_changes": {"filter": {"term": {"data.win.system.eventID": "4719"}},
+            "aggs": {"changes": {"multi_terms": {"terms": [{"field": "data.win.eventdata.category"}, {"field": "data.win.eventdata.auditPolicyChanges"}], "size": 5}}}},
+          "log_commands": {"filter": {"term": {"data.win.system.eventID": "1"}},
+            "aggs": {"command_lines": {"terms": {"field": "data.win.eventdata.commandLine", "size": 5}}}}
+        }
+      }
+    },
+    {
+      "id": "PB-011-Q3",
+      "title": "Linux commands that touch auditing, logging or the Wazuh agent",
+      "purpose": "auditd records (key soclab_exec) of auditctl, augenrules, journalctl, truncate, shred and chattr; systemctl or service acting on auditd, the agent, rsyslog or journald; rm or unlink on /var/log; and records under the keys that watch the audit rules and the agent configuration (soclab_audit_config, soclab_agent_config): a file write (SYSCALL) or an audit rule removed or added (CONFIG_CHANGE). In the lab each auditctl -D left one remove_rule record per watched key. An attacker who stops auditd first may leave only the first record.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 5,
+        "sort": [{"timestamp": "asc"}],
+        "_source": ["timestamp", "agent.name", "data.audit.key", "data.audit.command", "data.audit.execve.a1", "data.audit.execve.a2", "data.audit.auid", "data.audit.file.name"],
+        "query": {"bool": {"minimum_should_match": 1, "should": [
+          {"terms": {"data.audit.key": ["soclab_audit_config", "soclab_agent_config"]}},
+          {"bool": {"filter": [
+            {"term": {"data.audit.key": "soclab_exec"}},
+            {"terms": {"data.audit.command": ["auditctl", "augenrules", "journalctl", "truncate", "shred", "chattr"]}}
+          ]}},
+          {"bool": {"filter": [
+            {"term": {"data.audit.key": "soclab_exec"}},
+            {"terms": {"data.audit.command": ["systemctl", "service"]}},
+            {"bool": {"minimum_should_match": 1, "should": [
+              {"wildcard": {"data.audit.execve.a1": {"value": "*audit*"}}},
+              {"wildcard": {"data.audit.execve.a2": {"value": "*audit*"}}},
+              {"wildcard": {"data.audit.execve.a1": {"value": "*wazuh*"}}},
+              {"wildcard": {"data.audit.execve.a2": {"value": "*wazuh*"}}},
+              {"wildcard": {"data.audit.execve.a1": {"value": "*rsyslog*"}}},
+              {"wildcard": {"data.audit.execve.a2": {"value": "*rsyslog*"}}},
+              {"wildcard": {"data.audit.execve.a1": {"value": "*journald*"}}},
+              {"wildcard": {"data.audit.execve.a2": {"value": "*journald*"}}}
+            ]}}
+          ]}},
+          {"bool": {"filter": [
+            {"term": {"data.audit.key": "soclab_exec"}},
+            {"terms": {"data.audit.command": ["rm", "unlink"]}},
+            {"bool": {"minimum_should_match": 1, "should": [
+              {"prefix": {"data.audit.execve.a1": "/var/log"}},
+              {"prefix": {"data.audit.execve.a2": "/var/log"}},
+              {"prefix": {"data.audit.execve.a3": "/var/log"}}
+            ]}}
+          ]}}
+        ]}},
+        "aggs": {
+          "commands": {"terms": {"field": "data.audit.command", "size": 10},
+            "aggs": {"first_argument": {"terms": {"field": "data.audit.execve.a1", "size": 3}},
+                     "second_argument": {"terms": {"field": "data.audit.execve.a2", "size": 3}},
+                     "servers": {"terms": {"field": "agent.name", "size": 3}}}},
+          "configuration_watch": {"filter": {"terms": {"data.audit.key": ["soclab_audit_config", "soclab_agent_config"]}},
+            "aggs": {"record_types": {"terms": {"field": "data.audit.type", "size": 3},
+                       "aggs": {"operations": {"terms": {"field": "data.audit.op", "size": 3}},
+                                "keys": {"terms": {"field": "data.audit.key", "size": 2}}}},
+                     "files_written": {"terms": {"field": "data.audit.file.name", "size": 5},
+                       "aggs": {"programs": {"terms": {"field": "data.audit.command", "size": 3}}}}}}
+        }
+      }
+    },
+    {
+      "id": "PB-011-Q4",
+      "title": "Agents that stopped, disconnected or were removed",
+      "purpose": "Wazuh's own rules 504 (agent disconnected), 505 (agent removed) and 506 (agent stopped). An agent that goes quiet just before or after an alert may have been stopped on purpose; a planned shutdown or a saved lab VM explains it too.",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 5,
+        "sort": [{"timestamp": "desc"}],
+        "_source": ["timestamp", "agent.name", "rule.id", "rule.description", "data.extra_data"],
+        "query": {"terms": {"rule.id": ["504", "505", "506"]}},
+        "aggs": {
+          "agents": {"terms": {"field": "agent.name", "size": 10},
+            "aggs": {"events": {"terms": {"field": "rule.description", "size": 3}},
+                     "last_seen": {"max": {"field": "timestamp"}}}}
+        }
+      }
+    },
+    {
+      "id": "PB-011-Q5",
+      "title": "Events received from each agent, hour by hour",
+      "purpose": "Every event in the archives per agent per hour. An hour with no events from an agent that normally reports is a gap to explain: stopped logging, a broken agent, or (in this lab) a VM in saved state.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "track_total_hits": true,
+        "query": {"match_all": {}},
+        "aggs": {
+          "agents": {"terms": {"field": "agent.name", "size": 10},
+            "aggs": {"per_hour": {"date_histogram": {"field": "timestamp", "fixed_interval": "1h", "min_doc_count": 0}}}}
+        }
+      }
+    }
+  ]
+}

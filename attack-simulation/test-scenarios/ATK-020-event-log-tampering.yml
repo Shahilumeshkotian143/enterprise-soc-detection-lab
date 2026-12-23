@@ -1,0 +1,80 @@
+id: ATK-020
+name: Event log cleared and audit policy changed
+platforms: [windows]
+host: >-
+  corp-ws01 (10.10.20.101, Windows 11 Enterprise Evaluation, Sysmon and the Wazuh agent);
+  the commands are sent over SSH from the computer that manages the lab.
+objective: >-
+  Show that the two usual ways to hide activity on Windows, clearing an event log and
+  switching off auditing, are detected, without destroying any real evidence or weakening
+  the lab's own logging.
+attack:
+  - T1685.005
+  - T1685.001
+prerequisites:
+  - >-
+    corp-ws01 running with Sysmon, the lab audit policy (Set-LabLogging.ps1 turns on Audit
+    Policy Change auditing, which writes 4719) and its Wazuh agent connected.
+  - The lab marker C:\ProgramData\soclab\lab-host; each command exits with code 3 without it.
+  - >-
+    For LIVE-W10: the subcategory Detailed Directory Service Replication set to No Auditing,
+    the Windows default on a workstation; the case refuses to run otherwise (exit code 4).
+expected_behaviour: >-
+  LIVE-W07 creates the classic event log soclab-w07, writes one entry and clears it with
+  wevtutil cl; Sysmon records the wevtutil command line and the manager raises DET-021 (rule
+  100403). LIVE-W10 checks that Detailed Directory Service Replication, which records events
+  only on domain controllers, is not audited, switches success auditing on and then off
+  again with auditpol. Each change writes Security Event ID 4719 (DET-021 rule 100402, so two
+  alerts), and the auditpol command with /success:disable raises rule 100403. Both cases end
+  as they started: the test log is deleted and the subcategory is back to No Auditing.
+telemetry:
+  - Sysmon Event ID 1 for wevtutil.exe and auditpol.exe.
+  - Security Event ID 4719 (Audit Policy Change auditing).
+troubleshooting:
+  - problem: LIVE-W10 exits with code 4.
+    fix: >-
+      The subcategory is not at No Auditing on this machine (or Windows is not in English,
+      so the setting name differs). The case refuses on purpose; check with auditpol
+      /get /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030}.
+  - problem: LIVE-W10 stopped between its two auditpol calls.
+    fix: >-
+      Restore the subcategory by hand: auditpol /set
+      /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable
+  - problem: Rule 100402 is missing.
+    fix: Check auditpol /get /subcategory:"Audit Policy Change" (Success must be on).
+cleanup_note: >-
+  LIVE-W10 needs no cleanup step: its own second auditpol call restores the setting. Clearing
+  the Security log itself (Event ID 1102, DET-020) is not part of this scenario because it
+  would destroy the VM's evidence; DET-020 stays at PARTIALLY VALIDATED until someone accepts
+  that on a disposable VM.
+atomic:
+  - technique: T1685.005
+    test: 1
+    name: "Clear Logs"
+    guid: e6abb60e-26b8-41da-8aae-0c35174b0967
+    executor: command_prompt
+    platform: windows
+    comparison: >-
+      The same command as LIVE-W07 (wevtutil cl), but on the real System log by default,
+      which destroys evidence; the lab clears a log it made for the test.
+  - technique: T1685.001
+    test: 4
+    name: "Impair Windows Audit Log Policy"
+    guid: 5102a3a7-e2d7-4129-9e45-f483f2e0eea8
+    executor: command_prompt
+    platform: windows
+    comparison: >-
+      Like LIVE-W10 it uses auditpol /success:disable, but on whole categories the lab relies
+      on (Account Logon, Logon/Logoff, Detailed Tracking); its cleanup turns them on for
+      success and failure, which need not be the state before. The lab changes one
+      subcategory that a workstation does not use.
+  - technique: T1685.001
+    test: 6
+    name: "Disable Event Logging with wevtutil"
+    guid: b26a3340-dad7-4360-9176-706269c74103
+    executor: command_prompt
+    platform: windows
+    comparison: >-
+      Disables one log channel with wevtutil sl ... /e:false (Microsoft-Windows-IKE/Operational
+      by default). Rule 100403's pattern includes this form, which no lab case has run (NOT
+      TESTED).

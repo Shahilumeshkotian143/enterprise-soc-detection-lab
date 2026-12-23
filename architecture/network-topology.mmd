@@ -1,0 +1,23 @@
+%% SOC lab network topology as built (profiles A and B). Same diagram as section 3 of
+%% network-architecture.md, which explains it. Render with any Mermaid viewer.
+flowchart LR
+  subgraph HOST["Host PC running VirtualBox"]
+    TOOLS["labctl and the test tools"]
+    FWD["SSH port forwards on 127.0.0.1<br/>2205, 2220, 22101"]
+  end
+  NET(("Internet"))
+  subgraph LAN["Internal network soclab-lan, 10.10.20.0/24<br/>no DHCP, no DNS, no gateway"]
+    SIEM["soc-siem01, 10.10.20.5<br/>Wazuh manager, indexer, dashboard<br/>Suricata and Zeek on lan0<br/>simulated server 203.0.113.50"]
+    LNX["corp-lnx01, 10.10.20.20<br/>Wazuh agent, auditd"]
+    WS["corp-ws01, 10.10.20.101<br/>Sysmon, Wazuh agent"]
+  end
+  TOOLS --> FWD
+  FWD -- "NAT adapter, TCP 22" --> SIEM
+  FWD -- "NAT adapter, TCP 22" --> LNX
+  FWD -- "NAT adapter, TCP 22" --> WS
+  LNX -- "agent, TCP 1514 and 1515" --> SIEM
+  WS -- "agent, TCP 1514 and 1515" --> SIEM
+  SIEM -. "own NAT" .-> NET
+  LNX -. "own NAT" .-> NET
+  WS -. "own NAT" .-> NET
+

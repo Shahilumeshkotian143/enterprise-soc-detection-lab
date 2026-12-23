@@ -1,0 +1,35 @@
+title: Connection on a port used by attack tools - attack tool port (Zeek)
+id: 888c7809-0c8e-5eb9-8638-eda06b877e0d
+status: experimental
+description: Outbound connections to 1337, 4444, 5555, 6666, 9001 or 31337, common defaults of offensive
+  tools and reverse shells. Lab detection DET-050.
+references:
+- https://attack.mitre.org/techniques/T1571/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.command-and-control
+- attack.t1571
+logsource:
+  product: zeek
+  service: conn
+detection:
+  selection:
+    dest_port:
+    - 1337
+    - 4444
+    - 5555
+    - 6666
+    - 9001
+    - 31337
+    conn_state:
+    - SF
+    - S1
+    - S2
+    - S3
+    - RSTO
+    - RSTR
+  condition: selection
+falsepositives:
+- Legitimate software using these ports (some development servers and databases)
+level: medium

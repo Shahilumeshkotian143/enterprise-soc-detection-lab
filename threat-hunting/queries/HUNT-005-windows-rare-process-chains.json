@@ -1,0 +1,261 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "location": "EventChannel"
+                }
+              },
+              {
+                "term": {
+                  "data.win.system.eventID": "1"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "rarest_pairs": {
+      "multi_terms": {
+        "terms": [
+          {
+            "field": "data.win.eventdata.parentImage"
+          },
+          {
+            "field": "data.win.eventdata.image"
+          }
+        ],
+        "size": 25,
+        "order": {
+          "_count": "asc"
+        }
+      }
+    },
+    "shells_from_unusual_parents": {
+      "filter": {
+        "bool": {
+          "filter": [
+            {
+              "bool": {
+                "minimum_should_match": 1,
+                "should": [
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.image": {
+                        "value": "*cmd.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.image": {
+                        "value": "*powershell.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.image": {
+                        "value": "*pwsh.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.image": {
+                        "value": "*wscript.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.image": {
+                        "value": "*cscript.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.image": {
+                        "value": "*mshta.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.image": {
+                        "value": "*rundll32.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.image": {
+                        "value": "*regsvr32.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "bool": {
+                "minimum_should_match": 1,
+                "should": [
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.parentImage": {
+                        "value": "*winword.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.parentImage": {
+                        "value": "*excel.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.parentImage": {
+                        "value": "*powerpnt.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.parentImage": {
+                        "value": "*outlook.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.parentImage": {
+                        "value": "*msedge.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.parentImage": {
+                        "value": "*chrome.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.parentImage": {
+                        "value": "*firefox.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.parentImage": {
+                        "value": "*w3wp.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.parentImage": {
+                        "value": "*wmiprvse.exe",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.parentImage": {
+                        "value": "*users*",
+                        "case_insensitive": true
+                      }
+                    }
+                  },
+                  {
+                    "wildcard": {
+                      "data.win.eventdata.parentImage": {
+                        "value": "*temp*",
+                        "case_insensitive": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "aggs": {
+        "pairs": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "data.win.eventdata.parentImage"
+              },
+              {
+                "field": "data.win.eventdata.image"
+              }
+            ],
+            "size": 20
+          },
+          "aggs": {
+            "hosts": {
+              "terms": {
+                "field": "data.win.system.computer",
+                "size": 3
+              }
+            },
+            "example": {
+              "top_hits": {
+                "size": 1,
+                "sort": [
+                  {
+                    "timestamp": "asc"
+                  }
+                ],
+                "_source": [
+                  "data.win.eventdata.commandLine"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

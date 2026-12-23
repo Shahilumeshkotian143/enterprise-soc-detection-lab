@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-12-22T14:34:35.231+0000",
+  "rule": {
+    "level": 10,
+    "description": "DET-051: Large outbound transfer: 12000179 bytes from 10.10.20.20 to 203.0.113.50",
+    "id": "100920",
+    "mitre": {
+      "id": [
+        "T1048"
+      ],
+      "tactic": [
+        "Exfiltration"
+      ],
+      "technique": [
+        "Exfiltration Over Alternative Protocol"
+      ]
+    },
+    "firedtimes": 1,
+    "mail": false,
+    "groups": [
+      "soclab",
+      "network",
+      "attack_exfiltration"
+    ]
+  },
+  "agent": {
+    "id": "000",
+    "name": "soc-siem01"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797950075.32213110",
+  "full_log": "{\"ts\":\"2026-12-22T14:34:27.681668Z\",\"uid\":\"Chp4sO1arhNigIMPJa\",\"src_ip\":\"10.10.20.20\",\"src_port\":60328,\"dest_ip\":\"203.0.113.50\",\"dest_port\":80,\"proto\":\"tcp\",\"service\":\"http\",\"duration\":1.0445249080657959,\"orig_bytes\":12000179,\"resp_bytes\":147,\"conn_state\":\"SF\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"ShADaTTdfF\",\"orig_pkts\":8296,\"orig_ip_bytes\":12431579,\"resp_pkts\":1344,\"resp_ip_bytes\":70343,\"ip_proto\":6,\"community_id\":\"1:VkPjTrcSPPZEgDFWUaZu+06iFDE=\",\"zeek_log\":\"conn\"}",
+  "decoder": {
+    "name": "json"
+  },
+  "data": {
+    "ts": "2026-12-22T14:34:27.681668Z",
+    "uid": "Chp4sO1arhNigIMPJa",
+    "src_ip": "10.10.20.20",
+    "src_port": "60328",
+    "dest_ip": "203.0.113.50",
+    "dest_port": "80",
+    "proto": "tcp",
+    "service": "http",
+    "duration": "1.044525",
+    "orig_bytes": "12000179",
+    "resp_bytes": "147",
+    "conn_state": "SF",
+    "local_orig": "true",
+    "local_resp": "true",
+    "missed_bytes": "0",
+    "history": "ShADaTTdfF",
+    "orig_pkts": "8296",
+    "orig_ip_bytes": "12431579",
+    "resp_pkts": "1344",
+    "resp_ip_bytes": "70343",
+    "ip_proto": "6",
+    "community_id": "1:VkPjTrcSPPZEgDFWUaZu+06iFDE=",
+    "zeek_log": "conn"
+  },
+  "location": "/var/log/soclab/zeek.json"
+}

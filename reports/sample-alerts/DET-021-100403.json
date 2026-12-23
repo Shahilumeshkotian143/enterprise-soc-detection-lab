@@ -1,0 +1,87 @@
+{
+  "timestamp": "2026-12-22T14:17:09.473+0000",
+  "rule": {
+    "level": 12,
+    "description": "DET-021: Audit or event log configuration tampering: \\\"C:\\\\WINDOWS\\\\system32\\\\auditpol.exe\\\" /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable",
+    "id": "100403",
+    "mitre": {
+      "id": [
+        "T1685.001",
+        "T1562.002"
+      ],
+      "tactic": [
+        "Defense Evasion"
+      ],
+      "technique": [
+        "Disable Windows Event Logging"
+      ]
+    },
+    "firedtimes": 3,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "windows",
+      "attack_defense_impairment"
+    ]
+  },
+  "agent": {
+    "id": "002",
+    "name": "corp-ws01",
+    "ip": "10.10.20.101"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949029.30511282",
+  "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:17:08.8371542Z\",\"eventRecordID\":\"4713\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:17:08.832\\r\\nProcessGuid: {64341179-8664-6b2a-6003-000000000700}\\r\\nProcessId: 3012\\r\\nImage: C:\\\\Windows\\\\System32\\\\auditpol.exe\\r\\nFileVersion: 10.0.26100.3037 (WinBuild.160101.0800)\\r\\nDescription: Audit Policy Program\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: AUDITPOL.EXE\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\auditpol.exe\\\" /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-8664-6b2a-7c8d-1e0100000000}\\r\\nLogonId: 0x11E8D7C\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=F78A48ACC9B61F4086B74F54DC8F4E8D0139745C4004AF6C98603486D8D210D5\\r\\nParentProcessGuid: {64341179-8664-6b2a-5d03-000000000700}\\r\\nParentProcessId: 4348\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; $g = '{0CCE923E-69AE-11D9-BED3-505054503030}'; $now = auditpol.exe /get /subcategory:$g /r | Where-Object { $_ } | ConvertFrom-Csv; if ($now.'Inclusion Setting' -ne 'No Auditing') { exit 4 }; auditpol.exe /set /subcategory:$g /success:enable | Out-Null; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; auditpol.exe /set /subcategory:$g /success:disable | Out-Null; exit $LASTEXITCODE\\\"\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:17:08.832\",\"processGuid\":\"{64341179-8664-6b2a-6003-000000000700}\",\"processId\":\"3012\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\auditpol.exe\",\"fileVersion\":\"10.0.26100.3037 (WinBuild.160101.0800)\",\"description\":\"Audit Policy Program\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"AUDITPOL.EXE\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\auditpol.exe\\\\\\\" /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-8664-6b2a-7c8d-1e0100000000}\",\"logonId\":\"0x11e8d7c\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=F78A48ACC9B61F4086B74F54DC8F4E8D0139745C4004AF6C98603486D8D210D5\",\"parentProcessGuid\":\"{64341179-8664-6b2a-5d03-000000000700}\",\"parentProcessId\":\"4348\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe  -NoProfile -NonInteractive -Command \\\\\\\"if (-not (Test-Path C:\\\\\\\\ProgramData\\\\\\\\soclab\\\\\\\\lab-host)) { exit 3 }; $g = '{0CCE923E-69AE-11D9-BED3-505054503030}'; $now = auditpol.exe /get /subcategory:$g /r | Where-Object { $_ } | ConvertFrom-Csv; if ($now.'Inclusion Setting' -ne 'No Auditing') { exit 4 }; auditpol.exe /set /subcategory:$g /success:enable | Out-Null; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; auditpol.exe /set /subcategory:$g /success:disable | Out-Null; exit $LASTEXITCODE\\\\\\\"\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}",
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "eventID": "1",
+        "version": "5",
+        "level": "4",
+        "task": "1",
+        "opcode": "0",
+        "keywords": "0x8000000000000000",
+        "systemTime": "2026-12-22T14:17:08.8371542Z",
+        "eventRecordID": "4713",
+        "processID": "3080",
+        "threadID": "3736",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-22 14:17:08.832\r\nProcessGuid: {64341179-8664-6b2a-6003-000000000700}\r\nProcessId: 3012\r\nImage: C:\\Windows\\System32\\auditpol.exe\r\nFileVersion: 10.0.26100.3037 (WinBuild.160101.0800)\r\nDescription: Audit Policy Program\r\nProduct: Microsoft\u00ae Windows\u00ae Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: AUDITPOL.EXE\r\nCommandLine: \"C:\\WINDOWS\\system32\\auditpol.exe\" /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable\r\nCurrentDirectory: C:\\Users\\socadmin\\\r\nUser: CORP-WS01\\socadmin\r\nLogonGuid: {64341179-8664-6b2a-7c8d-1e0100000000}\r\nLogonId: 0x11E8D7C\r\nTerminalSessionId: 0\r\nIntegrityLevel: High\r\nHashes: SHA256=F78A48ACC9B61F4086B74F54DC8F4E8D0139745C4004AF6C98603486D8D210D5\r\nParentProcessGuid: {64341179-8664-6b2a-5d03-000000000700}\r\nParentProcessId: 4348\r\nParentImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; $g = '{0CCE923E-69AE-11D9-BED3-505054503030}'; $now = auditpol.exe /get /subcategory:$g /r | Where-Object { $_ } | ConvertFrom-Csv; if ($now.'Inclusion Setting' -ne 'No Auditing') { exit 4 }; auditpol.exe /set /subcategory:$g /success:enable | Out-Null; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; auditpol.exe /set /subcategory:$g /success:disable | Out-Null; exit $LASTEXITCODE\"\r\nParentUser: CORP-WS01\\socadmin\""
+      },
+      "eventdata": {
+        "utcTime": "2026-12-22 14:17:08.832",
+        "processGuid": "{64341179-8664-6b2a-6003-000000000700}",
+        "processId": "3012",
+        "image": "C:\\\\Windows\\\\System32\\\\auditpol.exe",
+        "fileVersion": "10.0.26100.3037 (WinBuild.160101.0800)",
+        "description": "Audit Policy Program",
+        "product": "Microsoft\u00ae Windows\u00ae Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "AUDITPOL.EXE",
+        "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\auditpol.exe\\\" /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable",
+        "currentDirectory": "C:\\\\Users\\\\socadmin\\\\",
+        "user": "CORP-WS01\\\\socadmin",
+        "logonGuid": "{64341179-8664-6b2a-7c8d-1e0100000000}",
+        "logonId": "0x11e8d7c",
+        "terminalSessionId": "0",
+        "integrityLevel": "High",
+        "hashes": "SHA256=F78A48ACC9B61F4086B74F54DC8F4E8D0139745C4004AF6C98603486D8D210D5",
+        "parentProcessGuid": "{64341179-8664-6b2a-5d03-000000000700}",
+        "parentProcessId": "4348",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "parentCommandLine": "powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; $g = '{0CCE923E-69AE-11D9-BED3-505054503030}'; $now = auditpol.exe /get /subcategory:$g /r | Where-Object { $_ } | ConvertFrom-Csv; if ($now.'Inclusion Setting' -ne 'No Auditing') { exit 4 }; auditpol.exe /set /subcategory:$g /success:enable | Out-Null; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; auditpol.exe /set /subcategory:$g /success:disable | Out-Null; exit $LASTEXITCODE\\\"",
+        "parentUser": "CORP-WS01\\\\socadmin"
+      }
+    }
+  },
+  "location": "EventChannel"
+}

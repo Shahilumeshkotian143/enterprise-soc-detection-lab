@@ -1,0 +1,62 @@
+<!--
+  SOC lab detections: accounts and privilege escalation (Windows). Rule IDs 100300-100399.
+
+  Lab naming convention used by DET-019: administrators sign in with accounts that
+  start with "adm-" (see architecture/network-architecture.md, "Naming"). The one
+  exception is "socadmin", the lab's management account that labctl creates on each VM
+  and uses over SSH.
+-->
+<group name="soclab,windows,">
+
+  <rule id="100301" level="12">
+    <if_sid>60141,60144,60151,60154,60159,60166,60167,60168,60173,60174,60176</if_sid>
+    <!-- The group-SID parents (60154 and others) also match member-removed events (4729, 4733, 4757). -->
+    <field name="win.system.eventID" type="pcre2">^(4728|4732|4756)$</field>
+    <field name="win.eventdata.targetUserName" type="pcre2">(?i)^(Domain Admins|Enterprise Admins|Schema Admins|Administrators|Account Operators|Backup Operators|Server Operators|DnsAdmins|Group Policy Creator Owners)$</field>
+    <description>DET-016: Member added to privileged group "$(win.eventdata.targetUserName)" by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1098.007</id>
+      <id>T1098</id>
+    </mitre>
+    <group>attack_persistence,attack_privilege_escalation,soclab_privileged_group_add,</group>
+  </rule>
+
+  <rule id="100302" level="8">
+    <if_sid>60109</if_sid>
+    <field name="win.system.eventID" type="pcre2">^4720$</field>
+    <field name="win.system.computer" type="pcre2">(?i)(^|-)dc\d*(\.|$)</field>
+    <description>DET-017: Domain account created: $(win.eventdata.targetUserName) by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1136.002</id>
+    </mitre>
+    <group>attack_persistence,soclab_account_created,</group>
+  </rule>
+
+  <rule id="100303" level="8">
+    <if_sid>60109</if_sid>
+    <field name="win.system.eventID" type="pcre2">^4720$</field>
+    <field name="win.system.computer" type="pcre2" negate="yes">(?i)(^|-)dc\d*(\.|$)</field>
+    <description>DET-017: Local account created: $(win.eventdata.targetUserName) by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+    <group>attack_persistence,soclab_account_created,</group>
+  </rule>
+
+  <!-- 4672 "special privileges assigned" fires for every administrator logon, so only
+       accounts outside the admin naming convention and built-in identities alert.
+       socadmin (the lab management account) is excluded by exact name: on corp-ws01 each
+       of its SSH logons raised this twice. -->
+  <rule id="100304" level="10">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID" type="pcre2">^4672$</field>
+    <field name="win.eventdata.privilegeList" type="pcre2">(SeDebugPrivilege|SeTcbPrivilege|SeLoadDriverPrivilege|SeTakeOwnershipPrivilege)</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">(?i)(^adm-|^socadmin$|^Administrator$|^SYSTEM$|^LOCAL SERVICE$|^NETWORK SERVICE$|^DWM-\d+$|^UMFD-\d+$|\$$)</field>
+    <description>DET-019: Sensitive privileges granted to non-administrator account $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1078.002</id>
+    </mitre>
+    <group>attack_privilege_escalation,</group>
+  </rule>
+
+</group>

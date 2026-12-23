@@ -1,0 +1,39 @@
+title: Scheduled task that runs a script or user-writable program - schtasks create
+id: 3950af9a-0e9b-5322-bdb4-15ab3a387307
+status: experimental
+description: Scheduled tasks start programs later or repeatedly. This alerts on tasks whose action is
+  a shell or script host, lives in a user-writable folder or refers to a URL. Lab detection DET-011.
+references:
+- https://attack.mitre.org/techniques/T1053/005/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.persistence
+- attack.t1053.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: \schtasks.exe
+    CommandLine|contains|windash: ' /create '
+  selection_action:
+    CommandLine|contains:
+    - powershell
+    - pwsh
+    - cmd.exe
+    - wscript
+    - cscript
+    - mshta
+    - rundll32
+    - regsvr32
+    - \AppData\
+    - \Temp\
+    - \Users\Public
+    - http://
+    - https://
+  condition: selection and selection_action
+falsepositives:
+- Vendor updaters and backup agents that schedule scripts
+- Administrator maintenance tasks
+level: high

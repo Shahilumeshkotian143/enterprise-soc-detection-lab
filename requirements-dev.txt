@@ -1,0 +1,14 @@
+# Everything in requirements.txt, plus what the unit tests and the Sigma syntax check need.
+#
+#   .venv/bin/pip install -r requirements-dev.txt    (Windows: .venv\Scripts\pip.exe ...)
+#   .venv/bin/python -m pytest -q
+#
+# Pinned to the versions the lab was tested with (2026-12-22).
+
+-r requirements.txt
+
+pytest==9.2.0
+
+# Only for "sigma check detections/sigma". The lab converts its Sigma rules with its own
+# converter ("soclab sigma"), which needs nothing beyond PyYAML.
+sigma-cli==4.2.0

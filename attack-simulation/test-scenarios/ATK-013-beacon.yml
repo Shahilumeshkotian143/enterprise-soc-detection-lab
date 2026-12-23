@@ -1,0 +1,56 @@
+id: ATK-013
+name: Command-and-control style connections
+platforms: [network]
+host: >-
+  corp-lnx01 (10.10.20.20) connects to the simulated internet server (203.0.113.50) on
+  soc-siem01, whose Zeek and Suricata sensors see the traffic.
+script: atk-013-beacon.sh
+objective: >-
+  Show that traffic shaped like malware calling home, a connection to a port used by attack
+  tools and an HTTP check-in with a tool's user agent, is detected on the network.
+attack:
+  - T1571
+  - T1071.001
+prerequisites:
+  - >-
+    Both VMs running with the lab marker; Zeek, Suricata and the lab forwarder on
+    soc-siem01; the simulated server started there (sudo ./atk-net-server.sh start).
+expected_behaviour: >-
+  The script sends the line soclab-beacon to TCP 4444 on 203.0.113.50 and reads one line
+  back, then makes one HTTP request to /soclab-test/checkin with the user agent
+  soclab-beacon. Nothing is executed and no command is received. Zeek records the
+  connection to port 4444 (DET-050, rule 100906) and Suricata matches the lab signature on
+  the HTTP request (DET-049, rule 100905).
+telemetry:
+  - Zeek conn.log records on the sensor interface.
+  - Suricata EVE alerts on the sensor interface.
+troubleshooting:
+  - problem: The run stops with "could not connect to port 4444".
+    fix: >-
+      Start the simulated server on soc-siem01 (sudo ./atk-net-server.sh start); it listens
+      on 203.0.113.50 ports 80 and 4444.
+  - problem: DET-049 is missing.
+    fix: >-
+      Check that Suricata loaded the lab rules and is capturing on the lab interface; its
+      eve.json should show the alert.
+cleanup_note: cleanup removes the route to 203.0.113.0/24.
+atomic:
+  - technique: T1571
+    test: 2
+    name: "Testing usage of uncommonly used port"
+    guid: 5db21e1d-dd9c-4a50-b885-b1e748912767
+    executor: sh
+    platform: linux
+    comparison: >-
+      Connects with telnet to google.com on port 8081 by default, outside the lab; the lab
+      connects to TCP 4444 on its own simulated server.
+  - technique: T1071.001
+    test: 3
+    name: "Malicious User Agents - Nix"
+    guid: 2d7c471a-e887-4b78-b0dc-b0df1f2e0658
+    executor: sh
+    platform: linux
+    comparison: >-
+      Sends HTTP requests to www.google.com with four user-agent strings associated with
+      malware; the lab sends one request with its own user agent soclab-beacon, which the
+      lab's Suricata signature recognises.

@@ -1,0 +1,27 @@
+title: Administrative share accessed
+id: c0ce47bd-0548-5c77-825f-2264fdea523d
+status: experimental
+description: ADMIN$ and C$ give remote file access to a whole system and are used to copy tools before
+  running them remotely. Lab detection DET-033.
+references:
+- https://attack.mitre.org/techniques/T1021/002/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.lateral-movement
+- attack.t1021.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 5140
+    ShareName|endswith:
+    - \ADMIN$
+    - \C$
+  filter_machine:
+    SubjectUserName|endswith: $
+  condition: selection and not filter_machine
+falsepositives:
+- Software deployment and backup tools, administrators copying files
+level: medium

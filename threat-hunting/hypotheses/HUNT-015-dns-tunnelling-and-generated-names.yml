@@ -1,0 +1,91 @@
+id: HUNT-015
+name: DNS names that look like tunnelling or generated domains
+platform: network
+hypothesis: >-
+  Malware that uses DNS as a covert channel puts data into the names it looks up, which
+  makes the names long, with long random-looking labels, and gives one domain a large
+  number of different subdomains. If so, Zeek's DNS log shows such names, usually from one
+  or a few internal hosts.
+objective: >-
+  Find DNS queries with very long names or labels, and the domains with the most different
+  names queried, together with the hosts that asked and the answers they got.
+attack:
+  - {technique: T1071.004, tactic: command-and-control}
+  - {technique: T1572, tactic: command-and-control}
+telemetry:
+  - Zeek dns.log (query, qtype_name, rcode_name, answers, source and destination), forwarded to the manager as JSON (data.zeek_log = dns). Only traffic that crosses the sensor's monitored interface is seen.
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {data.zeek_log: dns}
+      must_not:
+        - terms: {data.dest_port: ["5353", "5355", "137"]}
+  aggs:
+    long_names:
+      filter: {regexp: {data.query: ".{40,}"}}
+      aggs:
+        names: {terms: {field: data.query, size: 10}, aggs: {sources: {terms: {field: data.src_ip, size: 3}}}}
+    long_labels:
+      filter: {regexp: {data.query: "(.*[.])?[^.]{25,}([.].*)?"}}
+      aggs:
+        names: {terms: {field: data.query, size: 10}}
+    domains_by_unique_names:
+      terms:
+        script:
+          lang: painless
+          source: >-
+            if (doc['data.query'].size() == 0) { return 'none'; }
+            String[] p = doc['data.query'].value.toLowerCase().splitOnToken('.');
+            if (p.length < 2) { return doc['data.query'].value.toLowerCase(); }
+            return p[p.length - 2] + '.' + p[p.length - 1];
+        size: 15
+        order: {unique_names: desc}
+      aggs:
+        unique_names: {cardinality: {field: data.query}}
+        sources: {terms: {field: data.src_ip, size: 3}}
+        response_codes: {terms: {field: data.rcode_name, size: 3, missing: no response}}
+    query_types:
+      terms: {field: data.qtype_name, size: 10}
+    sources:
+      terms: {field: data.src_ip, size: 10}
+explanation: >-
+  The search keeps Zeek DNS records except local multicast and broadcast name resolution
+  (mDNS, LLMNR, NetBIOS name service, which HUNT-016 covers). "Long names" are names of 40
+  characters or more; "long labels" are names with one label (the text between dots) of 25
+  characters or more, which encoded data produces and ordinary host names rarely do. Both
+  use regular expressions on the whole name. "Domains by unique names" groups names by
+  their last two labels (a rough registered domain; it treats co.uk as a domain) and ranks
+  domains by the number of different names asked, which is how tunnelling looks over time.
+  Query types and response codes matter too: tunnels often use TXT or NULL records and get
+  many NXDOMAIN answers.
+expected_findings: >-
+  Normally: content delivery and cloud names, some long but with a small number of unique
+  names per domain, and query types A, AAAA and HTTPS. If the hypothesis is true: one
+  domain with tens or hundreds of unique, long, random-looking subdomains from one host,
+  often with TXT queries.
+investigation:
+  - Decode a few labels (Base32 and hexadecimal are common); readable text or file contents confirm a tunnel.
+  - Find the process that made the queries on the source host (Sysmon Event ID 22 on Windows).
+  - Check how much data went out (number of queries times label length) and block the domain at the resolver.
+false_positives:
+  - Security and anti-spam services that encode hashes or addresses in DNS lookups (DNS block lists, some endpoint products).
+  - Content delivery networks with long generated host names.
+recommended_rule: >-
+  Covered by DET-047 (very long DNS label) and DET-048 (query for a known indicator
+  domain). Recommended addition (not implemented): count unique subdomains per domain per
+  host over an hour, which needs a correlation outside Wazuh's rule engine (for example a
+  scheduled search like this hunt).
+related_detections: [DET-047, DET-048]
+reviewed_run: '2026-12-23T16:01:01Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 11 DNS A queries, all from
+  10.10.20.20 (corp-lnx01) and all without a response (the names do not resolve in the lab): six
+  under soclab.test (the ATK-011 tunnel/data/secondtry names) and five under soclab-c2.test (the
+  ATK-013 beacon domain). Zeek sees only soclab-lan, so corp-ws01's own DNS (over the NAT
+  adapter) is invisible here and only these generated test names appear. Unchanged from the
+  documented run - no new Linux DNS since corp-lnx01 was saved.
+outcome: >-
+  Executed; the only generated or long names are the ATK-011/013 test domains. No new rule:
+  DET-032 (Zeek DNS) covers suspicious lookups.

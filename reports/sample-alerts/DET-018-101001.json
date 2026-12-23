@@ -1,0 +1,77 @@
+{
+  "timestamp": "2026-12-22T14:15:09.039+0000",
+  "rule": {
+    "level": 14,
+    "description": "DET-018: Account created and then a privileged group changed in the same administrator session",
+    "id": "101001",
+    "mitre": {
+      "id": [
+        "T1136.002",
+        "T1098.007",
+        "T1098"
+      ],
+      "tactic": [
+        "Persistence"
+      ],
+      "technique": [
+        "Domain Account",
+        "Account Manipulation"
+      ]
+    },
+    "frequency": 2,
+    "firedtimes": 2,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "correlation",
+      "attack_persistence",
+      "attack_privilege_escalation"
+    ]
+  },
+  "agent": {
+    "id": "002",
+    "name": "corp-ws01",
+    "ip": "10.10.20.101"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797948909.29373061",
+  "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Security-Auditing\",\"providerGuid\":\"{54849625-5478-4994-a5ba-3e3b0328c30d}\",\"eventID\":\"4732\",\"version\":\"0\",\"level\":\"0\",\"task\":\"13826\",\"opcode\":\"0\",\"keywords\":\"0x8020000000000000\",\"systemTime\":\"2026-12-22T14:15:08.4443017Z\",\"eventRecordID\":\"27898\",\"processID\":\"844\",\"threadID\":\"5812\",\"channel\":\"Security\",\"computer\":\"corp-ws01\",\"severityValue\":\"AUDIT_SUCCESS\",\"message\":\"\\\"A member was added to a security-enabled local group.\\r\\n\\r\\nSubject:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1000\\r\\n\\tAccount Name:\\t\\tsocadmin\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\tLogon ID:\\t\\t0x11ABAC7\\r\\n\\r\\nMember:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1015\\r\\n\\tAccount Name:\\t\\t-\\r\\n\\r\\nGroup:\\r\\n\\tSecurity ID:\\t\\tS-1-5-32-544\\r\\n\\tGroup Name:\\t\\tAdministrators\\r\\n\\tGroup Domain:\\t\\tBuiltin\\r\\n\\r\\nAdditional Information:\\r\\n\\tPrivileges:\\t\\t-\\\"\"},\"eventdata\":{\"memberSid\":\"S-1-5-21-3823632469-644568284-2299270811-1015\",\"targetUserName\":\"Administrators\",\"targetDomainName\":\"Builtin\",\"targetSid\":\"S-1-5-32-544\",\"subjectUserSid\":\"S-1-5-21-3823632469-644568284-2299270811-1000\",\"subjectUserName\":\"socadmin\",\"subjectDomainName\":\"CORP-WS01\",\"subjectLogonId\":\"0x11abac7\"}}}",
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Security-Auditing",
+        "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+        "eventID": "4732",
+        "version": "0",
+        "level": "0",
+        "task": "13826",
+        "opcode": "0",
+        "keywords": "0x8020000000000000",
+        "systemTime": "2026-12-22T14:15:08.4443017Z",
+        "eventRecordID": "27898",
+        "processID": "844",
+        "threadID": "5812",
+        "channel": "Security",
+        "computer": "corp-ws01",
+        "severityValue": "AUDIT_SUCCESS",
+        "message": "\"A member was added to a security-enabled local group.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1000\r\n\tAccount Name:\t\tsocadmin\r\n\tAccount Domain:\t\tCORP-WS01\r\n\tLogon ID:\t\t0x11ABAC7\r\n\r\nMember:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1015\r\n\tAccount Name:\t\t-\r\n\r\nGroup:\r\n\tSecurity ID:\t\tS-1-5-32-544\r\n\tGroup Name:\t\tAdministrators\r\n\tGroup Domain:\t\tBuiltin\r\n\r\nAdditional Information:\r\n\tPrivileges:\t\t-\""
+      },
+      "eventdata": {
+        "memberSid": "S-1-5-21-3823632469-644568284-2299270811-1015",
+        "targetUserName": "Administrators",
+        "targetDomainName": "Builtin",
+        "targetSid": "S-1-5-32-544",
+        "subjectUserSid": "S-1-5-21-3823632469-644568284-2299270811-1000",
+        "subjectUserName": "socadmin",
+        "subjectDomainName": "CORP-WS01",
+        "subjectLogonId": "0x11abac7"
+      }
+    }
+  },
+  "location": "EventChannel"
+}

@@ -1,0 +1,667 @@
+{
+  "description": "Responses of the playbooks' investigation searches (trimmed); written by playbooks/run_queries.py",
+  "queries": {
+    "PB-004-Q1": {
+      "run_at_utc": "2026-12-22T08:53:59Z",
+      "since": "2026-12-22T07:47:00Z",
+      "until": "2026-12-22T07:50:00Z",
+      "index": "wazuh-alerts-4.x-*",
+      "parameters": {},
+      "query_sha256": "f54fc5f46eb73acf1d7bab1cf10633552dcf83e97cb595720717c49e89a6ae23",
+      "soclab_version": "1.0.0",
+      "took_ms": 31,
+      "timed_out": false,
+      "shards": {
+        "total": 6,
+        "successful": 6,
+        "skipped": 0,
+        "failed": 0
+      },
+      "shard_failures": [],
+      "total": {
+        "value": 4,
+        "relation": "eq"
+      },
+      "hits": [],
+      "aggregations": {
+        "sudo_refused_for": {
+          "doc_count_error_upper_bound": 0,
+          "sum_other_doc_count": 0,
+          "buckets": []
+        },
+        "linux_accounts": {
+          "doc_count_error_upper_bound": 0,
+          "sum_other_doc_count": 0,
+          "buckets": []
+        },
+        "windows_groups": {
+          "doc_count_error_upper_bound": 0,
+          "sum_other_doc_count": 0,
+          "buckets": [
+            {
+              "key": "Administrators",
+              "doc_count": 4,
+              "changed_by": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "socadmin",
+                    "doc_count": 4
+                  }
+                ]
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 4
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "detections": {
+          "doc_count_error_upper_bound": 0,
+          "sum_other_doc_count": 0,
+          "buckets": [
+            {
+              "key": "100301",
+              "doc_count": 3
+            },
+            {
+              "key": "101001",
+              "doc_count": 1
+            }
+          ]
+        }
+      }
+    },
+    "PB-004-Q2": {
+      "run_at_utc": "2026-12-22T08:54:00Z",
+      "since": "2026-12-22T07:47:00Z",
+      "until": "2026-12-22T07:50:00Z",
+      "index": "wazuh-archives-4.x-*",
+      "parameters": {},
+      "query_sha256": "2323b90eea6705073edf24c9863dabbbc7d7418a32aeb7d71c26e4f037c141dc",
+      "soclab_version": "1.0.0",
+      "took_ms": 18,
+      "timed_out": false,
+      "shards": {
+        "total": 6,
+        "successful": 6,
+        "skipped": 0,
+        "failed": 0
+      },
+      "shard_failures": [],
+      "total": {
+        "value": 10,
+        "relation": "eq"
+      },
+      "hits": [],
+      "aggregations": {
+        "first_seen": {
+          "value": 1797925641317.0,
+          "value_as_string": "2026-12-22T07:47:21.317Z"
+        },
+        "last_seen": {
+          "value": 1797925727905.0,
+          "value_as_string": "2026-12-22T07:48:47.905Z"
+        },
+        "groups": {
+          "doc_count_error_upper_bound": 0,
+          "sum_other_doc_count": 0,
+          "buckets": [
+            {
+              "key": "None",
+              "doc_count": 6,
+              "removed": {
+                "doc_count": 3,
+                "members": {
+                  "doc_count_error_upper_bound": 0,
+                  "sum_other_doc_count": 0,
+                  "buckets": [
+                    {
+                      "key": "S-1-5-21-3823632469-644568284-2299270811-1008",
+                      "doc_count": 1
+                    },
+                    {
+                      "key": "S-1-5-21-3823632469-644568284-2299270811-1009",
+                      "doc_count": 1
+                    },
+                    {
+                      "key": "S-1-5-21-3823632469-644568284-2299270811-1010",
+                      "doc_count": 1
+                    }
+                  ]
+                }
+              },
+              "added": {
+                "doc_count": 3,
+                "members": {
+                  "doc_count_error_upper_bound": 0,
+                  "sum_other_doc_count": 0,
+                  "buckets": [
+                    {
+                      "key": "S-1-5-21-3823632469-644568284-2299270811-1008",
+                      "doc_count": 1
+                    },
+                    {
+                      "key": "S-1-5-21-3823632469-644568284-2299270811-1009",
+                      "doc_count": 1
+                    },
+                    {
+                      "key": "S-1-5-21-3823632469-644568284-2299270811-1010",
+                      "doc_count": 1
+                    }
+                  ]
+                }
+              },
+              "changed_by": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "socadmin",
+                    "doc_count": 6
+                  }
+                ]
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 6
+                  }
+                ]
+              }
+            },
+            {
+              "key": "Administrators",
+              "doc_count": 4,
+              "removed": {
+                "doc_count": 2,
+                "members": {
+                  "doc_count_error_upper_bound": 0,
+                  "sum_other_doc_count": 0,
+                  "buckets": [
+                    {
+                      "key": "S-1-5-21-3823632469-644568284-2299270811-1009",
+                      "doc_count": 1
+                    },
+                    {
+                      "key": "S-1-5-21-3823632469-644568284-2299270811-1010",
+                      "doc_count": 1
+                    }
+                  ]
+                }
+              },
+              "added": {
+                "doc_count": 2,
+                "members": {
+                  "doc_count_error_upper_bound": 0,
+                  "sum_other_doc_count": 0,
+                  "buckets": [
+                    {
+                      "key": "S-1-5-21-3823632469-644568284-2299270811-1009",
+                      "doc_count": 1
+                    },
+                    {
+                      "key": "S-1-5-21-3823632469-644568284-2299270811-1010",
+                      "doc_count": 1
+                    }
+                  ]
+                }
+              },
+              "changed_by": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "socadmin",
+                    "doc_count": 4
+                  }
+                ]
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 4
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "PB-004-Q3": {
+      "run_at_utc": "2026-12-22T08:54:01Z",
+      "since": "2026-12-22T07:47:00Z",
+      "until": "2026-12-22T07:50:00Z",
+      "index": "wazuh-archives-4.x-*",
+      "parameters": {
+        "account": "soclab-w04"
+      },
+      "query_sha256": "0954d9311f830e298a037634c680a0c2ee9a450687661c2118f81190f670f627",
+      "soclab_version": "1.0.0",
+      "took_ms": 35,
+      "timed_out": false,
+      "shards": {
+        "total": 6,
+        "successful": 6,
+        "skipped": 3,
+        "failed": 0
+      },
+      "shard_failures": [],
+      "total": {
+        "value": 0,
+        "relation": "eq"
+      },
+      "hits": [],
+      "aggregations": {
+        "first_seen": {
+          "value": null
+        },
+        "servers": {
+          "doc_count_error_upper_bound": 0,
+          "sum_other_doc_count": 0,
+          "buckets": []
+        },
+        "last_seen": {
+          "value": null
+        },
+        "records": {
+          "doc_count_error_upper_bound": 0,
+          "sum_other_doc_count": 0,
+          "buckets": []
+        },
+        "groups": {
+          "doc_count_error_upper_bound": 0,
+          "sum_other_doc_count": 0,
+          "buckets": []
+        },
+        "sudo_refused": {
+          "doc_count": 0
+        },
+        "sudo_commands": {
+          "doc_count": 0,
+          "commands": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": []
+          }
+        }
+      }
+    },
+    "PB-004-Q4": {
+      "run_at_utc": "2026-12-22T08:54:01Z",
+      "since": "2026-12-22T07:47:00Z",
+      "until": "2026-12-22T07:50:00Z",
+      "index": "wazuh-archives-4.x-*",
+      "parameters": {},
+      "query_sha256": "c438779f647896a9a73f9300483d1888fe378427a152cedc23517b71e8cd99c8",
+      "soclab_version": "1.0.0",
+      "took_ms": 15,
+      "timed_out": false,
+      "shards": {
+        "total": 6,
+        "successful": 6,
+        "skipped": 0,
+        "failed": 0
+      },
+      "shard_failures": [],
+      "total": {
+        "value": 42,
+        "relation": "eq"
+      },
+      "hits": [],
+      "aggregations": {
+        "accounts": {
+          "doc_count_error_upper_bound": 0,
+          "sum_other_doc_count": 0,
+          "buckets": [
+            {
+              "key": "socadmin",
+              "doc_count": 28,
+              "first_seen": {
+                "value": 1797925641142.0,
+                "value_as_string": "2026-12-22T07:47:21.142Z"
+              },
+              "last_seen": {
+                "value": 1797925798973.0,
+                "value_as_string": "2026-12-22T07:49:58.973Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 28
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_1188",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925736732.0,
+                "value_as_string": "2026-12-22T07:48:56.732Z"
+              },
+              "last_seen": {
+                "value": 1797925736732.0,
+                "value_as_string": "2026-12-22T07:48:56.732Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_1528",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925655605.0,
+                "value_as_string": "2026-12-22T07:47:35.605Z"
+              },
+              "last_seen": {
+                "value": 1797925655605.0,
+                "value_as_string": "2026-12-22T07:47:35.605Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_1920",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925703449.0,
+                "value_as_string": "2026-12-22T07:48:23.449Z"
+              },
+              "last_seen": {
+                "value": 1797925703449.0,
+                "value_as_string": "2026-12-22T07:48:23.449Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_2136",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925640951.0,
+                "value_as_string": "2026-12-22T07:47:20.951Z"
+              },
+              "last_seen": {
+                "value": 1797925640951.0,
+                "value_as_string": "2026-12-22T07:47:20.951Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_3136",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925774906.0,
+                "value_as_string": "2026-12-22T07:49:34.906Z"
+              },
+              "last_seen": {
+                "value": 1797925774906.0,
+                "value_as_string": "2026-12-22T07:49:34.906Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_3752",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925760487.0,
+                "value_as_string": "2026-12-22T07:49:20.487Z"
+              },
+              "last_seen": {
+                "value": 1797925760487.0,
+                "value_as_string": "2026-12-22T07:49:20.487Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_3792",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925751201.0,
+                "value_as_string": "2026-12-22T07:49:11.201Z"
+              },
+              "last_seen": {
+                "value": 1797925751201.0,
+                "value_as_string": "2026-12-22T07:49:11.201Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_3844",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925784136.0,
+                "value_as_string": "2026-12-22T07:49:44.136Z"
+              },
+              "last_seen": {
+                "value": 1797925784136.0,
+                "value_as_string": "2026-12-22T07:49:44.136Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_3876",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925712795.0,
+                "value_as_string": "2026-12-22T07:48:32.795Z"
+              },
+              "last_seen": {
+                "value": 1797925712795.0,
+                "value_as_string": "2026-12-22T07:48:32.795Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_4036",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925798706.0,
+                "value_as_string": "2026-12-22T07:49:58.706Z"
+              },
+              "last_seen": {
+                "value": 1797925798706.0,
+                "value_as_string": "2026-12-22T07:49:58.706Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_4632",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925687771.0,
+                "value_as_string": "2026-12-22T07:48:07.771Z"
+              },
+              "last_seen": {
+                "value": 1797925687771.0,
+                "value_as_string": "2026-12-22T07:48:07.771Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_5780",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925664690.0,
+                "value_as_string": "2026-12-22T07:47:44.690Z"
+              },
+              "last_seen": {
+                "value": 1797925664690.0,
+                "value_as_string": "2026-12-22T07:47:44.690Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_6936",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925702782.0,
+                "value_as_string": "2026-12-22T07:48:22.782Z"
+              },
+              "last_seen": {
+                "value": 1797925702782.0,
+                "value_as_string": "2026-12-22T07:48:22.782Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "sshd_8132",
+              "doc_count": 1,
+              "first_seen": {
+                "value": 1797925727539.0,
+                "value_as_string": "2026-12-22T07:48:47.539Z"
+              },
+              "last_seen": {
+                "value": 1797925727539.0,
+                "value_as_string": "2026-12-22T07:48:47.539Z"
+              },
+              "computers": {
+                "doc_count_error_upper_bound": 0,
+                "sum_other_doc_count": 0,
+                "buckets": [
+                  {
+                    "key": "corp-ws01",
+                    "doc_count": 1
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

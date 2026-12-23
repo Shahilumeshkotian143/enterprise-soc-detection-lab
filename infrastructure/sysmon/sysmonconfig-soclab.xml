@@ -1,0 +1,193 @@
+<!--
+  Sysmon configuration for the SOC lab (Sysmon 15.x, schema 4.91).
+
+  Sysmon writes to Microsoft-Windows-Sysmon/Operational; the Wazuh agent forwards that
+  channel (see infrastructure/wazuh/agent-groups/windows/agent.conf). This file decides
+  what is recorded. Each section names the detections that depend on it.
+
+  How filtering works:
+    onmatch="exclude"  record everything except what matches (empty = record everything)
+    onmatch="include"  record only what matches (empty = record nothing)
+
+  Install:  Sysmon64.exe -accepteula -i sysmonconfig-soclab.xml
+  Update:   Sysmon64.exe -c sysmonconfig-soclab.xml
+  Check:    python -m soclab sysmon-validate infrastructure/sysmon/sysmonconfig-soclab.xml
+
+  Exclusions are deliberately few: every exclusion is somewhere an attacker can hide.
+-->
+<Sysmon schemaversion="4.91">
+  <HashAlgorithms>SHA256</HashAlgorithms>
+
+  <EventFiltering>
+
+    <!-- 1: process creation. DET-001, 003, 005, 007-011, 021-023, 026, 030, 031, 035, 036, 053, 055 -->
+    <RuleGroup name="process-create" groupRelation="or">
+      <ProcessCreate onmatch="exclude">
+        <!-- The Wazuh agent runs many short commands for inventory and configuration checks. -->
+        <ParentImage condition="is">C:\Program Files (x86)\ossec-agent\wazuh-agent.exe</ParentImage>
+        <Image condition="is">C:\Windows\System32\SearchProtocolHost.exe</Image>
+        <Image condition="is">C:\Windows\System32\SearchFilterHost.exe</Image>
+      </ProcessCreate>
+    </RuleGroup>
+
+    <!-- 2: file creation time changed. Not used by the lab. -->
+    <RuleGroup name="file-time" groupRelation="or">
+      <FileCreateTime onmatch="include"/>
+    </RuleGroup>
+
+    <!-- 3: network connections. DET-050, 054. Recorded for programs attackers commonly
+         use, programs running from user-writable folders, and remote-access ports. -->
+    <RuleGroup name="network-connect" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <Image condition="end with">\powershell.exe</Image>
+        <Image condition="end with">\pwsh.exe</Image>
+        <Image condition="end with">\cmd.exe</Image>
+        <Image condition="end with">\rundll32.exe</Image>
+        <Image condition="end with">\regsvr32.exe</Image>
+        <Image condition="end with">\mshta.exe</Image>
+        <Image condition="end with">\wscript.exe</Image>
+        <Image condition="end with">\cscript.exe</Image>
+        <Image condition="end with">\certutil.exe</Image>
+        <Image condition="end with">\bitsadmin.exe</Image>
+        <Image condition="end with">\msiexec.exe</Image>
+        <Image condition="contains">\Users\</Image>
+        <Image condition="contains">\Temp\</Image>
+        <Image condition="contains">\ProgramData\</Image>
+        <DestinationPort condition="is">1337</DestinationPort>
+        <DestinationPort condition="is">4444</DestinationPort>
+        <DestinationPort condition="is">5555</DestinationPort>
+        <DestinationPort condition="is">6666</DestinationPort>
+        <DestinationPort condition="is">9001</DestinationPort>
+        <DestinationPort condition="is">31337</DestinationPort>
+        <DestinationPort condition="is">3389</DestinationPort>
+        <DestinationPort condition="is">5985</DestinationPort>
+        <DestinationPort condition="is">5986</DestinationPort>
+      </NetworkConnect>
+    </RuleGroup>
+
+    <!-- 5: process ended. Not used. -->
+    <RuleGroup name="process-terminate" groupRelation="or">
+      <ProcessTerminate onmatch="include"/>
+    </RuleGroup>
+
+    <!-- 6: drivers not signed by Microsoft. -->
+    <RuleGroup name="driver-load" groupRelation="or">
+      <DriverLoad onmatch="exclude">
+        <Signature condition="begin with">Microsoft </Signature>
+      </DriverLoad>
+    </RuleGroup>
+
+    <!-- 7: module loads. Off: very high volume. Enable narrowly when hunting. -->
+    <RuleGroup name="image-load" groupRelation="or">
+      <ImageLoad onmatch="include"/>
+    </RuleGroup>
+
+    <!-- 8: a thread started in another process (code injection). -->
+    <RuleGroup name="remote-thread" groupRelation="or">
+      <CreateRemoteThread onmatch="exclude">
+        <SourceImage condition="is">C:\Windows\System32\csrss.exe</SourceImage>
+      </CreateRemoteThread>
+    </RuleGroup>
+
+    <!-- 9: raw disk reads. Off. -->
+    <RuleGroup name="raw-access-read" groupRelation="or">
+      <RawAccessRead onmatch="include"/>
+    </RuleGroup>
+
+    <!-- 10: handles opened to LSASS, where Windows keeps credentials. DET-025 -->
+    <RuleGroup name="process-access" groupRelation="or">
+      <ProcessAccess onmatch="include">
+        <TargetImage condition="end with">\lsass.exe</TargetImage>
+      </ProcessAccess>
+    </RuleGroup>
+
+    <!-- 11: files created in places used to run or persist code. DET-013 -->
+    <RuleGroup name="file-create" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="contains">\Start Menu\Programs\Startup\</TargetFilename>
+        <TargetFilename condition="contains">\Windows\System32\Tasks\</TargetFilename>
+        <Rule name="script-or-program-in-user-folder" groupRelation="and">
+          <TargetFilename condition="contains any">\Users\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="contains any">.exe;.dll;.scr;.ps1;.bat;.cmd;.vbs;.js;.hta;.lnk;.iso;.img;.msi</TargetFilename>
+        </Rule>
+      </FileCreate>
+    </RuleGroup>
+
+    <!-- 12-14: registry keys used for persistence or to weaken defences. DET-012 -->
+    <RuleGroup name="registry" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+        <TargetObject condition="contains">\CurrentVersion\Policies\Explorer\Run</TargetObject>
+        <TargetObject condition="contains">\Windows NT\CurrentVersion\Winlogon\</TargetObject>
+        <TargetObject condition="contains">\Image File Execution Options\</TargetObject>
+        <TargetObject condition="contains">\CurrentVersion\Schedule\TaskCache\Tree\</TargetObject>
+        <Rule name="service-program" groupRelation="and">
+          <TargetObject condition="contains">\System\CurrentControlSet\Services\</TargetObject>
+          <TargetObject condition="end with">\ImagePath</TargetObject>
+        </Rule>
+        <TargetObject condition="contains">\Control\Lsa\</TargetObject>
+        <TargetObject condition="contains">\Control\SafeBoot\</TargetObject>
+        <TargetObject condition="contains">\Policies\Microsoft\Windows Defender\</TargetObject>
+        <TargetObject condition="contains">\Microsoft\Windows Defender\Exclusions\</TargetObject>
+        <TargetObject condition="contains">\Services\SharedAccess\Parameters\FirewallPolicy\</TargetObject>
+        <TargetObject condition="contains">\Services\SysmonDrv</TargetObject>
+        <TargetObject condition="contains">\Services\Sysmon64</TargetObject>
+        <TargetObject condition="contains">\Services\WazuhSvc</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+
+    <!-- 15: "Mark of the Web" on downloaded programs and scripts. DET-002 -->
+    <RuleGroup name="file-stream" groupRelation="or">
+      <FileCreateStreamHash onmatch="include">
+        <TargetFilename condition="contains any">.exe:Zone;.dll:Zone;.scr:Zone;.msi:Zone;.ps1:Zone;.bat:Zone;.cmd:Zone;.js:Zone;.jse:Zone;.vbs:Zone;.hta:Zone;.iso:Zone;.img:Zone;.lnk:Zone</TargetFilename>
+      </FileCreateStreamHash>
+    </RuleGroup>
+
+    <!-- 17-18: named pipes used by remote execution tools. -->
+    <RuleGroup name="named-pipes" groupRelation="or">
+      <PipeEvent onmatch="include">
+        <PipeName condition="contains any">psexesvc;paexec;remcom;csexec</PipeName>
+      </PipeEvent>
+    </RuleGroup>
+
+    <!-- 19-21: WMI event subscriptions, a persistence technique. DET-015 -->
+    <RuleGroup name="wmi" groupRelation="or">
+      <WmiEvent onmatch="exclude"/>
+    </RuleGroup>
+
+    <!-- 22: DNS queries, per process. DET-047, 048 -->
+    <RuleGroup name="dns-query" groupRelation="or">
+      <DnsQuery onmatch="exclude"/>
+    </RuleGroup>
+
+    <!-- 23, 26: file deletion. Off: enable when investigating anti-forensics. -->
+    <RuleGroup name="file-delete" groupRelation="or">
+      <FileDelete onmatch="include"/>
+      <FileDeleteDetected onmatch="include"/>
+    </RuleGroup>
+
+    <!-- 24: clipboard contents. Off: it records what users copy, including passwords. -->
+    <RuleGroup name="clipboard" groupRelation="or">
+      <ClipboardChange onmatch="include"/>
+    </RuleGroup>
+
+    <!-- 25: a running program's image was replaced in memory. -->
+    <RuleGroup name="process-tampering" groupRelation="or">
+      <ProcessTampering onmatch="exclude"/>
+    </RuleGroup>
+
+    <!-- 27-28: blocking. Off: this lab detects, it does not block. -->
+    <RuleGroup name="blocking" groupRelation="or">
+      <FileBlockExecutable onmatch="include"/>
+      <FileBlockShredding onmatch="include"/>
+    </RuleGroup>
+
+    <!-- 29: a new executable file appeared in a user-writable location. -->
+    <RuleGroup name="executable-detected" groupRelation="or">
+      <FileExecutableDetected onmatch="include">
+        <TargetFilename condition="contains any">\Users\;\Windows\Temp\;\ProgramData\</TargetFilename>
+      </FileExecutableDetected>
+    </RuleGroup>
+
+  </EventFiltering>
+</Sysmon>

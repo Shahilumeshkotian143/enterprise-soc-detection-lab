@@ -1,0 +1,240 @@
+# Detection metadata: correlations - several events joined by a shared value.
+# See windows-execution.yml for the format.
+detections:
+  - id: DET-018
+    name: New account added to a privileged group
+    category: Persistence
+    platforms: [windows, linux]
+    rules: ["101001", "101007"]
+    attack:
+      - {technique: T1136.002, tactic: persistence}
+      - {technique: T1136.001, tactic: persistence}
+      - {technique: T1098.007, tactic: privilege-escalation}
+    description: >-
+      An account is created and then given privileged membership - the typical way to
+      plant a back-door administrator.
+    objective: Join two ordinary-looking changes into one high-priority alert.
+    telemetry:
+      - Security 4720 and 4728/4732/4756
+      - Linux useradd and usermod messages
+    data_source: Security log; Linux journal
+    logic: >-
+      Windows - a privileged group change (DET-016) within 15 minutes of an account
+      creation (DET-017) in the same logon session (Logon ID). The rule does not check
+      that the member added is the new account. Linux - the account just created (same
+      user name) is added to sudo within 15 minutes.
+    sigma_note: >-
+      No Sigma rule. This joins two different events within 15 minutes: an account
+      creation and a privileged group change in the same logon session (Windows, rule
+      101001), or the account just created being added to sudo (Linux, rule 101007). In
+      Sigma that is a `temporal_ordered` correlation of two base rules, which the lab's
+      converter (`soclab sigma`) does not translate.
+    sequence:
+      - Account created
+      - Same session adds a privileged group member
+    investigation:
+      - Confirm the member is the new account and who operated the session.
+    false_positives:
+      - Provisioning a new administrator
+    tuning:
+      - Require a ticket; do not suppress.
+    tuning_history:
+      - >-
+        Live testing - the Linux rule matched any sudo change after any account creation;
+        it now requires the same user name.
+    response:
+      - Disable the new account, review the creating administrator's session.
+
+  - id: DET-028
+    name: Successful logon after repeated failures
+    category: Initial Access
+    platforms: [windows, linux]
+    rules: ["101002", "101003"]
+    attack:
+      - {technique: T1110.001, tactic: credential-access}
+      - {technique: T1078, tactic: initial-access}
+    description: The guessing worked - a success follows a brute force.
+    objective: Separate a successful attack from background noise.
+    telemetry:
+      - Security 4625 and 4624
+      - sshd failure and success messages
+    data_source: Security log; Linux journal
+    logic: >-
+      Windows - a 4624 for an account that raised DET-027 within 5 minutes. Linux - an SSH
+      success from an address that raised DET-039 within 5 minutes. A success after fewer
+      failures than the brute-force threshold is not detected.
+    sigma_note: >-
+      No Sigma rule. This is a sequence: a successful logon for an account that raised
+      DET-027 within 5 minutes (Windows, rule 101002), or an SSH login from an address
+      that raised DET-039 (Linux, rule 101003). In Sigma that is a `temporal_ordered`
+      correlation, which the lab's converter (`soclab sigma`) does not translate.
+    sequence:
+      - Repeated failures (brute-force alert)
+      - A success for the same account or from the same source
+    investigation:
+      - Treat the account as compromised until proven otherwise. Read everything the session did.
+    false_positives:
+      - A user who finally remembered the password
+    tuning:
+      - Confirm with the user before closing; do not suppress.
+    tuning_history:
+      - >-
+        Replay testing - hidden by the suppression period on DET-027; fixed there.
+    response:
+      - Reset the password, end sessions, block the source.
+
+  - id: DET-038
+    name: One account logging on to several computers
+    category: Lateral Movement
+    platforms: [windows]
+    rules: ["101004"]
+    attack:
+      - {technique: T1021, tactic: lateral-movement}
+      # Valid Accounts has no lateral-movement tactic; moving with real credentials is
+      # filed under Stealth (blending in).
+      - {technique: T1078.002, tactic: stealth}
+    description: An account moving across machines in minutes suggests lateral movement.
+    objective: Detect spreading with valid credentials.
+    telemetry:
+      - Security 4624 (types 3 and 10) from several hosts
+    data_source: Security logs
+    logic: >-
+      Three remote logons by the same account within 5 minutes across agents, where the
+      earlier ones were on a different computer from the newest. It does not require
+      three distinct computers (two logons to server A then one to server B also match).
+    sigma_note: >-
+      No Sigma rule. This counts remote logons by one account across agents: three within
+      5 minutes, where the earlier ones were on a different computer from the newest. The
+      closest Sigma form is a `value_count` correlation (distinct computers per account),
+      which is stricter because it needs three distinct computers. The lab's converter
+      (`soclab sigma`) does not translate correlation rules, so a Sigma version could not
+      be converted or tested here.
+    sequence:
+      - The account logs on to host 1, then 2, then 3
+    investigation:
+      - Identify the source address(es) and whether this account administers these hosts.
+    false_positives:
+      - Administrators working across servers, management and scanning accounts
+    tuning:
+      - Exclude approved management accounts.
+    tuning_history:
+      - >-
+        Replay testing - built-in rule 92651 claimed remote logons; one counting rule per logon path added.
+      - >-
+        Replay testing - ignore=60 hid a second account moving at the same time; suppression removed.
+    response:
+      - Reset the account, isolate the source host and check each destination.
+
+  - id: DET-054
+    name: Suspicious PowerShell then network connection
+    category: Command and Control
+    platforms: [windows]
+    rules: ["101005"]
+    attack:
+      - {technique: T1059.001, tactic: execution}
+      - {technique: T1071.001, tactic: command-and-control}
+    description: The process that ran suspicious PowerShell then connected out.
+    objective: Show that the payload reached the network.
+    telemetry:
+      - Sysmon Event IDs 1 and 3
+      - PowerShell 4104
+    data_source: Sysmon; PowerShell
+    logic: >-
+      A Sysmon network connection with the same ProcessGuid as a process that raised
+      DET-005, DET-006 or DET-022 (PowerShell) within 5 minutes. Script block events
+      (4104) carry no ProcessGuid, so this mainly joins process-creation detections.
+    sigma_note: >-
+      No Sigma rule. This is a sequence: a Sysmon network connection from the same process
+      (ProcessGuid) as an earlier PowerShell detection, within 5 minutes. In Sigma that is
+      a `temporal_ordered` correlation grouped by process GUID, which the lab's converter
+      (`soclab sigma`) does not translate.
+    sequence:
+      - Encoded or downloading PowerShell starts
+      - The same process connects to a remote address
+    investigation:
+      - Check the destination reputation and data volume; collect the decoded script.
+    false_positives:
+      - Management agents using encoded commands and calling home
+    tuning:
+      - Tune the underlying PowerShell detection, not this join.
+    tuning_history:
+      - >-
+        Replay testing - built-in rule 92101 (PowerShell network connection) claimed the event first; added as a parent.
+    response:
+      - Block the destination and isolate the host.
+
+  - id: DET-055
+    name: New scheduled task ran a suspicious process
+    category: Persistence
+    platforms: [windows]
+    rules: ["101006"]
+    attack:
+      - {technique: T1053.005, tactic: execution}
+    description: A task just created by a suspicious definition is now running something.
+    objective: Show that persistence has become execution.
+    telemetry:
+      - Security 4698 or Sysmon 1 (task creation), then Sysmon 1 (execution)
+    data_source: Security log; Sysmon
+    logic: >-
+      Within 15 minutes of a DET-011 alert, on the same computer, the Task Scheduler
+      service (svchost.exe -s Schedule) starts a shell, script host or a program in
+      AppData, Temp or Public. The link is the computer only, because the process event
+      does not name the task that started it. The exact command line of Windows' hotpatch
+      monitor (cmd.exe /d /c C:\Windows\system32\hpatchmonTask.cmd) is excluded.
+    sigma_note: >-
+      No Sigma rule. This is a sequence: a DET-011 scheduled-task alert, then within 15
+      minutes on the same computer the Task Scheduler service starting a shell, a script
+      host or a program from a user-writable folder. In Sigma that is a `temporal_ordered`
+      correlation grouped by computer, which the lab's converter (`soclab sigma`) does not
+      translate.
+    sequence:
+      - Task created
+      - Task Scheduler starts its action
+    investigation:
+      - Match the process to the task definition and follow what it did.
+    false_positives:
+      - Legitimate new tasks that run scripts
+      - Any other task that runs in the 15 minutes on that computer, such as OneDrive's per-user launcher in AppData (seen on corp-ws01)
+    tuning:
+      - Tune DET-011 for reviewed tasks.
+      - Do not exclude programs by a path in a user-writable folder; anyone can put a file there.
+    tuning_history:
+      - >-
+        Live testing on corp-ws01 (2026-12-22) - the DET-011 false positives armed it, and it then matched Windows' hotpatch monitor (cmd.exe running hpatchmonTask.cmd as SYSTEM, twice, 61 seconds apart) and OneDriveLauncher.exe from AppData. The hotpatch monitor's exact command line is now excluded (anything appended to it still alerts); OneDrive stays in because its folder is user-writable. Replay case DET-055-N2 is the regression test.
+    response:
+      - Delete the task, kill the process, collect the payload.
+
+  - id: DET-056
+    name: Endpoint alert with a network indicator from the same host
+    category: Command and Control
+    platforms: [windows, linux, network]
+    rules: ["101100"]
+    attack:
+      - {technique: T1071.001, tactic: command-and-control}
+    description: >-
+      An endpoint detection and a network signature or indicator for the same machine
+      close together - two independent sensors agreeing.
+    objective: Raise confidence by joining endpoint and network evidence.
+    telemetry:
+      - Lab endpoint alerts and network alerts (DET-048, DET-049)
+    data_source: Wazuh alerts, joined by the lab correlator
+    logic: >-
+      The correlator (soclab correlate) matches alerts whose asset is the same, using the
+      asset inventory to map sensor addresses to host names, within a time window.
+    sigma_note: >-
+      No Sigma rule. The join needs the asset inventory: an endpoint alert names a host, a
+      sensor alert names IP addresses, and the lab's correlator (`soclab correlate`) maps
+      both to the same asset before Wazuh rule 101100 raises the alert. A Sigma
+      correlation can rename fields (`aliases`) but still needs equal values, so it cannot
+      express this join.
+    sequence:
+      - An endpoint detection fires
+      - A network indicator fires for the same asset
+    investigation:
+      - Open both alerts, link process to connection using the community ID and times.
+    false_positives:
+      - Coincidental unrelated alerts on a busy host
+    tuning:
+      - Shorten the window.
+    response:
+      - Treat as a confirmed incident candidate and follow the matching playbooks.

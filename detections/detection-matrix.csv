@@ -1,0 +1,57 @@
+id,name,category,severity,platforms,wazuh_rules,attack_techniques,attack_tactics,status,sigma,synthetic_tests,real_action_tests
+DET-001,Program launched from a user download or temporary folder,Execution,medium,windows,100101,T1204.002,Execution,PARTIALLY VALIDATED,yes,2,1
+DET-002,Executable content downloaded from the internet,Command and Control,medium,windows,100102,T1105,Command and Control,PARTIALLY VALIDATED,yes,2,1
+DET-003,Office application started a script interpreter,Initial Access,critical,windows,100103,T1566.001;T1204.002,Initial Access;Execution,PARTIALLY VALIDATED,yes,2,1
+DET-004,Password spraying from one source,Credential Access,high,windows,100505,T1110.003,Credential Access,PARTIALLY VALIDATED,no,2,1
+DET-005,PowerShell started with an encoded command,Execution,high,windows,100110,T1059.001;T1027.010,Execution;Stealth,VALIDATED,yes,3,2
+DET-006,PowerShell downloads and executes remote content,Execution,critical,windows,100111,T1059.001;T1105,Execution;Command and Control,PARTIALLY VALIDATED,yes,2,1
+DET-007,Script host running a script from a user-writable or remote location,Execution,medium,windows,100112,T1059.005;T1218.005,Execution;Stealth,PARTIALLY VALIDATED,yes,2,1
+DET-008,certutil or bitsadmin used to fetch or decode a file,Command and Control,high,windows,100113;100114,T1105;T1140;T1197,Command and Control;Stealth,PARTIALLY VALIDATED,yes,3,1
+DET-009,regsvr32 or rundll32 running untrusted code,Defence Evasion,high,windows,100115;100116,T1218.010;T1218.011,Stealth,PARTIALLY VALIDATED,yes,3,1
+DET-010,Web server process started a shell or discovery tool,Persistence,critical,windows,100117,T1505.003;T1059.003,Persistence;Execution,PARTIALLY VALIDATED,yes,2,1
+DET-011,Scheduled task that runs a script or user-writable program,Persistence,high,windows,100201;100202,T1053.005,Persistence,VALIDATED,yes,5,2
+DET-012,Autorun registry value pointing to a script or user-writable program,Persistence,high,windows,100203,T1547.001,Persistence,VALIDATED,yes,3,2
+DET-013,File placed in a Startup folder,Persistence,high,windows,100204,T1547.001,Persistence,PARTIALLY VALIDATED,yes,2,1
+DET-014,New service with a suspicious program path,Persistence,high,windows,100205,T1543.003,Persistence,VALIDATED,yes,2,2
+DET-015,WMI event subscription created,Persistence,high,windows,100206,T1546.003,Persistence,PARTIALLY VALIDATED,yes,2,1
+DET-016,Member added to a privileged group,Privilege Escalation,high,windows,100301,T1098.007,Privilege Escalation,VALIDATED,yes,5,2
+DET-017,Account created,Persistence,medium,windows;linux,100302;100303;100831,T1136.002;T1136.001,Persistence,PARTIALLY VALIDATED,yes,3,5
+DET-018,New account added to a privileged group,Persistence,critical,windows;linux,101001;101007,T1136.002;T1136.001;T1098.007,Persistence;Privilege Escalation,VALIDATED,no,2,4
+DET-019,Sensitive privileges granted to a non-administrator account,Privilege Escalation,medium,windows,100304,T1078.002,Privilege Escalation,PARTIALLY VALIDATED,yes,3,1
+DET-020,Windows Security event log cleared,Defence Evasion,critical,windows,100401,T1685.005,Defense Impairment,PARTIALLY VALIDATED,yes,2,1
+DET-021,Audit policy or event log configuration tampering,Defence Evasion,high,windows,100402;100403,T1685.001,Defense Impairment,VALIDATED,yes,3,3
+DET-022,Microsoft Defender protection weakened,Defence Evasion,high,windows,100404;100405;100406,T1685,Defense Impairment,PARTIALLY VALIDATED,yes,4,1
+DET-023,Windows Firewall being disabled,Defence Evasion,high,windows,100407,T1686.003,Defense Impairment,PARTIALLY VALIDATED,yes,2,1
+DET-024,Sysmon stopped or reconfigured,Defence Evasion,high,windows,100408;100409,T1685,Defense Impairment,PARTIALLY VALIDATED,yes,3,1
+DET-025,Process opened LSASS memory,Credential Access,critical,windows,100501,T1003.001,Credential Access,PARTIALLY VALIDATED,yes,2,1
+DET-026,Command line extracting stored credentials,Credential Access,critical,windows,100502,T1003.001;T1003.002;T1003.003,Credential Access,PARTIALLY VALIDATED,yes,3,1
+DET-027,Repeated failed logons for one account,Credential Access,medium,windows,100504,T1110.001,Credential Access,PARTIALLY VALIDATED,no,2,1
+DET-028,Successful logon after repeated failures,Initial Access,critical,windows;linux,101002;101003,T1110.001;T1078,Credential Access;Initial Access,PARTIALLY VALIDATED,no,3,3
+DET-029,Kerberoasting - service ticket requested with RC4,Credential Access,medium,windows,100506,T1558.003,Credential Access,PARTIALLY VALIDATED,yes,2,1
+DET-030,Active Directory reconnaissance command,Discovery,medium,windows,100601,T1087.002;T1069.002;T1482,Discovery,VALIDATED,yes,3,2
+DET-031,Burst of host discovery commands,Discovery,medium,windows,100603,T1082;T1033;T1016,Discovery,VALIDATED,no,2,2
+DET-032,Port scan,Discovery,medium,network,100911,T1046,Discovery,VALIDATED,no,0,2
+DET-033,Administrative share accessed,Lateral Movement,medium,windows,100701,T1021.002,Lateral Movement,PARTIALLY VALIDATED,yes,2,1
+DET-034,Service installed for remote execution,Lateral Movement,critical,windows,100702,T1569.002;T1021.002,Execution;Lateral Movement,PARTIALLY VALIDATED,yes,2,1
+DET-035,Process started through PowerShell Remoting,Lateral Movement,medium,windows,100703,T1021.006,Lateral Movement,PARTIALLY VALIDATED,yes,2,1
+DET-036,WMI provider host started a shell,Lateral Movement,high,windows,100704,T1047,Execution,PARTIALLY VALIDATED,yes,2,1
+DET-037,RDP logon from a non-administration workstation,Lateral Movement,medium,windows,100708,T1021.001,Lateral Movement,PARTIALLY VALIDATED,yes,3,1
+DET-038,One account logging on to several computers,Lateral Movement,high,windows,101004,T1021;T1078.002,Lateral Movement;Stealth,PARTIALLY VALIDATED,no,3,1
+DET-039,SSH brute force,Credential Access,medium,linux,100801,T1110.001,Credential Access,VALIDATED,no,0,2
+DET-040,Execution from a world-writable directory,Execution,high,linux,100810;100811,T1059.004,Execution,VALIDATED,yes,0,2
+DET-041,Burst of discovery commands,Discovery,medium,linux,100821,T1082;T1033;T1049,Discovery,VALIDATED,no,0,2
+DET-042,User added to the sudo group,Privilege Escalation,high,linux,100830,T1098.007,Privilege Escalation,VALIDATED,no,0,2
+DET-043,"Persistence through cron, systemd or SSH keys",Persistence,high,linux,100840;100841,T1053.003;T1543.002;T1098.004,Persistence,VALIDATED,yes,0,3
+DET-044,File with a known-bad hash written,Command and Control,critical,linux,100850,T1105,Command and Control,VALIDATED,no,0,3
+DET-045,Linux logging or auditing tampered with,Defence Evasion,critical,linux,100860;100861;100862,T1685.004;T1685;T1685.006,Defense Impairment,VALIDATED,yes,0,2
+DET-046,Sudo refused for an account without sudo rights,Privilege Escalation,high,linux,100870,T1548.003,Privilege Escalation,VALIDATED,no,0,2
+DET-047,Very long DNS label (possible tunnelling),Command and Control,medium,network;windows,100901;100902,T1071.004;T1572,Command and Control,PARTIALLY VALIDATED,no,2,3
+DET-048,DNS query for a known indicator domain,Command and Control,high,network;windows,100903;100904,T1071.004,Command and Control,PARTIALLY VALIDATED,yes,1,3
+DET-049,Laboratory network signature matched,Command and Control,high,network,100905,T1071.001,Command and Control,VALIDATED,no,0,4
+DET-050,Connection on a port used by attack tools,Command and Control,medium,network;windows,100906;100907,T1571,Command and Control,PARTIALLY VALIDATED,yes,2,3
+DET-051,Large outbound transfer,Exfiltration,medium,network,100920,T1048,Exfiltration,VALIDATED,no,0,2
+DET-052,Large HTTP upload,Exfiltration,medium,network,100921,T1048.003,Exfiltration,VALIDATED,no,0,2
+DET-053,Password-protected archive created,Exfiltration,medium,windows,100922,T1560.001,Collection,PARTIALLY VALIDATED,yes,2,1
+DET-054,Suspicious PowerShell then network connection,Command and Control,critical,windows,101005,T1059.001;T1071.001,Execution;Command and Control,PARTIALLY VALIDATED,no,2,1
+DET-055,New scheduled task ran a suspicious process,Persistence,critical,windows,101006,T1053.005,Execution,VALIDATED,no,3,2
+DET-056,Endpoint alert with a network indicator from the same host,Command and Control,critical,windows;linux;network,101100,T1071.001,Command and Control,VALIDATED,no,0,4

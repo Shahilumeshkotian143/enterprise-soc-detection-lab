@@ -1,0 +1,1655 @@
+{
+ "environment": {
+  "wazuh_version": "v4.14.11",
+  "rules_sha256": "146dd9bf6779a1e3fa82cfe9fb017b4d2030f831032c0b3d1d7198b5322f687b",
+  "run_at_utc": "2026-12-22T14:12:29Z",
+  "method": "real actions on lab VMs, alerts read from the manager"
+ },
+ "summary": {
+  "cases": 11,
+  "passed": 11,
+  "failed": 0
+ },
+ "results": [
+  {
+   "id": "LIVE-W90",
+   "scenario": "BENIGN-ADMIN-WIN",
+   "description": "An administrator checks two services, the date and the newest System log entries",
+   "kind": "benign",
+   "started_utc": "2026-12-22T14:12:29Z",
+   "measured_utc": "2026-12-22T14:12:37.175Z",
+   "ended_utc": "2026-12-22T14:14:11.676Z",
+   "expected": {},
+   "fired": {
+    "67027": 6,
+    "67024": 1,
+    "67028": 3,
+    "92052": 1,
+    "60106": 2,
+    "92032": 2,
+    "60137": 2,
+    "92213": 1,
+    "67023": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {},
+   "error": "",
+   "passed": true,
+   "samples": {}
+  },
+  {
+   "id": "LIVE-W01",
+   "scenario": "ATK-015",
+   "description": "A local account is created (no password) and deleted again",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:14:11Z",
+   "measured_utc": "2026-12-22T14:14:19.677Z",
+   "ended_utc": "2026-12-22T14:14:35.092Z",
+   "expected": {
+    "100303": "DET-017"
+   },
+   "fired": {
+    "67027": 6,
+    "67024": 1,
+    "67028": 3,
+    "92052": 1,
+    "92032": 1,
+    "92213": 1,
+    "92021": 1,
+    "60106": 2,
+    "60137": 2,
+    "60160": 1,
+    "60109": 1,
+    "100303": 1,
+    "67023": 1,
+    "60110": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100303": "DET-017: Local account created: soclab-w01 by socadmin"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100303": {
+     "timestamp": "2026-12-22T14:14:21.696+0000",
+     "rule": {
+      "level": 8,
+      "description": "DET-017: Local account created: soclab-w01 by socadmin",
+      "id": "100303",
+      "mitre": {
+       "id": [
+        "T1136.001"
+       ],
+       "tactic": [
+        "Persistence"
+       ],
+       "technique": [
+        "Local Account"
+       ]
+      },
+      "firedtimes": 2,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_persistence",
+       "soclab_account_created"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797948861.29031997",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Security-Auditing\",\"providerGuid\":\"{54849625-5478-4994-a5ba-3e3b0328c30d}\",\"eventID\":\"4720\",\"version\":\"0\",\"level\":\"0\",\"task\":\"13824\",\"opcode\":\"0\",\"keywords\":\"0x8020000000000000\",\"systemTime\":\"2026-12-22T14:14:20.9838475Z\",\"eventRecordID\":\"27814\",\"processID\":\"844\",\"threadID\":\"5812\",\"channel\":\"Security\",\"computer\":\"corp-ws01\",\"severityValue\":\"AUDIT_SUCCESS\",\"message\":\"\\\"A user account was created.\\r\\n\\r\\nSubject:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1000\\r\\n\\tAccount Name:\\t\\tsocadmin\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\tLogon ID:\\t\\t0x1198121\\r\\n\\r\\nNew Account:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1014\\r\\n\\tAccount Name:\\t\\tsoclab-w01\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\r\\nAttributes:\\r\\n\\tSAM Account Name:\\tsoclab-w01\\r\\n\\tDisplay Name:\\t\\t<value not set>\\r\\n\\tUser Principal Name:\\t-\\r\\n\\tHome Directory:\\t\\t<value not set>\\r\\n\\tHome Drive:\\t\\t<value not set>\\r\\n\\tScript Path:\\t\\t<value not set>\\r\\n\\tProfile Path:\\t\\t<value not set>\\r\\n\\tUser Workstations:\\t<value not set>\\r\\n\\tPassword Last Set:\\t<never>\\r\\n\\tAccount Expires:\\t\\t<never>\\r\\n\\tPrimary Group ID:\\t513\\r\\n\\tAllowed To Delegate To:\\t-\\r\\n\\tOld UAC Value:\\t\\t0x0\\r\\n\\tNew UAC Value:\\t\\t0x15\\r\\n\\tUser Account Control:\\t\\r\\n\\t\\tAccount Disabled\\r\\n\\t\\t'Password Not Required' - Enabled\\r\\n\\t\\t'Normal Account' - Enabled\\r\\n\\tUser Parameters:\\t<value not set>\\r\\n\\tSID History:\\t\\t-\\r\\n\\tLogon Hours:\\t\\tAll\\r\\n\\r\\nAdditional Information:\\r\\n\\tPrivileges\\t\\t-\\\"\"},\"eventdata\":{\"targetUserName\":\"soclab-w01\",\"targetDomainName\":\"CORP-WS01\",\"targetSid\":\"S-1-5-21-3823632469-644568284-2299270811-1014\",\"subjectUserSid\":\"S-1-5-21-3823632469-644568284-2299270811-1000\",\"subjectUserName\":\"socadmin\",\"subjectDomainName\":\"CORP-WS01\",\"subjectLogonId\":\"0x1198121\",\"samAccountName\":\"soclab-w01\",\"displayName\":\"%%1793\",\"homeDirectory\":\"%%1793\",\"homePath\":\"%%1793\",\"scriptPath\":\"%%1793\",\"profilePath\":\"%%1793\",\"userWorkstations\":\"%%1793\",\"passwordLastSet\":\"%%1794\",\"accountExpires\":\"%%1794\",\"primaryGroupId\":\"513\",\"oldUacValue\":\"0x0\",\"newUacValue\":\"0x15\",\"userAccountControl\":\"    %%2080    %%2082    %%2084\",\"userParameters\":\"%%1793\",\"logonHours\":\"%%1797\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Security-Auditing",
+        "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+        "eventID": "4720",
+        "version": "0",
+        "level": "0",
+        "task": "13824",
+        "opcode": "0",
+        "keywords": "0x8020000000000000",
+        "systemTime": "2026-12-22T14:14:20.9838475Z",
+        "eventRecordID": "27814",
+        "processID": "844",
+        "threadID": "5812",
+        "channel": "Security",
+        "computer": "corp-ws01",
+        "severityValue": "AUDIT_SUCCESS",
+        "message": "\"A user account was created.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1000\r\n\tAccount Name:\t\tsocadmin\r\n\tAccount Domain:\t\tCORP-WS01\r\n\tLogon ID:\t\t0x1198121\r\n\r\nNew Account:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1014\r\n\tAccount Name:\t\tsoclab-w01\r\n\tAccount Domain:\t\tCORP-WS01\r\n\r\nAttributes:\r\n\tSAM Account Name:\tsoclab-w01\r\n\tDisplay Name:\t\t<value not set>\r\n\tUser Principal Name:\t-\r\n\tHome Directory:\t\t<value not set>\r\n\tHome Drive:\t\t<value not set>\r\n\tScript Path:\t\t<value not set>\r\n\tProfile Path:\t\t<value not set>\r\n\tUser Workstations:\t<value not set>\r\n\tPassword Last Set:\t<never>\r\n\tAccount Expires:\t\t<never>\r\n\tPrimary Group ID:\t513\r\n\tAllowed To Delegate To:\t-\r\n\tOld UAC Value:\t\t0x0\r\n\tNew UAC Value:\t\t0x15\r\n\tUser Account Control:\t\r\n\t\tAccount Disabled\r\n\t\t'Password Not Required' - Enabled\r\n\t\t'Normal Account' - Enabled\r\n\tUser Parameters:\t<value not set>\r\n\tSID History:\t\t-\r\n\tLogon Hours:\t\tAll\r\n\r\nAdditional Information:\r\n\tPrivileges\t\t-\""
+       },
+       "eventdata": {
+        "targetUserName": "soclab-w01",
+        "targetDomainName": "CORP-WS01",
+        "targetSid": "S-1-5-21-3823632469-644568284-2299270811-1014",
+        "subjectUserSid": "S-1-5-21-3823632469-644568284-2299270811-1000",
+        "subjectUserName": "socadmin",
+        "subjectDomainName": "CORP-WS01",
+        "subjectLogonId": "0x1198121",
+        "samAccountName": "soclab-w01",
+        "displayName": "%%1793",
+        "homeDirectory": "%%1793",
+        "homePath": "%%1793",
+        "scriptPath": "%%1793",
+        "profilePath": "%%1793",
+        "userWorkstations": "%%1793",
+        "passwordLastSet": "%%1794",
+        "accountExpires": "%%1794",
+        "primaryGroupId": "513",
+        "oldUacValue": "0x0",
+        "newUacValue": "0x15",
+        "userAccountControl": "    %%2080    %%2082    %%2084",
+        "userParameters": "%%1793",
+        "logonHours": "%%1797"
+       }
+      }
+     },
+     "location": "EventChannel"
+    }
+   }
+  },
+  {
+   "id": "LIVE-W02",
+   "scenario": "ATK-014",
+   "description": "PowerShell runs a harmless Base64-encoded command",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:14:36Z",
+   "measured_utc": "2026-12-22T14:14:44.146Z",
+   "ended_utc": "2026-12-22T14:14:58.992Z",
+   "expected": {
+    "100110": "DET-005"
+   },
+   "fired": {
+    "67027": 6,
+    "67024": 1,
+    "67028": 3,
+    "92052": 1,
+    "92032": 1,
+    "92213": 1,
+    "100110": 1,
+    "60106": 2,
+    "60137": 2,
+    "67023": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100110": "DET-005: PowerShell started with an encoded command by CORP-WS01\\\\socadmin"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100110": {
+     "timestamp": "2026-12-22T14:14:45.830+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-005: PowerShell started with an encoded command by CORP-WS01\\\\socadmin",
+      "id": "100110",
+      "mitre": {
+       "id": [
+        "T1059.001",
+        "T1027.010"
+       ],
+       "tactic": [
+        "Execution",
+        "Defense Evasion"
+       ],
+       "technique": [
+        "PowerShell",
+        "Command Obfuscation"
+       ]
+      },
+      "firedtimes": 5,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_execution",
+       "attack_stealth",
+       "soclab_suspicious_powershell"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797948885.29186978",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:14:44.8877607Z\",\"eventRecordID\":\"4592\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:14:44.872\\r\\nProcessGuid: {64341179-85d4-6b2a-1403-000000000700}\\r\\nProcessId: 2556\\r\\nImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nFileVersion: 10.0.26100.10068 (WinBuild.160101.0800)\\r\\nDescription: Windows PowerShell 5.1\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: PowerShell.EXE\\r\\nCommandLine: powershell.exe  -NoProfile -NonInteractive -EncodedCommand aQBmACAAKAAtAG4AbwB0ACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAEMAOgBcAFAAcgBvAGcAcgBhAG0ARABhAHQAYQBcAHMAbwBjAGwAYQBiAFwAbABhAGIALQBoAG8AcwB0ACkAKQAgAHsAIABlAHgAaQB0ACAAMwAgAH0AOwAgAFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJwBTAE8AQwAgAGwAYQBiACAATABJAFYARQAtAFcAMAAyADoAIABlAG4AYwBvAGQAZQBkACAAYwBvAG0AbQBhAG4AZAAgAHQAZQBzAHQAJwA=\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-85d4-6b2a-6458-1a0100000000}\\r\\nLogonId: 0x11A5864\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961\\r\\nParentProcessGuid: {64341179-85d4-6b2a-1203-000000000700}\\r\\nParentProcessId: 6360\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\cmd.exe\\r\\nParentCommandLine: \\\"c:\\\\windows\\\\system32\\\\cmd.exe\\\" /c \\\"powershell.exe -NoProfile -NonInteractive -EncodedCommand aQBmACAAKAAtAG4AbwB0ACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAEMAOgBcAFAAcgBvAGcAcgBhAG0ARABhAHQAYQBcAHMAbwBjAGwAYQBiAFwAbABhAGIALQBoAG8AcwB0ACkAKQAgAHsAIABlAHgAaQB0ACAAMwAgAH0AOwAgAFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJwBTAE8AQwAgAGwAYQBiACAATABJAFYARQAtAFcAMAAyADoAIABlAG4AYwBvAGQAZQBkACAAYwBvAG0AbQBhAG4AZAAgAHQAZQBzAHQAJwA=\\\"\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:14:44.872\",\"processGuid\":\"{64341179-85d4-6b2a-1403-000000000700}\",\"processId\":\"2556\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"fileVersion\":\"10.0.26100.10068 (WinBuild.160101.0800)\",\"description\":\"Windows PowerShell 5.1\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"PowerShell.EXE\",\"commandLine\":\"powershell.exe  -NoProfile -NonInteractive -EncodedCommand aQBmACAAKAAtAG4AbwB0ACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAEMAOgBcAFAAcgBvAGcAcgBhAG0ARABhAHQAYQBcAHMAbwBjAGwAYQBiAFwAbABhAGIALQBoAG8AcwB0ACkAKQAgAHsAIABlAHgAaQB0ACAAMwAgAH0AOwAgAFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJwBTAE8AQwAgAGwAYQBiACAATABJAFYARQAtAFcAMAAyADoAIABlAG4AYwBvAGQAZQBkACAAYwBvAG0AbQBhAG4AZAAgAHQAZQBzAHQAJwA=\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-85d4-6b2a-6458-1a0100000000}\",\"logonId\":\"0x11a5864\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961\",\"parentProcessGuid\":\"{64341179-85d4-6b2a-1203-000000000700}\",\"parentProcessId\":\"6360\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\cmd.exe\",\"parentCommandLine\":\"\\\\\\\"c:\\\\\\\\windows\\\\\\\\system32\\\\\\\\cmd.exe\\\\\\\" /c \\\\\\\"powershell.exe -NoProfile -NonInteractive -EncodedCommand aQBmACAAKAAtAG4AbwB0ACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAEMAOgBcAFAAcgBvAGcAcgBhAG0ARABhAHQAYQBcAHMAbwBjAGwAYQBiAFwAbABhAGIALQBoAG8AcwB0ACkAKQAgAHsAIABlAHgAaQB0ACAAMwAgAH0AOwAgAFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJwBTAE8AQwAgAGwAYQBiACAATABJAFYARQAtAFcAMAAyADoAIABlAG4AYwBvAGQAZQBkACAAYwBvAG0AbQBhAG4AZAAgAHQAZQBzAHQAJwA=\\\\\\\"\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "eventID": "1",
+        "version": "5",
+        "level": "4",
+        "task": "1",
+        "opcode": "0",
+        "keywords": "0x8000000000000000",
+        "systemTime": "2026-12-22T14:14:44.8877607Z",
+        "eventRecordID": "4592",
+        "processID": "3080",
+        "threadID": "3736",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-22 14:14:44.872\r\nProcessGuid: {64341179-85d4-6b2a-1403-000000000700}\r\nProcessId: 2556\r\nImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nFileVersion: 10.0.26100.10068 (WinBuild.160101.0800)\r\nDescription: Windows PowerShell 5.1\r\nProduct: Microsoft\u00ae Windows\u00ae Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: PowerShell.EXE\r\nCommandLine: powershell.exe  -NoProfile -NonInteractive -EncodedCommand aQBmACAAKAAtAG4AbwB0ACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAEMAOgBcAFAAcgBvAGcAcgBhAG0ARABhAHQAYQBcAHMAbwBjAGwAYQBiAFwAbABhAGIALQBoAG8AcwB0ACkAKQAgAHsAIABlAHgAaQB0ACAAMwAgAH0AOwAgAFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJwBTAE8AQwAgAGwAYQBiACAATABJAFYARQAtAFcAMAAyADoAIABlAG4AYwBvAGQAZQBkACAAYwBvAG0AbQBhAG4AZAAgAHQAZQBzAHQAJwA=\r\nCurrentDirectory: C:\\Users\\socadmin\\\r\nUser: CORP-WS01\\socadmin\r\nLogonGuid: {64341179-85d4-6b2a-6458-1a0100000000}\r\nLogonId: 0x11A5864\r\nTerminalSessionId: 0\r\nIntegrityLevel: High\r\nHashes: SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961\r\nParentProcessGuid: {64341179-85d4-6b2a-1203-000000000700}\r\nParentProcessId: 6360\r\nParentImage: C:\\Windows\\System32\\cmd.exe\r\nParentCommandLine: \"c:\\windows\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -NonInteractive -EncodedCommand aQBmACAAKAAtAG4AbwB0ACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAEMAOgBcAFAAcgBvAGcAcgBhAG0ARABhAHQAYQBcAHMAbwBjAGwAYQBiAFwAbABhAGIALQBoAG8AcwB0ACkAKQAgAHsAIABlAHgAaQB0ACAAMwAgAH0AOwAgAFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJwBTAE8AQwAgAGwAYQBiACAATABJAFYARQAtAFcAMAAyADoAIABlAG4AYwBvAGQAZQBkACAAYwBvAG0AbQBhAG4AZAAgAHQAZQBzAHQAJwA=\"\r\nParentUser: CORP-WS01\\socadmin\""
+       },
+       "eventdata": {
+        "utcTime": "2026-12-22 14:14:44.872",
+        "processGuid": "{64341179-85d4-6b2a-1403-000000000700}",
+        "processId": "2556",
+        "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "fileVersion": "10.0.26100.10068 (WinBuild.160101.0800)",
+        "description": "Windows PowerShell 5.1",
+        "product": "Microsoft\u00ae Windows\u00ae Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "PowerShell.EXE",
+        "commandLine": "powershell.exe  -NoProfile -NonInteractive -EncodedCommand aQBmACAAKAAtAG4AbwB0ACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAEMAOgBcAFAAcgBvAGcAcgBhAG0ARABhAHQAYQBcAHMAbwBjAGwAYQBiAFwAbABhAGIALQBoAG8AcwB0ACkAKQAgAHsAIABlAHgAaQB0ACAAMwAgAH0AOwAgAFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJwBTAE8AQwAgAGwAYQBiACAATABJAFYARQAtAFcAMAAyADoAIABlAG4AYwBvAGQAZQBkACAAYwBvAG0AbQBhAG4AZAAgAHQAZQBzAHQAJwA=",
+        "currentDirectory": "C:\\\\Users\\\\socadmin\\\\",
+        "user": "CORP-WS01\\\\socadmin",
+        "logonGuid": "{64341179-85d4-6b2a-6458-1a0100000000}",
+        "logonId": "0x11a5864",
+        "terminalSessionId": "0",
+        "integrityLevel": "High",
+        "hashes": "SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "parentProcessGuid": "{64341179-85d4-6b2a-1203-000000000700}",
+        "parentProcessId": "6360",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+        "parentCommandLine": "\\\"c:\\\\windows\\\\system32\\\\cmd.exe\\\" /c \\\"powershell.exe -NoProfile -NonInteractive -EncodedCommand aQBmACAAKAAtAG4AbwB0ACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAEMAOgBcAFAAcgBvAGcAcgBhAG0ARABhAHQAYQBcAHMAbwBjAGwAYQBiAFwAbABhAGIALQBoAG8AcwB0ACkAKQAgAHsAIABlAHgAaQB0ACAAMwAgAH0AOwAgAFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJwBTAE8AQwAgAGwAYQBiACAATABJAFYARQAtAFcAMAAyADoAIABlAG4AYwBvAGQAZQBkACAAYwBvAG0AbQBhAG4AZAAgAHQAZQBzAHQAJwA=\\\"",
+        "parentUser": "CORP-WS01\\\\socadmin"
+       }
+      }
+     },
+     "location": "EventChannel"
+    }
+   }
+  },
+  {
+   "id": "LIVE-W04",
+   "scenario": "ATK-017",
+   "description": "A new local account is added to the Administrators group, then deleted",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:14:58Z",
+   "measured_utc": "2026-12-22T14:15:06.992Z",
+   "ended_utc": "2026-12-22T14:15:22.205Z",
+   "expected": {
+    "100303": "DET-017",
+    "101001": "DET-018"
+   },
+   "fired": {
+    "67027": 6,
+    "92052": 1,
+    "67024": 1,
+    "92032": 1,
+    "92021": 1,
+    "92213": 1,
+    "67028": 3,
+    "60106": 2,
+    "60137": 2,
+    "60160": 1,
+    "100303": 1,
+    "60109": 1,
+    "60110": 1,
+    "101001": 1,
+    "67023": 1,
+    "62154": 7
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100303": "DET-017: Local account created: soclab-w04 by socadmin",
+    "101001": "DET-018: Account created and then a privileged group changed in the same administrator session"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100303": {
+     "timestamp": "2026-12-22T14:15:08.991+0000",
+     "rule": {
+      "level": 8,
+      "description": "DET-017: Local account created: soclab-w04 by socadmin",
+      "id": "100303",
+      "mitre": {
+       "id": [
+        "T1136.001"
+       ],
+       "tactic": [
+        "Persistence"
+       ],
+       "technique": [
+        "Local Account"
+       ]
+      },
+      "firedtimes": 3,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_persistence",
+       "soclab_account_created"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797948908.29357923",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Security-Auditing\",\"providerGuid\":\"{54849625-5478-4994-a5ba-3e3b0328c30d}\",\"eventID\":\"4720\",\"version\":\"0\",\"level\":\"0\",\"task\":\"13824\",\"opcode\":\"0\",\"keywords\":\"0x8020000000000000\",\"systemTime\":\"2026-12-22T14:15:08.4147080Z\",\"eventRecordID\":\"27895\",\"processID\":\"844\",\"threadID\":\"4160\",\"channel\":\"Security\",\"computer\":\"corp-ws01\",\"severityValue\":\"AUDIT_SUCCESS\",\"message\":\"\\\"A user account was created.\\r\\n\\r\\nSubject:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1000\\r\\n\\tAccount Name:\\t\\tsocadmin\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\tLogon ID:\\t\\t0x11ABAC7\\r\\n\\r\\nNew Account:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1015\\r\\n\\tAccount Name:\\t\\tsoclab-w04\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\r\\nAttributes:\\r\\n\\tSAM Account Name:\\tsoclab-w04\\r\\n\\tDisplay Name:\\t\\t<value not set>\\r\\n\\tUser Principal Name:\\t-\\r\\n\\tHome Directory:\\t\\t<value not set>\\r\\n\\tHome Drive:\\t\\t<value not set>\\r\\n\\tScript Path:\\t\\t<value not set>\\r\\n\\tProfile Path:\\t\\t<value not set>\\r\\n\\tUser Workstations:\\t<value not set>\\r\\n\\tPassword Last Set:\\t<never>\\r\\n\\tAccount Expires:\\t\\t<never>\\r\\n\\tPrimary Group ID:\\t513\\r\\n\\tAllowed To Delegate To:\\t-\\r\\n\\tOld UAC Value:\\t\\t0x0\\r\\n\\tNew UAC Value:\\t\\t0x15\\r\\n\\tUser Account Control:\\t\\r\\n\\t\\tAccount Disabled\\r\\n\\t\\t'Password Not Required' - Enabled\\r\\n\\t\\t'Normal Account' - Enabled\\r\\n\\tUser Parameters:\\t<value not set>\\r\\n\\tSID History:\\t\\t-\\r\\n\\tLogon Hours:\\t\\tAll\\r\\n\\r\\nAdditional Information:\\r\\n\\tPrivileges\\t\\t-\\\"\"},\"eventdata\":{\"targetUserName\":\"soclab-w04\",\"targetDomainName\":\"CORP-WS01\",\"targetSid\":\"S-1-5-21-3823632469-644568284-2299270811-1015\",\"subjectUserSid\":\"S-1-5-21-3823632469-644568284-2299270811-1000\",\"subjectUserName\":\"socadmin\",\"subjectDomainName\":\"CORP-WS01\",\"subjectLogonId\":\"0x11abac7\",\"samAccountName\":\"soclab-w04\",\"displayName\":\"%%1793\",\"homeDirectory\":\"%%1793\",\"homePath\":\"%%1793\",\"scriptPath\":\"%%1793\",\"profilePath\":\"%%1793\",\"userWorkstations\":\"%%1793\",\"passwordLastSet\":\"%%1794\",\"accountExpires\":\"%%1794\",\"primaryGroupId\":\"513\",\"oldUacValue\":\"0x0\",\"newUacValue\":\"0x15\",\"userAccountControl\":\"    %%2080    %%2082    %%2084\",\"userParameters\":\"%%1793\",\"logonHours\":\"%%1797\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Security-Auditing",
+        "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+        "eventID": "4720",
+        "version": "0",
+        "level": "0",
+        "task": "13824",
+        "opcode": "0",
+        "keywords": "0x8020000000000000",
+        "systemTime": "2026-12-22T14:15:08.4147080Z",
+        "eventRecordID": "27895",
+        "processID": "844",
+        "threadID": "4160",
+        "channel": "Security",
+        "computer": "corp-ws01",
+        "severityValue": "AUDIT_SUCCESS",
+        "message": "\"A user account was created.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1000\r\n\tAccount Name:\t\tsocadmin\r\n\tAccount Domain:\t\tCORP-WS01\r\n\tLogon ID:\t\t0x11ABAC7\r\n\r\nNew Account:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1015\r\n\tAccount Name:\t\tsoclab-w04\r\n\tAccount Domain:\t\tCORP-WS01\r\n\r\nAttributes:\r\n\tSAM Account Name:\tsoclab-w04\r\n\tDisplay Name:\t\t<value not set>\r\n\tUser Principal Name:\t-\r\n\tHome Directory:\t\t<value not set>\r\n\tHome Drive:\t\t<value not set>\r\n\tScript Path:\t\t<value not set>\r\n\tProfile Path:\t\t<value not set>\r\n\tUser Workstations:\t<value not set>\r\n\tPassword Last Set:\t<never>\r\n\tAccount Expires:\t\t<never>\r\n\tPrimary Group ID:\t513\r\n\tAllowed To Delegate To:\t-\r\n\tOld UAC Value:\t\t0x0\r\n\tNew UAC Value:\t\t0x15\r\n\tUser Account Control:\t\r\n\t\tAccount Disabled\r\n\t\t'Password Not Required' - Enabled\r\n\t\t'Normal Account' - Enabled\r\n\tUser Parameters:\t<value not set>\r\n\tSID History:\t\t-\r\n\tLogon Hours:\t\tAll\r\n\r\nAdditional Information:\r\n\tPrivileges\t\t-\""
+       },
+       "eventdata": {
+        "targetUserName": "soclab-w04",
+        "targetDomainName": "CORP-WS01",
+        "targetSid": "S-1-5-21-3823632469-644568284-2299270811-1015",
+        "subjectUserSid": "S-1-5-21-3823632469-644568284-2299270811-1000",
+        "subjectUserName": "socadmin",
+        "subjectDomainName": "CORP-WS01",
+        "subjectLogonId": "0x11abac7",
+        "samAccountName": "soclab-w04",
+        "displayName": "%%1793",
+        "homeDirectory": "%%1793",
+        "homePath": "%%1793",
+        "scriptPath": "%%1793",
+        "profilePath": "%%1793",
+        "userWorkstations": "%%1793",
+        "passwordLastSet": "%%1794",
+        "accountExpires": "%%1794",
+        "primaryGroupId": "513",
+        "oldUacValue": "0x0",
+        "newUacValue": "0x15",
+        "userAccountControl": "    %%2080    %%2082    %%2084",
+        "userParameters": "%%1793",
+        "logonHours": "%%1797"
+       }
+      }
+     },
+     "location": "EventChannel"
+    },
+    "101001": {
+     "timestamp": "2026-12-22T14:15:09.039+0000",
+     "rule": {
+      "level": 14,
+      "description": "DET-018: Account created and then a privileged group changed in the same administrator session",
+      "id": "101001",
+      "mitre": {
+       "id": [
+        "T1136.002",
+        "T1098.007",
+        "T1098"
+       ],
+       "tactic": [
+        "Persistence"
+       ],
+       "technique": [
+        "Domain Account",
+        "Account Manipulation"
+       ]
+      },
+      "frequency": 2,
+      "firedtimes": 2,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "correlation",
+       "attack_persistence",
+       "attack_privilege_escalation"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797948909.29373061",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Security-Auditing\",\"providerGuid\":\"{54849625-5478-4994-a5ba-3e3b0328c30d}\",\"eventID\":\"4732\",\"version\":\"0\",\"level\":\"0\",\"task\":\"13826\",\"opcode\":\"0\",\"keywords\":\"0x8020000000000000\",\"systemTime\":\"2026-12-22T14:15:08.4443017Z\",\"eventRecordID\":\"27898\",\"processID\":\"844\",\"threadID\":\"5812\",\"channel\":\"Security\",\"computer\":\"corp-ws01\",\"severityValue\":\"AUDIT_SUCCESS\",\"message\":\"\\\"A member was added to a security-enabled local group.\\r\\n\\r\\nSubject:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1000\\r\\n\\tAccount Name:\\t\\tsocadmin\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\tLogon ID:\\t\\t0x11ABAC7\\r\\n\\r\\nMember:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1015\\r\\n\\tAccount Name:\\t\\t-\\r\\n\\r\\nGroup:\\r\\n\\tSecurity ID:\\t\\tS-1-5-32-544\\r\\n\\tGroup Name:\\t\\tAdministrators\\r\\n\\tGroup Domain:\\t\\tBuiltin\\r\\n\\r\\nAdditional Information:\\r\\n\\tPrivileges:\\t\\t-\\\"\"},\"eventdata\":{\"memberSid\":\"S-1-5-21-3823632469-644568284-2299270811-1015\",\"targetUserName\":\"Administrators\",\"targetDomainName\":\"Builtin\",\"targetSid\":\"S-1-5-32-544\",\"subjectUserSid\":\"S-1-5-21-3823632469-644568284-2299270811-1000\",\"subjectUserName\":\"socadmin\",\"subjectDomainName\":\"CORP-WS01\",\"subjectLogonId\":\"0x11abac7\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Security-Auditing",
+        "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+        "eventID": "4732",
+        "version": "0",
+        "level": "0",
+        "task": "13826",
+        "opcode": "0",
+        "keywords": "0x8020000000000000",
+        "systemTime": "2026-12-22T14:15:08.4443017Z",
+        "eventRecordID": "27898",
+        "processID": "844",
+        "threadID": "5812",
+        "channel": "Security",
+        "computer": "corp-ws01",
+        "severityValue": "AUDIT_SUCCESS",
+        "message": "\"A member was added to a security-enabled local group.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1000\r\n\tAccount Name:\t\tsocadmin\r\n\tAccount Domain:\t\tCORP-WS01\r\n\tLogon ID:\t\t0x11ABAC7\r\n\r\nMember:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1015\r\n\tAccount Name:\t\t-\r\n\r\nGroup:\r\n\tSecurity ID:\t\tS-1-5-32-544\r\n\tGroup Name:\t\tAdministrators\r\n\tGroup Domain:\t\tBuiltin\r\n\r\nAdditional Information:\r\n\tPrivileges:\t\t-\""
+       },
+       "eventdata": {
+        "memberSid": "S-1-5-21-3823632469-644568284-2299270811-1015",
+        "targetUserName": "Administrators",
+        "targetDomainName": "Builtin",
+        "targetSid": "S-1-5-32-544",
+        "subjectUserSid": "S-1-5-21-3823632469-644568284-2299270811-1000",
+        "subjectUserName": "socadmin",
+        "subjectDomainName": "CORP-WS01",
+        "subjectLogonId": "0x11abac7"
+       }
+      }
+     },
+     "location": "EventChannel"
+    }
+   }
+  },
+  {
+   "id": "LIVE-W09",
+   "scenario": "ATK-017",
+   "description": "An existing test account is added to the Administrators group from another logon session, then deleted",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:15:23Z",
+   "measured_utc": "2026-12-22T14:15:32.343Z",
+   "ended_utc": "2026-12-22T14:15:47.979Z",
+   "expected": {
+    "100301": "DET-016"
+   },
+   "fired": {
+    "67027": 6,
+    "67024": 1,
+    "92052": 1,
+    "67028": 3,
+    "92032": 2,
+    "92213": 1,
+    "60106": 2,
+    "60137": 2,
+    "100301": 1,
+    "67023": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100301": "DET-016: Member added to privileged group \"Administrators\" by socadmin"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100301": {
+     "timestamp": "2026-12-22T14:15:34.871+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-016: Member added to privileged group \"Administrators\" by socadmin",
+      "id": "100301",
+      "mitre": {
+       "id": [
+        "T1098.007",
+        "T1098"
+       ],
+       "tactic": [
+        "Persistence"
+       ],
+       "technique": [
+        "Account Manipulation"
+       ]
+      },
+      "firedtimes": 5,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_persistence",
+       "attack_privilege_escalation",
+       "soclab_privileged_group_add"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797948934.29714296",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Security-Auditing\",\"providerGuid\":\"{54849625-5478-4994-a5ba-3e3b0328c30d}\",\"eventID\":\"4732\",\"version\":\"0\",\"level\":\"0\",\"task\":\"13826\",\"opcode\":\"0\",\"keywords\":\"0x8020000000000000\",\"systemTime\":\"2026-12-22T14:15:34.2253697Z\",\"eventRecordID\":\"27981\",\"processID\":\"844\",\"threadID\":\"5812\",\"channel\":\"Security\",\"computer\":\"corp-ws01\",\"severityValue\":\"AUDIT_SUCCESS\",\"message\":\"\\\"A member was added to a security-enabled local group.\\r\\n\\r\\nSubject:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1000\\r\\n\\tAccount Name:\\t\\tsocadmin\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\tLogon ID:\\t\\t0x11BF09A\\r\\n\\r\\nMember:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1016\\r\\n\\tAccount Name:\\t\\t-\\r\\n\\r\\nGroup:\\r\\n\\tSecurity ID:\\t\\tS-1-5-32-544\\r\\n\\tGroup Name:\\t\\tAdministrators\\r\\n\\tGroup Domain:\\t\\tBuiltin\\r\\n\\r\\nAdditional Information:\\r\\n\\tPrivileges:\\t\\t-\\\"\"},\"eventdata\":{\"memberSid\":\"S-1-5-21-3823632469-644568284-2299270811-1016\",\"targetUserName\":\"Administrators\",\"targetDomainName\":\"Builtin\",\"targetSid\":\"S-1-5-32-544\",\"subjectUserSid\":\"S-1-5-21-3823632469-644568284-2299270811-1000\",\"subjectUserName\":\"socadmin\",\"subjectDomainName\":\"CORP-WS01\",\"subjectLogonId\":\"0x11bf09a\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Security-Auditing",
+        "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+        "eventID": "4732",
+        "version": "0",
+        "level": "0",
+        "task": "13826",
+        "opcode": "0",
+        "keywords": "0x8020000000000000",
+        "systemTime": "2026-12-22T14:15:34.2253697Z",
+        "eventRecordID": "27981",
+        "processID": "844",
+        "threadID": "5812",
+        "channel": "Security",
+        "computer": "corp-ws01",
+        "severityValue": "AUDIT_SUCCESS",
+        "message": "\"A member was added to a security-enabled local group.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1000\r\n\tAccount Name:\t\tsocadmin\r\n\tAccount Domain:\t\tCORP-WS01\r\n\tLogon ID:\t\t0x11BF09A\r\n\r\nMember:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1016\r\n\tAccount Name:\t\t-\r\n\r\nGroup:\r\n\tSecurity ID:\t\tS-1-5-32-544\r\n\tGroup Name:\t\tAdministrators\r\n\tGroup Domain:\t\tBuiltin\r\n\r\nAdditional Information:\r\n\tPrivileges:\t\t-\""
+       },
+       "eventdata": {
+        "memberSid": "S-1-5-21-3823632469-644568284-2299270811-1016",
+        "targetUserName": "Administrators",
+        "targetDomainName": "Builtin",
+        "targetSid": "S-1-5-32-544",
+        "subjectUserSid": "S-1-5-21-3823632469-644568284-2299270811-1000",
+        "subjectUserName": "socadmin",
+        "subjectDomainName": "CORP-WS01",
+        "subjectLogonId": "0x11bf09a"
+       }
+      }
+     },
+     "location": "EventChannel"
+    }
+   }
+  },
+  {
+   "id": "LIVE-W05",
+   "scenario": "ATK-018",
+   "description": "A service whose program is a cmd.exe command line is installed, never started, and deleted",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:15:49Z",
+   "measured_utc": "2026-12-22T14:15:57.049Z",
+   "ended_utc": "2026-12-22T14:16:11.808Z",
+   "expected": {
+    "100205": "DET-014"
+   },
+   "fired": {
+    "67027": 6,
+    "92052": 1,
+    "67024": 1,
+    "92032": 2,
+    "67028": 3,
+    "92213": 1,
+    "92307": 1,
+    "60106": 2,
+    "60137": 2,
+    "67023": 1,
+    "91818": 1,
+    "100205": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100205": "DET-014: New service with a suspicious program path: soclab-w05"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100205": {
+     "timestamp": "2026-12-22T14:15:59.178+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-014: New service with a suspicious program path: soclab-w05",
+      "id": "100205",
+      "mitre": {
+       "id": [
+        "T1543.003"
+       ],
+       "tactic": [
+        "Persistence",
+        "Privilege Escalation"
+       ],
+       "technique": [
+        "Windows Service"
+       ]
+      },
+      "firedtimes": 2,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_persistence"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797948959.29939471",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Service Control Manager\",\"providerGuid\":\"{555908d1-a6d7-4695-8e1e-26931d2012f4}\",\"eventSourceName\":\"Service Control Manager\",\"eventID\":\"7045\",\"version\":\"0\",\"level\":\"4\",\"task\":\"0\",\"opcode\":\"0\",\"keywords\":\"0x8080000000000000\",\"systemTime\":\"2026-12-22T14:15:58.0623603Z\",\"eventRecordID\":\"1241\",\"processID\":\"836\",\"threadID\":\"3268\",\"channel\":\"System\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"A service was installed in the system.\\r\\n\\r\\nService Name:  soclab-w05\\r\\nService File Name:  cmd.exe /c echo soclab-w05\\r\\nService Type:  user mode service\\r\\nService Start Type:  demand start\\r\\nService Account:  LocalSystem\\\"\"},\"eventdata\":{\"serviceName\":\"soclab-w05\",\"imagePath\":\"cmd.exe /c echo soclab-w05\",\"serviceType\":\"user mode service\",\"startType\":\"demand start\",\"accountName\":\"LocalSystem\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Service Control Manager",
+        "providerGuid": "{555908d1-a6d7-4695-8e1e-26931d2012f4}",
+        "eventSourceName": "Service Control Manager",
+        "eventID": "7045",
+        "version": "0",
+        "level": "4",
+        "task": "0",
+        "opcode": "0",
+        "keywords": "0x8080000000000000",
+        "systemTime": "2026-12-22T14:15:58.0623603Z",
+        "eventRecordID": "1241",
+        "processID": "836",
+        "threadID": "3268",
+        "channel": "System",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"A service was installed in the system.\r\n\r\nService Name:  soclab-w05\r\nService File Name:  cmd.exe /c echo soclab-w05\r\nService Type:  user mode service\r\nService Start Type:  demand start\r\nService Account:  LocalSystem\""
+       },
+       "eventdata": {
+        "serviceName": "soclab-w05",
+        "imagePath": "cmd.exe /c echo soclab-w05",
+        "serviceType": "user mode service",
+        "startType": "demand start",
+        "accountName": "LocalSystem"
+       }
+      }
+     },
+     "location": "EventChannel"
+    }
+   }
+  },
+  {
+   "id": "LIVE-W06",
+   "scenario": "ATK-019",
+   "description": "A Run key value that starts PowerShell is written to the registry and removed",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:16:12Z",
+   "measured_utc": "2026-12-22T14:16:20.256Z",
+   "ended_utc": "2026-12-22T14:16:35.320Z",
+   "expected": {
+    "100203": "DET-012"
+   },
+   "fired": {
+    "67027": 6,
+    "92052": 1,
+    "67024": 1,
+    "92032": 2,
+    "67028": 3,
+    "92213": 1,
+    "100203": 1,
+    "60106": 2,
+    "60137": 2,
+    "67023": 1,
+    "91844": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100203": "DET-012: Autorun registry value points to a script or user-writable program: HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\soclab-w06"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100203": {
+     "timestamp": "2026-12-22T14:16:21.966+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-012: Autorun registry value points to a script or user-writable program: HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\soclab-w06",
+      "id": "100203",
+      "mitre": {
+       "id": [
+        "T1547.001"
+       ],
+       "tactic": [
+        "Persistence",
+        "Privilege Escalation"
+       ],
+       "technique": [
+        "Registry Run Keys / Startup Folder"
+       ]
+      },
+      "firedtimes": 3,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_persistence"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797948981.30077927",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"13\",\"version\":\"2\",\"level\":\"4\",\"task\":\"13\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:16:21.2672900Z\",\"eventRecordID\":\"4668\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Registry value set:\\r\\nRuleName: registry\\r\\nEventType: SetValue\\r\\nUtcTime: 2026-12-22 14:16:21.265\\r\\nProcessGuid: {64341179-8634-6b2a-4403-000000000700}\\r\\nProcessId: 4432\\r\\nImage: C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nTargetObject: HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\soclab-w06\\r\\nDetails: powershell.exe -NoProfile -Command Write-Output soclab-w06\\r\\nUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"ruleName\":\"registry\",\"eventType\":\"SetValue\",\"utcTime\":\"2026-12-22 14:16:21.265\",\"processGuid\":\"{64341179-8634-6b2a-4403-000000000700}\",\"processId\":\"4432\",\"image\":\"C:\\\\\\\\WINDOWS\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"targetObject\":\"HKLM\\\\\\\\SOFTWARE\\\\\\\\Microsoft\\\\\\\\Windows\\\\\\\\CurrentVersion\\\\\\\\Run\\\\\\\\soclab-w06\",\"details\":\"powershell.exe -NoProfile -Command Write-Output soclab-w06\",\"user\":\"CORP-WS01\\\\\\\\socadmin\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "eventID": "13",
+        "version": "2",
+        "level": "4",
+        "task": "13",
+        "opcode": "0",
+        "keywords": "0x8000000000000000",
+        "systemTime": "2026-12-22T14:16:21.2672900Z",
+        "eventRecordID": "4668",
+        "processID": "3080",
+        "threadID": "3736",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"Registry value set:\r\nRuleName: registry\r\nEventType: SetValue\r\nUtcTime: 2026-12-22 14:16:21.265\r\nProcessGuid: {64341179-8634-6b2a-4403-000000000700}\r\nProcessId: 4432\r\nImage: C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nTargetObject: HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\soclab-w06\r\nDetails: powershell.exe -NoProfile -Command Write-Output soclab-w06\r\nUser: CORP-WS01\\socadmin\""
+       },
+       "eventdata": {
+        "ruleName": "registry",
+        "eventType": "SetValue",
+        "utcTime": "2026-12-22 14:16:21.265",
+        "processGuid": "{64341179-8634-6b2a-4403-000000000700}",
+        "processId": "4432",
+        "image": "C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "targetObject": "HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\soclab-w06",
+        "details": "powershell.exe -NoProfile -Command Write-Output soclab-w06",
+        "user": "CORP-WS01\\\\socadmin"
+       }
+      }
+     },
+     "location": "EventChannel"
+    }
+   }
+  },
+  {
+   "id": "LIVE-W07",
+   "scenario": "ATK-020",
+   "description": "An event log made for the test is written to, cleared with wevtutil and deleted",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:16:36Z",
+   "measured_utc": "2026-12-22T14:16:44.083Z",
+   "ended_utc": "2026-12-22T14:16:58.898Z",
+   "expected": {
+    "100403": "DET-021"
+   },
+   "fired": {
+    "63104": 1,
+    "67027": 7,
+    "67024": 1,
+    "92052": 1,
+    "67028": 3,
+    "92032": 2,
+    "92213": 1,
+    "100403": 1,
+    "60106": 2,
+    "60137": 2,
+    "67023": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100403": "DET-021: Audit or event log configuration tampering: \\\"C:\\\\WINDOWS\\\\system32\\\\wevtutil.exe\\\" cl soclab-w07"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100403": {
+     "timestamp": "2026-12-22T14:16:45.833+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-021: Audit or event log configuration tampering: \\\"C:\\\\WINDOWS\\\\system32\\\\wevtutil.exe\\\" cl soclab-w07",
+      "id": "100403",
+      "mitre": {
+       "id": [
+        "T1685.001",
+        "T1562.002"
+       ],
+       "tactic": [
+        "Defense Evasion"
+       ],
+       "technique": [
+        "Disable Windows Event Logging"
+       ]
+      },
+      "firedtimes": 2,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_defense_impairment"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949005.30294880",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:16:45.1213249Z\",\"eventRecordID\":\"4692\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:16:45.111\\r\\nProcessGuid: {64341179-864d-6b2a-5103-000000000700}\\r\\nProcessId: 8088\\r\\nImage: C:\\\\Windows\\\\System32\\\\wevtutil.exe\\r\\nFileVersion: 10.0.26100.9818 (WinBuild.160101.0800)\\r\\nDescription: Windows Event Log Utility\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: wevtutil.exe\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\wevtutil.exe\\\" cl soclab-w07\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-864c-6b2a-b3e0-1d0100000000}\\r\\nLogonId: 0x11DE0B3\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=ECA88A1B3C034553DA5CCC25AE81FBE3FFBF5A9CB8DD0390BECE47326F132164\\r\\nParentProcessGuid: {64341179-864c-6b2a-5003-000000000700}\\r\\nParentProcessId: 1500\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; New-EventLog -LogName soclab-w07 -Source soclab-w07; Write-EventLog -LogName soclab-w07 -Source soclab-w07 -EventId 1 -Message 'SOC lab ATK-020 test entry'; wevtutil.exe cl soclab-w07; exit $LASTEXITCODE\\\"\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:16:45.111\",\"processGuid\":\"{64341179-864d-6b2a-5103-000000000700}\",\"processId\":\"8088\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\wevtutil.exe\",\"fileVersion\":\"10.0.26100.9818 (WinBuild.160101.0800)\",\"description\":\"Windows Event Log Utility\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"wevtutil.exe\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\wevtutil.exe\\\\\\\" cl soclab-w07\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-864c-6b2a-b3e0-1d0100000000}\",\"logonId\":\"0x11de0b3\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=ECA88A1B3C034553DA5CCC25AE81FBE3FFBF5A9CB8DD0390BECE47326F132164\",\"parentProcessGuid\":\"{64341179-864c-6b2a-5003-000000000700}\",\"parentProcessId\":\"1500\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe  -NoProfile -NonInteractive -Command \\\\\\\"if (-not (Test-Path C:\\\\\\\\ProgramData\\\\\\\\soclab\\\\\\\\lab-host)) { exit 3 }; New-EventLog -LogName soclab-w07 -Source soclab-w07; Write-EventLog -LogName soclab-w07 -Source soclab-w07 -EventId 1 -Message 'SOC lab ATK-020 test entry'; wevtutil.exe cl soclab-w07; exit $LASTEXITCODE\\\\\\\"\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "eventID": "1",
+        "version": "5",
+        "level": "4",
+        "task": "1",
+        "opcode": "0",
+        "keywords": "0x8000000000000000",
+        "systemTime": "2026-12-22T14:16:45.1213249Z",
+        "eventRecordID": "4692",
+        "processID": "3080",
+        "threadID": "3736",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-22 14:16:45.111\r\nProcessGuid: {64341179-864d-6b2a-5103-000000000700}\r\nProcessId: 8088\r\nImage: C:\\Windows\\System32\\wevtutil.exe\r\nFileVersion: 10.0.26100.9818 (WinBuild.160101.0800)\r\nDescription: Windows Event Log Utility\r\nProduct: Microsoft\u00ae Windows\u00ae Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: wevtutil.exe\r\nCommandLine: \"C:\\WINDOWS\\system32\\wevtutil.exe\" cl soclab-w07\r\nCurrentDirectory: C:\\Users\\socadmin\\\r\nUser: CORP-WS01\\socadmin\r\nLogonGuid: {64341179-864c-6b2a-b3e0-1d0100000000}\r\nLogonId: 0x11DE0B3\r\nTerminalSessionId: 0\r\nIntegrityLevel: High\r\nHashes: SHA256=ECA88A1B3C034553DA5CCC25AE81FBE3FFBF5A9CB8DD0390BECE47326F132164\r\nParentProcessGuid: {64341179-864c-6b2a-5003-000000000700}\r\nParentProcessId: 1500\r\nParentImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; New-EventLog -LogName soclab-w07 -Source soclab-w07; Write-EventLog -LogName soclab-w07 -Source soclab-w07 -EventId 1 -Message 'SOC lab ATK-020 test entry'; wevtutil.exe cl soclab-w07; exit $LASTEXITCODE\"\r\nParentUser: CORP-WS01\\socadmin\""
+       },
+       "eventdata": {
+        "utcTime": "2026-12-22 14:16:45.111",
+        "processGuid": "{64341179-864d-6b2a-5103-000000000700}",
+        "processId": "8088",
+        "image": "C:\\\\Windows\\\\System32\\\\wevtutil.exe",
+        "fileVersion": "10.0.26100.9818 (WinBuild.160101.0800)",
+        "description": "Windows Event Log Utility",
+        "product": "Microsoft\u00ae Windows\u00ae Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "wevtutil.exe",
+        "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\wevtutil.exe\\\" cl soclab-w07",
+        "currentDirectory": "C:\\\\Users\\\\socadmin\\\\",
+        "user": "CORP-WS01\\\\socadmin",
+        "logonGuid": "{64341179-864c-6b2a-b3e0-1d0100000000}",
+        "logonId": "0x11de0b3",
+        "terminalSessionId": "0",
+        "integrityLevel": "High",
+        "hashes": "SHA256=ECA88A1B3C034553DA5CCC25AE81FBE3FFBF5A9CB8DD0390BECE47326F132164",
+        "parentProcessGuid": "{64341179-864c-6b2a-5003-000000000700}",
+        "parentProcessId": "1500",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "parentCommandLine": "powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; New-EventLog -LogName soclab-w07 -Source soclab-w07; Write-EventLog -LogName soclab-w07 -Source soclab-w07 -EventId 1 -Message 'SOC lab ATK-020 test entry'; wevtutil.exe cl soclab-w07; exit $LASTEXITCODE\\\"",
+        "parentUser": "CORP-WS01\\\\socadmin"
+       }
+      }
+     },
+     "location": "EventChannel"
+    }
+   }
+  },
+  {
+   "id": "LIVE-W10",
+   "scenario": "ATK-020",
+   "description": "An audit subcategory unused on a workstation is switched on and off again with auditpol",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:16:59Z",
+   "measured_utc": "2026-12-22T14:17:07.668Z",
+   "ended_utc": "2026-12-22T14:17:22.602Z",
+   "expected": {
+    "100402": "DET-021",
+    "100403": "DET-021"
+   },
+   "fired": {
+    "67027": 9,
+    "67024": 1,
+    "92052": 1,
+    "67028": 3,
+    "92032": 2,
+    "92213": 1,
+    "100403": 1,
+    "60106": 2,
+    "60137": 2,
+    "100402": 2,
+    "67023": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100402": "DET-021: System audit policy changed by socadmin",
+    "100403": "DET-021: Audit or event log configuration tampering: \\\"C:\\\\WINDOWS\\\\system32\\\\auditpol.exe\\\" /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100402": {
+     "timestamp": "2026-12-22T14:17:09.744+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-021: System audit policy changed by socadmin",
+      "id": "100402",
+      "mitre": {
+       "id": [
+        "T1685.001",
+        "T1562.002"
+       ],
+       "tactic": [
+        "Defense Evasion"
+       ],
+       "technique": [
+        "Disable Windows Event Logging"
+       ]
+      },
+      "firedtimes": 2,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_defense_impairment"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949029.30584741",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Security-Auditing\",\"providerGuid\":\"{54849625-5478-4994-a5ba-3e3b0328c30d}\",\"eventID\":\"4719\",\"version\":\"1\",\"level\":\"0\",\"task\":\"13568\",\"opcode\":\"0\",\"keywords\":\"0x8020000000000000\",\"systemTime\":\"2026-12-22T14:17:08.8230187Z\",\"eventRecordID\":\"28189\",\"processID\":\"844\",\"threadID\":\"5812\",\"channel\":\"Security\",\"computer\":\"corp-ws01\",\"severityValue\":\"AUDIT_SUCCESS\",\"message\":\"\\\"System audit policy was changed.\\r\\n\\r\\nSubject:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1000\\r\\n\\tAccount Name:\\t\\tsocadmin\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\tLogon ID:\\t\\t0x11E8D7C\\r\\n\\r\\nAudit Policy Change:\\r\\n\\tCategory:\\t\\tDS Access\\r\\n\\tSubcategory:\\t\\tDetailed Directory Service Replication\\r\\n\\tSubcategory GUID:\\t{0cce923e-69ae-11d9-bed3-505054503030}\\r\\n\\tChanges:\\t\\tSuccess Added\\\"\"},\"eventdata\":{\"subjectUserSid\":\"S-1-5-21-3823632469-644568284-2299270811-1000\",\"subjectUserName\":\"socadmin\",\"subjectDomainName\":\"CORP-WS01\",\"subjectLogonId\":\"0x11e8d7c\",\"categoryId\":\"%%8279\",\"subcategoryId\":\"%%14083\",\"subcategoryGuid\":\"{0cce923e-69ae-11d9-bed3-505054503030}\",\"auditPolicyChangesId\":\"%%8449\",\"clientProcessId\":\"3388\",\"clientProcessStartKey\":\"1970324836975455\",\"category\":\"DS Access\",\"subcategory\":\"Detailed Directory Service Replication\",\"auditPolicyChanges\":\"Success added\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Security-Auditing",
+        "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+        "eventID": "4719",
+        "version": "1",
+        "level": "0",
+        "task": "13568",
+        "opcode": "0",
+        "keywords": "0x8020000000000000",
+        "systemTime": "2026-12-22T14:17:08.8230187Z",
+        "eventRecordID": "28189",
+        "processID": "844",
+        "threadID": "5812",
+        "channel": "Security",
+        "computer": "corp-ws01",
+        "severityValue": "AUDIT_SUCCESS",
+        "message": "\"System audit policy was changed.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1000\r\n\tAccount Name:\t\tsocadmin\r\n\tAccount Domain:\t\tCORP-WS01\r\n\tLogon ID:\t\t0x11E8D7C\r\n\r\nAudit Policy Change:\r\n\tCategory:\t\tDS Access\r\n\tSubcategory:\t\tDetailed Directory Service Replication\r\n\tSubcategory GUID:\t{0cce923e-69ae-11d9-bed3-505054503030}\r\n\tChanges:\t\tSuccess Added\""
+       },
+       "eventdata": {
+        "subjectUserSid": "S-1-5-21-3823632469-644568284-2299270811-1000",
+        "subjectUserName": "socadmin",
+        "subjectDomainName": "CORP-WS01",
+        "subjectLogonId": "0x11e8d7c",
+        "categoryId": "%%8279",
+        "subcategoryId": "%%14083",
+        "subcategoryGuid": "{0cce923e-69ae-11d9-bed3-505054503030}",
+        "auditPolicyChangesId": "%%8449",
+        "clientProcessId": "3388",
+        "clientProcessStartKey": "1970324836975455",
+        "category": "DS Access",
+        "subcategory": "Detailed Directory Service Replication",
+        "auditPolicyChanges": "Success added"
+       }
+      }
+     },
+     "location": "EventChannel"
+    },
+    "100403": {
+     "timestamp": "2026-12-22T14:17:09.473+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-021: Audit or event log configuration tampering: \\\"C:\\\\WINDOWS\\\\system32\\\\auditpol.exe\\\" /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable",
+      "id": "100403",
+      "mitre": {
+       "id": [
+        "T1685.001",
+        "T1562.002"
+       ],
+       "tactic": [
+        "Defense Evasion"
+       ],
+       "technique": [
+        "Disable Windows Event Logging"
+       ]
+      },
+      "firedtimes": 3,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_defense_impairment"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949029.30511282",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:17:08.8371542Z\",\"eventRecordID\":\"4713\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:17:08.832\\r\\nProcessGuid: {64341179-8664-6b2a-6003-000000000700}\\r\\nProcessId: 3012\\r\\nImage: C:\\\\Windows\\\\System32\\\\auditpol.exe\\r\\nFileVersion: 10.0.26100.3037 (WinBuild.160101.0800)\\r\\nDescription: Audit Policy Program\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: AUDITPOL.EXE\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\auditpol.exe\\\" /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-8664-6b2a-7c8d-1e0100000000}\\r\\nLogonId: 0x11E8D7C\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=F78A48ACC9B61F4086B74F54DC8F4E8D0139745C4004AF6C98603486D8D210D5\\r\\nParentProcessGuid: {64341179-8664-6b2a-5d03-000000000700}\\r\\nParentProcessId: 4348\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; $g = '{0CCE923E-69AE-11D9-BED3-505054503030}'; $now = auditpol.exe /get /subcategory:$g /r | Where-Object { $_ } | ConvertFrom-Csv; if ($now.'Inclusion Setting' -ne 'No Auditing') { exit 4 }; auditpol.exe /set /subcategory:$g /success:enable | Out-Null; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; auditpol.exe /set /subcategory:$g /success:disable | Out-Null; exit $LASTEXITCODE\\\"\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:17:08.832\",\"processGuid\":\"{64341179-8664-6b2a-6003-000000000700}\",\"processId\":\"3012\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\auditpol.exe\",\"fileVersion\":\"10.0.26100.3037 (WinBuild.160101.0800)\",\"description\":\"Audit Policy Program\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"AUDITPOL.EXE\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\auditpol.exe\\\\\\\" /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-8664-6b2a-7c8d-1e0100000000}\",\"logonId\":\"0x11e8d7c\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=F78A48ACC9B61F4086B74F54DC8F4E8D0139745C4004AF6C98603486D8D210D5\",\"parentProcessGuid\":\"{64341179-8664-6b2a-5d03-000000000700}\",\"parentProcessId\":\"4348\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe  -NoProfile -NonInteractive -Command \\\\\\\"if (-not (Test-Path C:\\\\\\\\ProgramData\\\\\\\\soclab\\\\\\\\lab-host)) { exit 3 }; $g = '{0CCE923E-69AE-11D9-BED3-505054503030}'; $now = auditpol.exe /get /subcategory:$g /r | Where-Object { $_ } | ConvertFrom-Csv; if ($now.'Inclusion Setting' -ne 'No Auditing') { exit 4 }; auditpol.exe /set /subcategory:$g /success:enable | Out-Null; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; auditpol.exe /set /subcategory:$g /success:disable | Out-Null; exit $LASTEXITCODE\\\\\\\"\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "eventID": "1",
+        "version": "5",
+        "level": "4",
+        "task": "1",
+        "opcode": "0",
+        "keywords": "0x8000000000000000",
+        "systemTime": "2026-12-22T14:17:08.8371542Z",
+        "eventRecordID": "4713",
+        "processID": "3080",
+        "threadID": "3736",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-22 14:17:08.832\r\nProcessGuid: {64341179-8664-6b2a-6003-000000000700}\r\nProcessId: 3012\r\nImage: C:\\Windows\\System32\\auditpol.exe\r\nFileVersion: 10.0.26100.3037 (WinBuild.160101.0800)\r\nDescription: Audit Policy Program\r\nProduct: Microsoft\u00ae Windows\u00ae Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: AUDITPOL.EXE\r\nCommandLine: \"C:\\WINDOWS\\system32\\auditpol.exe\" /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable\r\nCurrentDirectory: C:\\Users\\socadmin\\\r\nUser: CORP-WS01\\socadmin\r\nLogonGuid: {64341179-8664-6b2a-7c8d-1e0100000000}\r\nLogonId: 0x11E8D7C\r\nTerminalSessionId: 0\r\nIntegrityLevel: High\r\nHashes: SHA256=F78A48ACC9B61F4086B74F54DC8F4E8D0139745C4004AF6C98603486D8D210D5\r\nParentProcessGuid: {64341179-8664-6b2a-5d03-000000000700}\r\nParentProcessId: 4348\r\nParentImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; $g = '{0CCE923E-69AE-11D9-BED3-505054503030}'; $now = auditpol.exe /get /subcategory:$g /r | Where-Object { $_ } | ConvertFrom-Csv; if ($now.'Inclusion Setting' -ne 'No Auditing') { exit 4 }; auditpol.exe /set /subcategory:$g /success:enable | Out-Null; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; auditpol.exe /set /subcategory:$g /success:disable | Out-Null; exit $LASTEXITCODE\"\r\nParentUser: CORP-WS01\\socadmin\""
+       },
+       "eventdata": {
+        "utcTime": "2026-12-22 14:17:08.832",
+        "processGuid": "{64341179-8664-6b2a-6003-000000000700}",
+        "processId": "3012",
+        "image": "C:\\\\Windows\\\\System32\\\\auditpol.exe",
+        "fileVersion": "10.0.26100.3037 (WinBuild.160101.0800)",
+        "description": "Audit Policy Program",
+        "product": "Microsoft\u00ae Windows\u00ae Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "AUDITPOL.EXE",
+        "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\auditpol.exe\\\" /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable",
+        "currentDirectory": "C:\\\\Users\\\\socadmin\\\\",
+        "user": "CORP-WS01\\\\socadmin",
+        "logonGuid": "{64341179-8664-6b2a-7c8d-1e0100000000}",
+        "logonId": "0x11e8d7c",
+        "terminalSessionId": "0",
+        "integrityLevel": "High",
+        "hashes": "SHA256=F78A48ACC9B61F4086B74F54DC8F4E8D0139745C4004AF6C98603486D8D210D5",
+        "parentProcessGuid": "{64341179-8664-6b2a-5d03-000000000700}",
+        "parentProcessId": "4348",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "parentCommandLine": "powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; $g = '{0CCE923E-69AE-11D9-BED3-505054503030}'; $now = auditpol.exe /get /subcategory:$g /r | Where-Object { $_ } | ConvertFrom-Csv; if ($now.'Inclusion Setting' -ne 'No Auditing') { exit 4 }; auditpol.exe /set /subcategory:$g /success:enable | Out-Null; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; auditpol.exe /set /subcategory:$g /success:disable | Out-Null; exit $LASTEXITCODE\\\"",
+        "parentUser": "CORP-WS01\\\\socadmin"
+       }
+      }
+     },
+     "location": "EventChannel"
+    }
+   }
+  },
+  {
+   "id": "LIVE-W08",
+   "scenario": "ATK-021",
+   "description": "Six discovery tools run in a burst, then two domain queries that fail outside a domain",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:17:22Z",
+   "measured_utc": "2026-12-22T14:17:30.603Z",
+   "ended_utc": "2026-12-22T14:17:49.254Z",
+   "expected": {
+    "100603": "DET-031",
+    "100601": "DET-030"
+   },
+   "fired": {
+    "67027": 19,
+    "67024": 1,
+    "67028": 3,
+    "100601": 5,
+    "92032": 1,
+    "92213": 1,
+    "100602": 5,
+    "60106": 2,
+    "60137": 1,
+    "100603": 1,
+    "67023": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100601": "DET-030: Active Directory reconnaissance command: \\\"C:\\\\WINDOWS\\\\system32\\\\nltest.exe\\\" /domain_trusts",
+    "100603": "DET-031: Burst of discovery commands by CORP-WS01\\\\socadmin"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100603": {
+     "timestamp": "2026-12-22T14:17:32.589+0000",
+     "rule": {
+      "level": 10,
+      "description": "DET-031: Burst of discovery commands by CORP-WS01\\\\socadmin",
+      "id": "100603",
+      "mitre": {
+       "id": [
+        "T1082",
+        "T1033",
+        "T1016"
+       ],
+       "tactic": [
+        "Discovery"
+       ],
+       "technique": [
+        "System Information Discovery",
+        "System Owner/User Discovery",
+        "System Network Configuration Discovery"
+       ]
+      },
+      "frequency": 5,
+      "firedtimes": 2,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_discovery"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949052.30697337",
+     "previous_output": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:17:31.7381338Z\",\"eventRecordID\":\"4726\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:17:31.731\\r\\nProcessGuid: {64341179-867b-6b2a-6a03-000000000700}\\r\\nProcessId: 2632\\r\\nImage: C:\\\\Windows\\\\System32\\\\tasklist.exe\\r\\nFileVersion: 10.0.26100.1 (WinBuild.160101.0800)\\r\\nDescription: Lists the current running tasks\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: tasklist.exe\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\tasklist.exe\\\"\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-867b-6b2a-5e0b-1f0100000000}\\r\\nLogonId: 0x11F0B5E\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=62800679C55682F2F5F38B3DF9080D12480BEA78B5B8476EACE9DF014F353B14\\r\\nParentProcessGuid: {64341179-867b-6b2a-6603-000000000700}\\r\\nParentProcessId: 232\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2>$null | Out-Null; nltest.exe /domain_trusts 2>$null | Out-Null; exit 0\\\"\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:17:31.731\",\"processGuid\":\"{64341179-867b-6b2a-6a03-000000000700}\",\"processId\":\"2632\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\tasklist.exe\",\"fileVersion\":\"10.0.26100.1 (WinBuild.160101.0800)\",\"description\":\"Lists the current running tasks\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"tasklist.exe\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\tasklist.exe\\\\\\\"\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-867b-6b2a-5e0b-1f0100000000}\",\"logonId\":\"0x11f0b5e\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=62800679C55682F2F5F38B3DF9080D12480BEA78B5B8476EACE9DF014F353B14\",\"parentProcessGuid\":\"{64341179-867b-6b2a-6603-000000000700}\",\"parentProcessId\":\"232\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe  -NoProfile -NonInteractive -Command \\\\\\\"if (-not (Test-Path C:\\\\\\\\ProgramData\\\\\\\\soclab\\\\\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2&gt;$null | Out-Null; nltest.exe /domain_trusts 2&gt;$null | Out-Null; exit 0\\\\\\\"\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}\n{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:17:31.7059582Z\",\"eventRecordID\":\"4725\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:17:31.699\\r\\nProcessGuid: {64341179-867b-6b2a-6903-000000000700}\\r\\nProcessId: 7972\\r\\nImage: C:\\\\Windows\\\\System32\\\\ipconfig.exe\\r\\nFileVersion: 10.0.26100.10068 (WinBuild.160101.0800)\\r\\nDescription: IP Configuration Utility\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: ipconfig.exe\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\ipconfig.exe\\\" /all\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-867b-6b2a-5e0b-1f0100000000}\\r\\nLogonId: 0x11F0B5E\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=378162D36D350678B830FCE4CFAFAFEE3D84ACA6F6241B30970EF82237F03FBC\\r\\nParentProcessGuid: {64341179-867b-6b2a-6603-000000000700}\\r\\nParentProcessId: 232\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2>$null | Out-Null; nltest.exe /domain_trusts 2>$null | Out-Null; exit 0\\\"\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:17:31.699\",\"processGuid\":\"{64341179-867b-6b2a-6903-000000000700}\",\"processId\":\"7972\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\ipconfig.exe\",\"fileVersion\":\"10.0.26100.10068 (WinBuild.160101.0800)\",\"description\":\"IP Configuration Utility\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"ipconfig.exe\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\ipconfig.exe\\\\\\\" /all\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-867b-6b2a-5e0b-1f0100000000}\",\"logonId\":\"0x11f0b5e\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=378162D36D350678B830FCE4CFAFAFEE3D84ACA6F6241B30970EF82237F03FBC\",\"parentProcessGuid\":\"{64341179-867b-6b2a-6603-000000000700}\",\"parentProcessId\":\"232\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe  -NoProfile -NonInteractive -Command \\\\\\\"if (-not (Test-Path C:\\\\\\\\ProgramData\\\\\\\\soclab\\\\\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2&gt;$null | Out-Null; nltest.exe /domain_trusts 2&gt;$null | Out-Null; exit 0\\\\\\\"\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}\n{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:17:31.6801775Z\",\"eventRecordID\":\"4724\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:17:31.675\\r\\nProcessGuid: {64341179-867b-6b2a-6803-000000000700}\\r\\nProcessId: 6060\\r\\nImage: C:\\\\Windows\\\\System32\\\\HOSTNAME.EXE\\r\\nFileVersion: 10.0.26100.9818 (WinBuild.160101.0800)\\r\\nDescription: Hostname APP\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: hostname.exe\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\HOSTNAME.EXE\\\"\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-867b-6b2a-5e0b-1f0100000000}\\r\\nLogonId: 0x11F0B5E\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=7BF6BDD266F2FA3D3634C4F1FB21ECE653642FD1B852ED1CED80D597CCE3ACDB\\r\\nParentProcessGuid: {64341179-867b-6b2a-6603-000000000700}\\r\\nParentProcessId: 232\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2>$null | Out-Null; nltest.exe /domain_trusts 2>$null | Out-Null; exit 0\\\"\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:17:31.675\",\"processGuid\":\"{64341179-867b-6b2a-6803-000000000700}\",\"processId\":\"6060\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\HOSTNAME.EXE\",\"fileVersion\":\"10.0.26100.9818 (WinBuild.160101.0800)\",\"description\":\"Hostname APP\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"hostname.exe\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\HOSTNAME.EXE\\\\\\\"\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-867b-6b2a-5e0b-1f0100000000}\",\"logonId\":\"0x11f0b5e\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=7BF6BDD266F2FA3D3634C4F1FB21ECE653642FD1B852ED1CED80D597CCE3ACDB\",\"parentProcessGuid\":\"{64341179-867b-6b2a-6603-000000000700}\",\"parentProcessId\":\"232\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe  -NoProfile -NonInteractive -Command \\\\\\\"if (-not (Test-Path C:\\\\\\\\ProgramData\\\\\\\\soclab\\\\\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2&gt;$null | Out-Null; nltest.exe /domain_trusts 2&gt;$null | Out-Null; exit 0\\\\\\\"\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}\n{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:17:31.6545215Z\",\"eventRecordID\":\"4723\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:17:31.645\\r\\nProcessGuid: {64341179-867b-6b2a-6703-000000000700}\\r\\nProcessId: 5632\\r\\nImage: C:\\\\Windows\\\\System32\\\\whoami.exe\\r\\nFileVersion: 10.0.26100.1882 (WinBuild.160101.0800)\\r\\nDescription: whoami - displays logged on user information\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: whoami.exe\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\whoami.exe\\\"\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-867b-6b2a-5e0b-1f0100000000}\\r\\nLogonId: 0x11F0B5E\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=23240EF9F8B0A9A324110B1C2331DE31DC1B0E08F5359CB707E51A939AF56CD3\\r\\nParentProcessGuid: {64341179-867b-6b2a-6603-000000000700}\\r\\nParentProcessId: 232\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2>$null | Out-Null; nltest.exe /domain_trusts 2>$null | Out-Null; exit 0\\\"\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:17:31.645\",\"processGuid\":\"{64341179-867b-6b2a-6703-000000000700}\",\"processId\":\"5632\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\whoami.exe\",\"fileVersion\":\"10.0.26100.1882 (WinBuild.160101.0800)\",\"description\":\"whoami - displays logged on user information\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"whoami.exe\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\whoami.exe\\\\\\\"\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-867b-6b2a-5e0b-1f0100000000}\",\"logonId\":\"0x11f0b5e\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=23240EF9F8B0A9A324110B1C2331DE31DC1B0E08F5359CB707E51A939AF56CD3\",\"parentProcessGuid\":\"{64341179-867b-6b2a-6603-000000000700}\",\"parentProcessId\":\"232\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe  -NoProfile -NonInteractive -Command \\\\\\\"if (-not (Test-Path C:\\\\\\\\ProgramData\\\\\\\\soclab\\\\\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2&gt;$null | Out-Null; nltest.exe /domain_trusts 2&gt;$null | Out-Null; exit 0\\\\\\\"\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:17:31.9899233Z\",\"eventRecordID\":\"4730\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:17:31.982\\r\\nProcessGuid: {64341179-867b-6b2a-6c03-000000000700}\\r\\nProcessId: 6544\\r\\nImage: C:\\\\Windows\\\\System32\\\\NETSTAT.EXE\\r\\nFileVersion: 10.0.26100.9818 (WinBuild.160101.0800)\\r\\nDescription: TCP/IP Netstat Command\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: netstat.exe\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\NETSTAT.EXE\\\" -an\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-867b-6b2a-5e0b-1f0100000000}\\r\\nLogonId: 0x11F0B5E\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=B5159CBF8739B421BEEC5BAF1C5E60E8E5EA36B425E4374F05D95910D7FB49F3\\r\\nParentProcessGuid: {64341179-867b-6b2a-6603-000000000700}\\r\\nParentProcessId: 232\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2>$null | Out-Null; nltest.exe /domain_trusts 2>$null | Out-Null; exit 0\\\"\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:17:31.982\",\"processGuid\":\"{64341179-867b-6b2a-6c03-000000000700}\",\"processId\":\"6544\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\NETSTAT.EXE\",\"fileVersion\":\"10.0.26100.9818 (WinBuild.160101.0800)\",\"description\":\"TCP/IP Netstat Command\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"netstat.exe\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\NETSTAT.EXE\\\\\\\" -an\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-867b-6b2a-5e0b-1f0100000000}\",\"logonId\":\"0x11f0b5e\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=B5159CBF8739B421BEEC5BAF1C5E60E8E5EA36B425E4374F05D95910D7FB49F3\",\"parentProcessGuid\":\"{64341179-867b-6b2a-6603-000000000700}\",\"parentProcessId\":\"232\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe  -NoProfile -NonInteractive -Command \\\\\\\"if (-not (Test-Path C:\\\\\\\\ProgramData\\\\\\\\soclab\\\\\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2&gt;$null | Out-Null; nltest.exe /domain_trusts 2&gt;$null | Out-Null; exit 0\\\\\\\"\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "eventID": "1",
+        "version": "5",
+        "level": "4",
+        "task": "1",
+        "opcode": "0",
+        "keywords": "0x8000000000000000",
+        "systemTime": "2026-12-22T14:17:31.9899233Z",
+        "eventRecordID": "4730",
+        "processID": "3080",
+        "threadID": "3736",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-22 14:17:31.982\r\nProcessGuid: {64341179-867b-6b2a-6c03-000000000700}\r\nProcessId: 6544\r\nImage: C:\\Windows\\System32\\NETSTAT.EXE\r\nFileVersion: 10.0.26100.9818 (WinBuild.160101.0800)\r\nDescription: TCP/IP Netstat Command\r\nProduct: Microsoft\u00ae Windows\u00ae Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: netstat.exe\r\nCommandLine: \"C:\\WINDOWS\\system32\\NETSTAT.EXE\" -an\r\nCurrentDirectory: C:\\Users\\socadmin\\\r\nUser: CORP-WS01\\socadmin\r\nLogonGuid: {64341179-867b-6b2a-5e0b-1f0100000000}\r\nLogonId: 0x11F0B5E\r\nTerminalSessionId: 0\r\nIntegrityLevel: High\r\nHashes: SHA256=B5159CBF8739B421BEEC5BAF1C5E60E8E5EA36B425E4374F05D95910D7FB49F3\r\nParentProcessGuid: {64341179-867b-6b2a-6603-000000000700}\r\nParentProcessId: 232\r\nParentImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2>$null | Out-Null; nltest.exe /domain_trusts 2>$null | Out-Null; exit 0\"\r\nParentUser: CORP-WS01\\socadmin\""
+       },
+       "eventdata": {
+        "utcTime": "2026-12-22 14:17:31.982",
+        "processGuid": "{64341179-867b-6b2a-6c03-000000000700}",
+        "processId": "6544",
+        "image": "C:\\\\Windows\\\\System32\\\\NETSTAT.EXE",
+        "fileVersion": "10.0.26100.9818 (WinBuild.160101.0800)",
+        "description": "TCP/IP Netstat Command",
+        "product": "Microsoft\u00ae Windows\u00ae Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "netstat.exe",
+        "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\NETSTAT.EXE\\\" -an",
+        "currentDirectory": "C:\\\\Users\\\\socadmin\\\\",
+        "user": "CORP-WS01\\\\socadmin",
+        "logonGuid": "{64341179-867b-6b2a-5e0b-1f0100000000}",
+        "logonId": "0x11f0b5e",
+        "terminalSessionId": "0",
+        "integrityLevel": "High",
+        "hashes": "SHA256=B5159CBF8739B421BEEC5BAF1C5E60E8E5EA36B425E4374F05D95910D7FB49F3",
+        "parentProcessGuid": "{64341179-867b-6b2a-6603-000000000700}",
+        "parentProcessId": "232",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "parentCommandLine": "powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2&gt;$null | Out-Null; nltest.exe /domain_trusts 2&gt;$null | Out-Null; exit 0\\\"",
+        "parentUser": "CORP-WS01\\\\socadmin"
+       }
+      }
+     },
+     "location": "EventChannel"
+    },
+    "100601": {
+     "timestamp": "2026-12-22T14:17:32.273+0000",
+     "rule": {
+      "level": 8,
+      "description": "DET-030: Active Directory reconnaissance command: \\\"c:\\\\windows\\\\system32\\\\cmd.exe\\\" /c \\\"powershell.exe -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2&gt;$null | Out-Null; nltest.exe /domain_trusts 2&gt;$null | Out-Null; exit 0\\\"\\\"",
+      "id": "100601",
+      "mitre": {
+       "id": [
+        "T1087.002",
+        "T1069.002",
+        "T1482"
+       ],
+       "tactic": [
+        "Discovery"
+       ],
+       "technique": [
+        "Domain Account",
+        "Domain Groups",
+        "Domain Trust Discovery"
+       ]
+      },
+      "firedtimes": 3,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_discovery"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949052.30625451",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:17:31.2961052Z\",\"eventRecordID\":\"4719\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:17:31.280\\r\\nProcessGuid: {64341179-867b-6b2a-6403-000000000700}\\r\\nProcessId: 2268\\r\\nImage: C:\\\\Windows\\\\System32\\\\cmd.exe\\r\\nFileVersion: 10.0.26100.9818 (WinBuild.160101.0800)\\r\\nDescription: Windows Command Processor\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: Cmd.Exe\\r\\nCommandLine: \\\"c:\\\\windows\\\\system32\\\\cmd.exe\\\" /c \\\"powershell.exe -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2>$null | Out-Null; nltest.exe /domain_trusts 2>$null | Out-Null; exit 0\\\"\\\"\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-867b-6b2a-5e0b-1f0100000000}\\r\\nLogonId: 0x11F0B5E\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=CCD79A7568EA9240CCD6FE124807B9D3E4DBC3A4CF92954299AC3029F4A91D02\\r\\nParentProcessGuid: {64341179-867b-6b2a-6303-000000000700}\\r\\nParentProcessId: 7232\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\OpenSSH\\\\sshd.exe\\r\\nParentCommandLine: \\\"C:\\\\WINDOWS\\\\System32\\\\OpenSSH\\\\sshd.exe\\\" -z\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:17:31.280\",\"processGuid\":\"{64341179-867b-6b2a-6403-000000000700}\",\"processId\":\"2268\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\cmd.exe\",\"fileVersion\":\"10.0.26100.9818 (WinBuild.160101.0800)\",\"description\":\"Windows Command Processor\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"Cmd.Exe\",\"commandLine\":\"\\\\\\\"c:\\\\\\\\windows\\\\\\\\system32\\\\\\\\cmd.exe\\\\\\\" /c \\\\\\\"powershell.exe -NoProfile -NonInteractive -Command \\\\\\\"if (-not (Test-Path C:\\\\\\\\ProgramData\\\\\\\\soclab\\\\\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2&gt;$null | Out-Null; nltest.exe /domain_trusts 2&gt;$null | Out-Null; exit 0\\\\\\\"\\\\\\\"\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-867b-6b2a-5e0b-1f0100000000}\",\"logonId\":\"0x11f0b5e\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=CCD79A7568EA9240CCD6FE124807B9D3E4DBC3A4CF92954299AC3029F4A91D02\",\"parentProcessGuid\":\"{64341179-867b-6b2a-6303-000000000700}\",\"parentProcessId\":\"7232\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\OpenSSH\\\\\\\\sshd.exe\",\"parentCommandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\System32\\\\\\\\OpenSSH\\\\\\\\sshd.exe\\\\\\\" -z\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "eventID": "1",
+        "version": "5",
+        "level": "4",
+        "task": "1",
+        "opcode": "0",
+        "keywords": "0x8000000000000000",
+        "systemTime": "2026-12-22T14:17:31.2961052Z",
+        "eventRecordID": "4719",
+        "processID": "3080",
+        "threadID": "3736",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-22 14:17:31.280\r\nProcessGuid: {64341179-867b-6b2a-6403-000000000700}\r\nProcessId: 2268\r\nImage: C:\\Windows\\System32\\cmd.exe\r\nFileVersion: 10.0.26100.9818 (WinBuild.160101.0800)\r\nDescription: Windows Command Processor\r\nProduct: Microsoft\u00ae Windows\u00ae Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: Cmd.Exe\r\nCommandLine: \"c:\\windows\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2>$null | Out-Null; nltest.exe /domain_trusts 2>$null | Out-Null; exit 0\"\"\r\nCurrentDirectory: C:\\Users\\socadmin\\\r\nUser: CORP-WS01\\socadmin\r\nLogonGuid: {64341179-867b-6b2a-5e0b-1f0100000000}\r\nLogonId: 0x11F0B5E\r\nTerminalSessionId: 0\r\nIntegrityLevel: High\r\nHashes: SHA256=CCD79A7568EA9240CCD6FE124807B9D3E4DBC3A4CF92954299AC3029F4A91D02\r\nParentProcessGuid: {64341179-867b-6b2a-6303-000000000700}\r\nParentProcessId: 7232\r\nParentImage: C:\\Windows\\System32\\OpenSSH\\sshd.exe\r\nParentCommandLine: \"C:\\WINDOWS\\System32\\OpenSSH\\sshd.exe\" -z\r\nParentUser: CORP-WS01\\socadmin\""
+       },
+       "eventdata": {
+        "utcTime": "2026-12-22 14:17:31.280",
+        "processGuid": "{64341179-867b-6b2a-6403-000000000700}",
+        "processId": "2268",
+        "image": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+        "fileVersion": "10.0.26100.9818 (WinBuild.160101.0800)",
+        "description": "Windows Command Processor",
+        "product": "Microsoft\u00ae Windows\u00ae Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "Cmd.Exe",
+        "commandLine": "\\\"c:\\\\windows\\\\system32\\\\cmd.exe\\\" /c \\\"powershell.exe -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2&gt;$null | Out-Null; nltest.exe /domain_trusts 2&gt;$null | Out-Null; exit 0\\\"\\\"",
+        "currentDirectory": "C:\\\\Users\\\\socadmin\\\\",
+        "user": "CORP-WS01\\\\socadmin",
+        "logonGuid": "{64341179-867b-6b2a-5e0b-1f0100000000}",
+        "logonId": "0x11f0b5e",
+        "terminalSessionId": "0",
+        "integrityLevel": "High",
+        "hashes": "SHA256=CCD79A7568EA9240CCD6FE124807B9D3E4DBC3A4CF92954299AC3029F4A91D02",
+        "parentProcessGuid": "{64341179-867b-6b2a-6303-000000000700}",
+        "parentProcessId": "7232",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\OpenSSH\\\\sshd.exe",
+        "parentCommandLine": "\\\"C:\\\\WINDOWS\\\\System32\\\\OpenSSH\\\\sshd.exe\\\" -z",
+        "parentUser": "CORP-WS01\\\\socadmin"
+       }
+      }
+     },
+     "location": "EventChannel"
+    }
+   }
+  },
+  {
+   "id": "LIVE-W03",
+   "scenario": "ATK-016",
+   "description": "A scheduled task that runs PowerShell is created, started once and deleted",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:17:49Z",
+   "measured_utc": "2026-12-22T14:17:57.255Z",
+   "ended_utc": "2026-12-22T14:18:38.702Z",
+   "expected": {
+    "100202": "DET-011",
+    "100201": "DET-011",
+    "101006": "DET-055"
+   },
+   "fired": {
+    "67027": 16,
+    "67024": 2,
+    "67028": 6,
+    "92052": 2,
+    "92032": 4,
+    "92213": 2,
+    "100202": 1,
+    "60106": 4,
+    "60137": 5,
+    "100201": 1,
+    "67023": 2,
+    "101006": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100201": "DET-011: Scheduled task created that runs a script or user-writable program: \\\\soclab-w03",
+    "100202": "DET-011: schtasks.exe creating a task that runs a script or user-writable program",
+    "101006": "DET-055: Newly created scheduled task ran C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100202": {
+     "timestamp": "2026-12-22T14:17:59.581+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-011: schtasks.exe creating a task that runs a script or user-writable program",
+      "id": "100202",
+      "mitre": {
+       "id": [
+        "T1053.005"
+       ],
+       "tactic": [
+        "Execution",
+        "Persistence",
+        "Privilege Escalation"
+       ],
+       "technique": [
+        "Scheduled Task"
+       ]
+      },
+      "firedtimes": 2,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_persistence",
+       "attack_execution",
+       "soclab_scheduled_task"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949079.30908674",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:17:58.8496565Z\",\"eventRecordID\":\"4758\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:17:58.838\\r\\nProcessGuid: {64341179-8696-6b2a-7a03-000000000700}\\r\\nProcessId: 3440\\r\\nImage: C:\\\\Windows\\\\System32\\\\schtasks.exe\\r\\nFileVersion: 10.0.26100.9974 (WinBuild.160101.0800)\\r\\nDescription: Task Scheduler Configuration Tool\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: schtasks.exe\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\schtasks.exe\\\" /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr \\\"powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03\\\"\\r\\nCurrentDirectory: C:\\\\Users\\\\socadmin\\\\\\r\\nUser: CORP-WS01\\\\socadmin\\r\\nLogonGuid: {64341179-8696-6b2a-8291-200100000000}\\r\\nLogonId: 0x1209182\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: High\\r\\nHashes: SHA256=020F91505129B8CCB2375D9967503C6F05C1C800F7094A7B7F74D37C9D5C185E\\r\\nParentProcessGuid: {64341179-8696-6b2a-7903-000000000700}\\r\\nParentProcessId: 6416\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; schtasks.exe /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr 'powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03' | Out-Null; exit $LASTEXITCODE\\\"\\r\\nParentUser: CORP-WS01\\\\socadmin\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:17:58.838\",\"processGuid\":\"{64341179-8696-6b2a-7a03-000000000700}\",\"processId\":\"3440\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\schtasks.exe\",\"fileVersion\":\"10.0.26100.9974 (WinBuild.160101.0800)\",\"description\":\"Task Scheduler Configuration Tool\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"schtasks.exe\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\schtasks.exe\\\\\\\" /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr \\\\\\\"powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03\\\\\\\"\",\"currentDirectory\":\"C:\\\\\\\\Users\\\\\\\\socadmin\\\\\\\\\",\"user\":\"CORP-WS01\\\\\\\\socadmin\",\"logonGuid\":\"{64341179-8696-6b2a-8291-200100000000}\",\"logonId\":\"0x1209182\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"High\",\"hashes\":\"SHA256=020F91505129B8CCB2375D9967503C6F05C1C800F7094A7B7F74D37C9D5C185E\",\"parentProcessGuid\":\"{64341179-8696-6b2a-7903-000000000700}\",\"parentProcessId\":\"6416\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe  -NoProfile -NonInteractive -Command \\\\\\\"if (-not (Test-Path C:\\\\\\\\ProgramData\\\\\\\\soclab\\\\\\\\lab-host)) { exit 3 }; schtasks.exe /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr 'powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03' | Out-Null; exit $LASTEXITCODE\\\\\\\"\",\"parentUser\":\"CORP-WS01\\\\\\\\socadmin\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "eventID": "1",
+        "version": "5",
+        "level": "4",
+        "task": "1",
+        "opcode": "0",
+        "keywords": "0x8000000000000000",
+        "systemTime": "2026-12-22T14:17:58.8496565Z",
+        "eventRecordID": "4758",
+        "processID": "3080",
+        "threadID": "3736",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-22 14:17:58.838\r\nProcessGuid: {64341179-8696-6b2a-7a03-000000000700}\r\nProcessId: 3440\r\nImage: C:\\Windows\\System32\\schtasks.exe\r\nFileVersion: 10.0.26100.9974 (WinBuild.160101.0800)\r\nDescription: Task Scheduler Configuration Tool\r\nProduct: Microsoft\u00ae Windows\u00ae Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: schtasks.exe\r\nCommandLine: \"C:\\WINDOWS\\system32\\schtasks.exe\" /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr \"powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03\"\r\nCurrentDirectory: C:\\Users\\socadmin\\\r\nUser: CORP-WS01\\socadmin\r\nLogonGuid: {64341179-8696-6b2a-8291-200100000000}\r\nLogonId: 0x1209182\r\nTerminalSessionId: 0\r\nIntegrityLevel: High\r\nHashes: SHA256=020F91505129B8CCB2375D9967503C6F05C1C800F7094A7B7F74D37C9D5C185E\r\nParentProcessGuid: {64341179-8696-6b2a-7903-000000000700}\r\nParentProcessId: 6416\r\nParentImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nParentCommandLine: powershell.exe  -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; schtasks.exe /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr 'powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03' | Out-Null; exit $LASTEXITCODE\"\r\nParentUser: CORP-WS01\\socadmin\""
+       },
+       "eventdata": {
+        "utcTime": "2026-12-22 14:17:58.838",
+        "processGuid": "{64341179-8696-6b2a-7a03-000000000700}",
+        "processId": "3440",
+        "image": "C:\\\\Windows\\\\System32\\\\schtasks.exe",
+        "fileVersion": "10.0.26100.9974 (WinBuild.160101.0800)",
+        "description": "Task Scheduler Configuration Tool",
+        "product": "Microsoft\u00ae Windows\u00ae Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "schtasks.exe",
+        "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\schtasks.exe\\\" /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr \\\"powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03\\\"",
+        "currentDirectory": "C:\\\\Users\\\\socadmin\\\\",
+        "user": "CORP-WS01\\\\socadmin",
+        "logonGuid": "{64341179-8696-6b2a-8291-200100000000}",
+        "logonId": "0x1209182",
+        "terminalSessionId": "0",
+        "integrityLevel": "High",
+        "hashes": "SHA256=020F91505129B8CCB2375D9967503C6F05C1C800F7094A7B7F74D37C9D5C185E",
+        "parentProcessGuid": "{64341179-8696-6b2a-7903-000000000700}",
+        "parentProcessId": "6416",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "parentCommandLine": "powershell.exe  -NoProfile -NonInteractive -Command \\\"if (-not (Test-Path C:\\\\ProgramData\\\\soclab\\\\lab-host)) { exit 3 }; schtasks.exe /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr 'powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03' | Out-Null; exit $LASTEXITCODE\\\"",
+        "parentUser": "CORP-WS01\\\\socadmin"
+       }
+      }
+     },
+     "location": "EventChannel"
+    },
+    "100201": {
+     "timestamp": "2026-12-22T14:17:59.946+0000",
+     "rule": {
+      "level": 10,
+      "description": "DET-011: Scheduled task created that runs a script or user-writable program: \\\\soclab-w03",
+      "id": "100201",
+      "mitre": {
+       "id": [
+        "T1053.005"
+       ],
+       "tactic": [
+        "Execution",
+        "Persistence",
+        "Privilege Escalation"
+       ],
+       "technique": [
+        "Scheduled Task"
+       ]
+      },
+      "firedtimes": 5,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "windows",
+       "attack_persistence",
+       "attack_execution",
+       "soclab_scheduled_task"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949079.30974118",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Security-Auditing\",\"providerGuid\":\"{54849625-5478-4994-a5ba-3e3b0328c30d}\",\"eventID\":\"4698\",\"version\":\"1\",\"level\":\"0\",\"task\":\"12804\",\"opcode\":\"0\",\"keywords\":\"0x8020000000000000\",\"systemTime\":\"2026-12-22T14:17:58.8947632Z\",\"eventRecordID\":\"28257\",\"processID\":\"844\",\"threadID\":\"5148\",\"channel\":\"Security\",\"computer\":\"corp-ws01\",\"severityValue\":\"AUDIT_SUCCESS\",\"message\":\"\\\"A scheduled task was created.\\r\\n\\r\\nSubject:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1000\\r\\n\\tAccount Name:\\t\\tsocadmin\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\tLogon ID:\\t\\t0x1209182\\r\\n\\r\\nTask Information:\\r\\n\\tTask Name: \\t\\t\\\\soclab-w03\\r\\n\\tTask Content: \\t\\t<?xml version=\\\"1.0\\\" encoding=\\\"UTF-16\\\"?>\\r\\n<Task version=\\\"1.2\\\" xmlns=\\\"http://schemas.microsoft.com/windows/2004/02/mit/task\\\">\\r\\n  <RegistrationInfo>\\r\\n    <Date>2026-12-22T14:17:58</Date>\\r\\n    <Author>CORP-WS01\\\\socadmin</Author>\\r\\n    <URI>\\\\soclab-w03</URI>\\r\\n  </RegistrationInfo>\\r\\n  <Triggers>\\r\\n    <TimeTrigger>\\r\\n      <StartBoundary>2026-12-22T23:59:00</StartBoundary>\\r\\n      <Enabled>true</Enabled>\\r\\n    </TimeTrigger>\\r\\n  </Triggers>\\r\\n  <Settings>\\r\\n    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>\\r\\n    <DisallowStartIfOnBatteries>true</DisallowStartIfOnBatteries>\\r\\n    <StopIfGoingOnBatteries>true</StopIfGoingOnBatteries>\\r\\n    <AllowHardTerminate>true</AllowHardTerminate>\\r\\n    <StartWhenAvailable>false</StartWhenAvailable>\\r\\n    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>\\r\\n    <IdleSettings>\\r\\n      <Duration>PT10M</Duration>\\r\\n      <WaitTimeout>PT1H</WaitTimeout>\\r\\n      <StopOnIdleEnd>true</StopOnIdleEnd>\\r\\n      <RestartOnIdle>false</RestartOnIdle>\\r\\n    </IdleSettings>\\r\\n    <AllowStartOnDemand>true</AllowStartOnDemand>\\r\\n    <Enabled>true</Enabled>\\r\\n    <Hidden>false</Hidden>\\r\\n    <RunOnlyIfIdle>false</RunOnlyIfIdle>\\r\\n    <WakeToRun>false</WakeToRun>\\r\\n    <ExecutionTimeLimit>PT72H</ExecutionTimeLimit>\\r\\n    <Priority>7</Priority>\\r\\n  </Settings>\\r\\n  <Actions Context=\\\"Author\\\">\\r\\n    <Exec>\\r\\n      <Command>powershell.exe</Command>\\r\\n      <Arguments>-NoProfile -NonInteractive -Command Write-Output soclab-w03</Arguments>\\r\\n    </Exec>\\r\\n  </Actions>\\r\\n  <Principals>\\r\\n    <Principal id=\\\"Author\\\">\\r\\n      <UserId>S-1-5-18</UserId>\\r\\n      <RunLevel>LeastPrivilege</RunLevel>\\r\\n    </Principal>\\r\\n  </Principals>\\r\\n</Task>\\r\\n\\r\\nOther Information:\\r\\n\\tProcessCreationTime: \\t\\t1970324836975482\\r\\n\\tClientProcessId: \\t\\t\\t3440\\r\\n\\tParentProcessId: \\t\\t\\t6416\\r\\n\\tFQDN: \\t\\t0\\r\\n\\t\\\"\"},\"eventdata\":{\"subjectUserSid\":\"S-1-5-21-3823632469-644568284-2299270811-1000\",\"subjectUserName\":\"socadmin\",\"subjectDomainName\":\"CORP-WS01\",\"subjectLogonId\":\"0x1209182\",\"taskName\":\"\\\\\\\\soclab-w03\",\"taskContent\":\"&lt;?xml version=\\\\\\\"1.0\\\\\\\" encoding=\\\\\\\"UTF-16\\\\\\\"?&gt;  &lt;Task version=\\\\\\\"1.2\\\\\\\" xmlns=\\\\\\\"http://schemas.microsoft.com/windows/2004/02/mit/task\\\\\\\"&gt;    &lt;RegistrationInfo&gt;      &lt;Date&gt;2026-12-22T14:17:58&lt;/Date&gt;      &lt;Author&gt;CORP-WS01\\\\\\\\socadmin&lt;/Author&gt;      &lt;URI&gt;\\\\\\\\soclab-w03&lt;/URI&gt;    &lt;/RegistrationInfo&gt;    &lt;Triggers&gt;      &lt;TimeTrigger&gt;        &lt;StartBoundary&gt;2026-12-22T23:59:00&lt;/StartBoundary&gt;        &lt;Enabled&gt;true&lt;/Enabled&gt;      &lt;/TimeTrigger&gt;    &lt;/Triggers&gt;    &lt;Settings&gt;      &lt;MultipleInstancesPolicy&gt;IgnoreNew&lt;/MultipleInstancesPolicy&gt;      &lt;DisallowStartIfOnBatteries&gt;true&lt;/DisallowStartIfOnBatteries&gt;      &lt;StopIfGoingOnBatteries&gt;true&lt;/StopIfGoingOnBatteries&gt;      &lt;AllowHardTerminate&gt;true&lt;/AllowHardTerminate&gt;      &lt;StartWhenAvailable&gt;false&lt;/StartWhenAvailable&gt;      &lt;RunOnlyIfNetworkAvailable&gt;false&lt;/RunOnlyIfNetworkAvailable&gt;      &lt;IdleSettings&gt;        &lt;Duration&gt;PT10M&lt;/Duration&gt;        &lt;WaitTimeout&gt;PT1H&lt;/WaitTimeout&gt;        &lt;StopOnIdleEnd&gt;true&lt;/StopOnIdleEnd&gt;        &lt;RestartOnIdle&gt;false&lt;/RestartOnIdle&gt;      &lt;/IdleSettings&gt;      &lt;AllowStartOnDemand&gt;true&lt;/AllowStartOnDemand&gt;      &lt;Enabled&gt;true&lt;/Enabled&gt;      &lt;Hidden&gt;false&lt;/Hidden&gt;      &lt;RunOnlyIfIdle&gt;false&lt;/RunOnlyIfIdle&gt;      &lt;WakeToRun&gt;false&lt;/WakeToRun&gt;      &lt;ExecutionTimeLimit&gt;PT72H&lt;/ExecutionTimeLimit&gt;      &lt;Priority&gt;7&lt;/Priority&gt;    &lt;/Settings&gt;    &lt;Actions Context=\\\\\\\"Author\\\\\\\"&gt;      &lt;Exec&gt;        &lt;Command&gt;powershell.exe&lt;/Command&gt;        &lt;Arguments&gt;-NoProfile -NonInteractive -Command Write-Output soclab-w03&lt;/Arguments&gt;      &lt;/Exec&gt;    &lt;/Actions&gt;    &lt;Principals&gt;      &lt;Principal id=\\\\\\\"Author\\\\\\\"&gt;        &lt;UserId&gt;S-1-5-18&lt;/UserId&gt;        &lt;RunLevel&gt;LeastPrivilege&lt;/RunLevel&gt;      &lt;/Principal&gt;    &lt;/Principals&gt;  &lt;/Task&gt;\",\"clientProcessStartKey\":\"1970324836975482\",\"clientProcessId\":\"3440\",\"parentProcessId\":\"6416\",\"rpcCallClientLocality\":\"0\",\"fQDN\":\"corp-ws01\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Security-Auditing",
+        "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+        "eventID": "4698",
+        "version": "1",
+        "level": "0",
+        "task": "12804",
+        "opcode": "0",
+        "keywords": "0x8020000000000000",
+        "systemTime": "2026-12-22T14:17:58.8947632Z",
+        "eventRecordID": "28257",
+        "processID": "844",
+        "threadID": "5148",
+        "channel": "Security",
+        "computer": "corp-ws01",
+        "severityValue": "AUDIT_SUCCESS",
+        "message": "\"A scheduled task was created.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1000\r\n\tAccount Name:\t\tsocadmin\r\n\tAccount Domain:\t\tCORP-WS01\r\n\tLogon ID:\t\t0x1209182\r\n\r\nTask Information:\r\n\tTask Name: \t\t\\soclab-w03\r\n\tTask Content: \t\t<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n  <RegistrationInfo>\r\n    <Date>2026-12-22T14:17:58</Date>\r\n    <Author>CORP-WS01\\socadmin</Author>\r\n    <URI>\\soclab-w03</URI>\r\n  </RegistrationInfo>\r\n  <Triggers>\r\n    <TimeTrigger>\r\n      <StartBoundary>2026-12-22T23:59:00</StartBoundary>\r\n      <Enabled>true</Enabled>\r\n    </TimeTrigger>\r\n  </Triggers>\r\n  <Settings>\r\n    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>\r\n    <DisallowStartIfOnBatteries>true</DisallowStartIfOnBatteries>\r\n    <StopIfGoingOnBatteries>true</StopIfGoingOnBatteries>\r\n    <AllowHardTerminate>true</AllowHardTerminate>\r\n    <StartWhenAvailable>false</StartWhenAvailable>\r\n    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>\r\n    <IdleSettings>\r\n      <Duration>PT10M</Duration>\r\n      <WaitTimeout>PT1H</WaitTimeout>\r\n      <StopOnIdleEnd>true</StopOnIdleEnd>\r\n      <RestartOnIdle>false</RestartOnIdle>\r\n    </IdleSettings>\r\n    <AllowStartOnDemand>true</AllowStartOnDemand>\r\n    <Enabled>true</Enabled>\r\n    <Hidden>false</Hidden>\r\n    <RunOnlyIfIdle>false</RunOnlyIfIdle>\r\n    <WakeToRun>false</WakeToRun>\r\n    <ExecutionTimeLimit>PT72H</ExecutionTimeLimit>\r\n    <Priority>7</Priority>\r\n  </Settings>\r\n  <Actions Context=\"Author\">\r\n    <Exec>\r\n      <Command>powershell.exe</Command>\r\n      <Arguments>-NoProfile -NonInteractive -Command Write-Output soclab-w03</Arguments>\r\n    </Exec>\r\n  </Actions>\r\n  <Principals>\r\n    <Principal id=\"Author\">\r\n      <UserId>S-1-5-18</UserId>\r\n      <RunLevel>LeastPrivilege</RunLevel>\r\n    </Principal>\r\n  </Principals>\r\n</Task>\r\n\r\nOther Information:\r\n\tProcessCreationTime: \t\t1970324836975482\r\n\tClientProcessId: \t\t\t3440\r\n\tParentProcessId: \t\t\t6416\r\n\tFQDN: \t\t0\r\n\t\""
+       },
+       "eventdata": {
+        "subjectUserSid": "S-1-5-21-3823632469-644568284-2299270811-1000",
+        "subjectUserName": "socadmin",
+        "subjectDomainName": "CORP-WS01",
+        "subjectLogonId": "0x1209182",
+        "taskName": "\\\\soclab-w03",
+        "taskContent": "&lt;?xml version=\\\"1.0\\\" encoding=\\\"UTF-16\\\"?&gt;  &lt;Task version=\\\"1.2\\\" xmlns=\\\"http://schemas.microsoft.com/windows/2004/02/mit/task\\\"&gt;    &lt;RegistrationInfo&gt;      &lt;Date&gt;2026-12-22T14:17:58&lt;/Date&gt;      &lt;Author&gt;CORP-WS01\\\\socadmin&lt;/Author&gt;      &lt;URI&gt;\\\\soclab-w03&lt;/URI&gt;    &lt;/RegistrationInfo&gt;    &lt;Triggers&gt;      &lt;TimeTrigger&gt;        &lt;StartBoundary&gt;2026-12-22T23:59:00&lt;/StartBoundary&gt;        &lt;Enabled&gt;true&lt;/Enabled&gt;      &lt;/TimeTrigger&gt;    &lt;/Triggers&gt;    &lt;Settings&gt;      &lt;MultipleInstancesPolicy&gt;IgnoreNew&lt;/MultipleInstancesPolicy&gt;      &lt;DisallowStartIfOnBatteries&gt;true&lt;/DisallowStartIfOnBatteries&gt;      &lt;StopIfGoingOnBatteries&gt;true&lt;/StopIfGoingOnBatteries&gt;      &lt;AllowHardTerminate&gt;true&lt;/AllowHardTerminate&gt;      &lt;StartWhenAvailable&gt;false&lt;/StartWhenAvailable&gt;      &lt;RunOnlyIfNetworkAvailable&gt;false&lt;/RunOnlyIfNetworkAvailable&gt;      &lt;IdleSettings&gt;        &lt;Duration&gt;PT10M&lt;/Duration&gt;        &lt;WaitTimeout&gt;PT1H&lt;/WaitTimeout&gt;        &lt;StopOnIdleEnd&gt;true&lt;/StopOnIdleEnd&gt;        &lt;RestartOnIdle&gt;false&lt;/RestartOnIdle&gt;      &lt;/IdleSettings&gt;      &lt;AllowStartOnDemand&gt;true&lt;/AllowStartOnDemand&gt;      &lt;Enabled&gt;true&lt;/Enabled&gt;      &lt;Hidden&gt;false&lt;/Hidden&gt;      &lt;RunOnlyIfIdle&gt;false&lt;/RunOnlyIfIdle&gt;      &lt;WakeToRun&gt;false&lt;/WakeToRun&gt;      &lt;ExecutionTimeLimit&gt;PT72H&lt;/ExecutionTimeLimit&gt;      &lt;Priority&gt;7&lt;/Priority&gt;    &lt;/Settings&gt;    &lt;Actions Context=\\\"Author\\\"&gt;      &lt;Exec&gt;        &lt;Command&gt;powershell.exe&lt;/Command&gt;        &lt;Arguments&gt;-NoProfile -NonInteractive -Command Write-Output soclab-w03&lt;/Arguments&gt;      &lt;/Exec&gt;    &lt;/Actions&gt;    &lt;Principals&gt;      &lt;Principal id=\\\"Author\\\"&gt;        &lt;UserId&gt;S-1-5-18&lt;/UserId&gt;        &lt;RunLevel&gt;LeastPrivilege&lt;/RunLevel&gt;      &lt;/Principal&gt;    &lt;/Principals&gt;  &lt;/Task&gt;",
+        "clientProcessStartKey": "1970324836975482",
+        "clientProcessId": "3440",
+        "parentProcessId": "6416",
+        "rpcCallClientLocality": "0",
+        "fQDN": "corp-ws01"
+       }
+      }
+     },
+     "location": "EventChannel"
+    },
+    "101006": {
+     "timestamp": "2026-12-22T14:18:05.408+0000",
+     "rule": {
+      "level": 13,
+      "description": "DET-055: Newly created scheduled task ran C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+      "id": "101006",
+      "mitre": {
+       "id": [
+        "T1053.005"
+       ],
+       "tactic": [
+        "Execution",
+        "Persistence",
+        "Privilege Escalation"
+       ],
+       "technique": [
+        "Scheduled Task"
+       ]
+      },
+      "frequency": 2,
+      "firedtimes": 2,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "correlation",
+       "attack_execution",
+       "attack_persistence"
+      ]
+     },
+     "agent": {
+      "id": "002",
+      "name": "corp-ws01",
+      "ip": "10.10.20.101"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949085.31032414",
+     "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:18:04.7000619Z\",\"eventRecordID\":\"4774\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:18:04.689\\r\\nProcessGuid: {64341179-869c-6b2a-8203-000000000700}\\r\\nProcessId: 2672\\r\\nImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nFileVersion: 10.0.26100.10068 (WinBuild.160101.0800)\\r\\nDescription: Windows PowerShell 5.1\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: PowerShell.EXE\\r\\nCommandLine: \\\"powershell.exe\\\" -NoProfile -NonInteractive -Command Write-Output soclab-w03\\r\\nCurrentDirectory: C:\\\\WINDOWS\\\\system32\\\\\\r\\nUser: NT AUTHORITY\\\\SYSTEM\\r\\nLogonGuid: {64341179-3b62-6b2a-e703-000000000000}\\r\\nLogonId: 0x3E7\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: System\\r\\nHashes: SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961\\r\\nParentProcessGuid: {64341179-3b63-6b2a-1c00-000000000700}\\r\\nParentProcessId: 1384\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\svchost.exe\\r\\nParentCommandLine: C:\\\\WINDOWS\\\\system32\\\\svchost.exe -k netsvcs -p -s Schedule\\r\\nParentUser: NT AUTHORITY\\\\SYSTEM\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:18:04.689\",\"processGuid\":\"{64341179-869c-6b2a-8203-000000000700}\",\"processId\":\"2672\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"fileVersion\":\"10.0.26100.10068 (WinBuild.160101.0800)\",\"description\":\"Windows PowerShell 5.1\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"PowerShell.EXE\",\"commandLine\":\"\\\\\\\"powershell.exe\\\\\\\" -NoProfile -NonInteractive -Command Write-Output soclab-w03\",\"currentDirectory\":\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\\",\"user\":\"NT AUTHORITY\\\\\\\\SYSTEM\",\"logonGuid\":\"{64341179-3b62-6b2a-e703-000000000000}\",\"logonId\":\"0x3e7\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"System\",\"hashes\":\"SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961\",\"parentProcessGuid\":\"{64341179-3b63-6b2a-1c00-000000000700}\",\"parentProcessId\":\"1384\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\svchost.exe\",\"parentCommandLine\":\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\svchost.exe -k netsvcs -p -s Schedule\",\"parentUser\":\"NT AUTHORITY\\\\\\\\SYSTEM\"}}}",
+     "decoder": {
+      "name": "windows_eventchannel"
+     },
+     "data": {
+      "win": {
+       "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "eventID": "1",
+        "version": "5",
+        "level": "4",
+        "task": "1",
+        "opcode": "0",
+        "keywords": "0x8000000000000000",
+        "systemTime": "2026-12-22T14:18:04.7000619Z",
+        "eventRecordID": "4774",
+        "processID": "3080",
+        "threadID": "3736",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-22 14:18:04.689\r\nProcessGuid: {64341179-869c-6b2a-8203-000000000700}\r\nProcessId: 2672\r\nImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nFileVersion: 10.0.26100.10068 (WinBuild.160101.0800)\r\nDescription: Windows PowerShell 5.1\r\nProduct: Microsoft\u00ae Windows\u00ae Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: PowerShell.EXE\r\nCommandLine: \"powershell.exe\" -NoProfile -NonInteractive -Command Write-Output soclab-w03\r\nCurrentDirectory: C:\\WINDOWS\\system32\\\r\nUser: NT AUTHORITY\\SYSTEM\r\nLogonGuid: {64341179-3b62-6b2a-e703-000000000000}\r\nLogonId: 0x3E7\r\nTerminalSessionId: 0\r\nIntegrityLevel: System\r\nHashes: SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961\r\nParentProcessGuid: {64341179-3b63-6b2a-1c00-000000000700}\r\nParentProcessId: 1384\r\nParentImage: C:\\Windows\\System32\\svchost.exe\r\nParentCommandLine: C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p -s Schedule\r\nParentUser: NT AUTHORITY\\SYSTEM\""
+       },
+       "eventdata": {
+        "utcTime": "2026-12-22 14:18:04.689",
+        "processGuid": "{64341179-869c-6b2a-8203-000000000700}",
+        "processId": "2672",
+        "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "fileVersion": "10.0.26100.10068 (WinBuild.160101.0800)",
+        "description": "Windows PowerShell 5.1",
+        "product": "Microsoft\u00ae Windows\u00ae Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "PowerShell.EXE",
+        "commandLine": "\\\"powershell.exe\\\" -NoProfile -NonInteractive -Command Write-Output soclab-w03",
+        "currentDirectory": "C:\\\\WINDOWS\\\\system32\\\\",
+        "user": "NT AUTHORITY\\\\SYSTEM",
+        "logonGuid": "{64341179-3b62-6b2a-e703-000000000000}",
+        "logonId": "0x3e7",
+        "terminalSessionId": "0",
+        "integrityLevel": "System",
+        "hashes": "SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "parentProcessGuid": "{64341179-3b63-6b2a-1c00-000000000700}",
+        "parentProcessId": "1384",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\svchost.exe",
+        "parentCommandLine": "C:\\\\WINDOWS\\\\system32\\\\svchost.exe -k netsvcs -p -s Schedule",
+        "parentUser": "NT AUTHORITY\\\\SYSTEM"
+       }
+      }
+     },
+     "location": "EventChannel"
+    }
+   }
+  }
+ ]
+}

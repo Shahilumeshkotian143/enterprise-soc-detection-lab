@@ -1,0 +1,70 @@
+# Detection metadata: accounts and privileges (Windows). See windows-execution.yml.
+detections:
+  - id: DET-017
+    name: Account created
+    category: Persistence
+    platforms: [windows, linux]
+    rules: ["100302", "100303", "100831"]
+    attack:
+      - {technique: T1136.002, tactic: persistence}
+      - {technique: T1136.001, tactic: persistence}
+    description: >-
+      A new domain or local account. Attackers create accounts to keep access after the
+      stolen one is reset.
+    objective: Keep a record of every new account and review unexpected ones.
+    telemetry:
+      - Security Event ID 4720 (user account created)
+      - Linux useradd messages (journald)
+    data_source: Security log; Linux journal
+    logic: >-
+      100302 matches 4720 on a host whose name contains "dc" followed by digits (a domain
+      account); 100303 matches 4720 elsewhere (a local account); 100831 matches a Linux
+      "new user" message.
+    sequence:
+      - An account is created
+      - The host logs it
+    investigation:
+      - Match against joiner requests. Identify the creating account and where it logged on from.
+      - Check group membership added afterwards (DET-018, DET-016, DET-042).
+    false_positives:
+      - Onboarding, service accounts created by installers
+    tuning:
+      - Domain controllers are recognised by host name; adjust the pattern to your naming scheme.
+    response:
+      - Disable an unapproved account first, preserving it, then investigate who created it.
+
+  - id: DET-019
+    name: Sensitive privileges granted to a non-administrator account
+    category: Privilege Escalation
+    platforms: [windows]
+    rules: ["100304"]
+    attack:
+      - {technique: T1078.002, tactic: privilege-escalation}
+    description: >-
+      Event 4672 records that a new logon holds powerful privileges. In the lab,
+      administrators use accounts starting "adm-", so any other account receiving
+      debugging or driver privileges is unexpected.
+    objective: Detect accounts that are more powerful than their name suggests.
+    telemetry:
+      - Security Event ID 4672 (special privileges assigned to new logon)
+    data_source: Security log
+    logic: >-
+      4672 with SeDebugPrivilege, SeTcbPrivilege, SeLoadDriverPrivilege or
+      SeTakeOwnershipPrivilege where the account is not adm-*, the lab management
+      account socadmin, Administrator, a built-in service identity or a computer account.
+    sequence:
+      - An account logs on
+      - Windows records the privileges in 4672
+    investigation:
+      - Find how the account received the privilege (group change, user rights policy).
+      - Review what the logon session did (match the Logon ID).
+    false_positives:
+      - Backup or monitoring service accounts granted these rights on purpose
+      - Management accounts that do not follow the adm- naming convention (in the lab, socadmin, now excluded)
+    tuning:
+      - Add approved service accounts to the exclusion. The naming convention must be enforced for this to work.
+    tuning_history:
+      - >-
+        Live testing on corp-ws01 (2026-12-22) - every SSH logon of the lab management account socadmin raised two alerts (20 in 10 minutes), so the benign case LIVE-W90 failed. socadmin is excluded by exact name in the rule and the Sigma rule; replay case DET-019-N2 is the regression test. Accepted risk: misuse of socadmin itself is not flagged by this detection, so that account is limited to lab management over SSH.
+    response:
+      - Remove the privilege, rotate the password and review the session.

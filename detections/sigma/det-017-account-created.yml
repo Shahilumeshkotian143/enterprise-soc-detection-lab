@@ -1,0 +1,24 @@
+title: Account created
+id: edc16a0d-6aac-5124-9e6f-f7d53de52e05
+status: experimental
+description: A new domain or local account. Attackers create accounts to keep access after the stolen
+  one is reset. Lab detection DET-017.
+references:
+- https://attack.mitre.org/techniques/T1136/001/
+- https://attack.mitre.org/techniques/T1136/002/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.persistence
+- attack.t1136.002
+- attack.t1136.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4720
+  condition: selection
+falsepositives:
+- Onboarding, service accounts created by installers
+level: medium

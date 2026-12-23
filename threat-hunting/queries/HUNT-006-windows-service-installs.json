@@ -1,0 +1,205 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "location": "EventChannel"
+                }
+              },
+              {
+                "terms": {
+                  "data.win.system.eventID": [
+                    "7045",
+                    "4697"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "services": {
+      "multi_terms": {
+        "terms": [
+          {
+            "field": "data.win.system.computer"
+          },
+          {
+            "field": "data.win.eventdata.serviceName"
+          },
+          {
+            "field": "data.win.eventdata.imagePath"
+          }
+        ],
+        "size": 30
+      }
+    },
+    "accounts": {
+      "terms": {
+        "field": "data.win.eventdata.accountName",
+        "size": 10
+      }
+    },
+    "start_types": {
+      "terms": {
+        "field": "data.win.eventdata.startType",
+        "size": 10
+      }
+    },
+    "unusual_paths": {
+      "filter": {
+        "bool": {
+          "minimum_should_match": 1,
+          "should": [
+            {
+              "wildcard": {
+                "data.win.eventdata.imagePath": {
+                  "value": "*powershell*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.imagePath": {
+                  "value": "*cmd*/c*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.imagePath": {
+                  "value": "*%comspec%*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.imagePath": {
+                  "value": "*appdata*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.imagePath": {
+                  "value": "*temp*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.imagePath": {
+                  "value": "*users*public*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.imagePath": {
+                  "value": "*admin$*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.imagePath": {
+                  "value": "*psexesvc*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.imagePath": {
+                  "value": "*mshta*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.imagePath": {
+                  "value": "*rundll32*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.imagePath": {
+                  "value": "*regsvr32*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.serviceFileName": {
+                  "value": "*powershell*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.serviceFileName": {
+                  "value": "*temp*",
+                  "case_insensitive": true
+                }
+              }
+            },
+            {
+              "wildcard": {
+                "data.win.eventdata.serviceFileName": {
+                  "value": "*admin$*",
+                  "case_insensitive": true
+                }
+              }
+            }
+          ]
+        }
+      },
+      "aggs": {
+        "services": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "data.win.system.computer"
+              },
+              {
+                "field": "data.win.eventdata.serviceName"
+              },
+              {
+                "field": "data.win.eventdata.imagePath"
+              }
+            ],
+            "size": 20
+          }
+        }
+      }
+    }
+  }
+}

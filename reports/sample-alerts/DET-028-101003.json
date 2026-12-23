@@ -1,0 +1,59 @@
+{
+  "timestamp": "2026-12-22T14:24:08.365+0000",
+  "rule": {
+    "level": 13,
+    "description": "DET-028: SSH login succeeded after a brute force from 10.10.20.5",
+    "id": "101003",
+    "mitre": {
+      "id": [
+        "T1110.001",
+        "T1078"
+      ],
+      "tactic": [
+        "Credential Access",
+        "Defense Evasion",
+        "Persistence",
+        "Privilege Escalation",
+        "Initial Access"
+      ],
+      "technique": [
+        "Password Guessing",
+        "Valid Accounts"
+      ]
+    },
+    "frequency": 2,
+    "firedtimes": 1,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "correlation",
+      "attack_credential_access",
+      "attack_initial_access"
+    ]
+  },
+  "agent": {
+    "id": "001",
+    "name": "corp-lnx01",
+    "ip": "10.10.20.20"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949448.31634131",
+  "full_log": "Dec 22 14:24:07 corp-lnx01 sshd[29444]: Accepted publickey for soclab-victim from 10.10.20.5 port 53508 ssh2: ED25519 SHA256:Ag1Bal697aKqeCy91OGX70qEScHFmHPJ8UCdKXffcf4",
+  "predecoder": {
+    "program_name": "sshd",
+    "timestamp": "Dec 22 14:24:07",
+    "hostname": "corp-lnx01"
+  },
+  "decoder": {
+    "parent": "sshd",
+    "name": "sshd"
+  },
+  "data": {
+    "srcip": "10.10.20.5",
+    "srcport": "53508",
+    "dstuser": "soclab-victim"
+  },
+  "location": "journald"
+}

@@ -1,0 +1,101 @@
+id: HUNT-014
+name: Linux changes to cron, systemd, SSH keys, sudoers and accounts
+platform: linux
+hypothesis: >-
+  An attacker who reached a Linux server keeps access by adding a cron job, a systemd
+  service, an SSH key or a sudoers rule, or by creating an account. If so, the auditd
+  watches on those files and the file integrity monitoring (syscheck) record changes made by
+  a program or account that does not normally change them.
+objective: >-
+  List every change to the watched persistence and account files in the window, with the
+  program and login account that made it, and every file integrity event on the same kind
+  of path.
+attack:
+  - {technique: T1053.003, tactic: persistence}
+  - {technique: T1543.002, tactic: persistence}
+  - {technique: T1098.004, tactic: persistence}
+  - {technique: T1136.001, tactic: persistence}
+telemetry:
+  - auditd file watches (infrastructure/linux/audit/50-soclab.rules) with the keys soclab_cron (/etc/crontab, /etc/cron.d, /var/spool/cron/crontabs), soclab_systemd (/etc/systemd/system), soclab_sshd_config, soclab_sudoers and soclab_identity (/etc/passwd, group, shadow, gshadow).
+  - Wazuh file integrity monitoring (syscheck) of /root/.ssh, authorized_keys files under /home, /etc/cron.d and /etc/systemd/system (the lab's linux agent group), with path and event (added, modified, deleted).
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - bool:
+            minimum_should_match: 1
+            should:
+              - bool:
+                  filter:
+                    - term: {decoder.name: auditd}
+                    - terms: {data.audit.key: [soclab_cron, soclab_systemd, soclab_sshd_config, soclab_sudoers, soclab_identity]}
+              - bool:
+                  filter:
+                    - term: {location: syscheck}
+                    - bool:
+                        minimum_should_match: 1
+                        should:
+                          - wildcard: {syscheck.path: "*/.ssh/*"}
+                          - wildcard: {syscheck.path: "*cron*"}
+                          - wildcard: {syscheck.path: "*/systemd/system/*"}
+  aggs:
+    audit_watches:
+      filter: {term: {decoder.name: auditd}}
+      aggs:
+        by_key:
+          terms: {field: data.audit.key, size: 10}
+          aggs:
+            programs: {terms: {field: data.audit.exe, size: 5}}
+            login_accounts: {terms: {field: data.audit.auid, size: 5}}
+            servers: {terms: {field: agent.name, size: 3}}
+            first_seen: {min: {field: timestamp}}
+            last_seen: {max: {field: timestamp}}
+    file_integrity:
+      filter: {term: {location: syscheck}}
+      aggs:
+        changes:
+          multi_terms:
+            terms:
+              - {field: agent.name}
+              - {field: syscheck.path}
+              - {field: syscheck.event}
+            size: 25
+          aggs:
+            last_seen: {max: {field: timestamp}}
+explanation: >-
+  The search combines two sources. The auditd watches (rules with a lab key on the cron,
+  systemd, SSH, sudoers and account files) say which program changed a file and which
+  login account (auid) was behind it; the table groups them by key. The file integrity
+  monitoring events say which file was added, modified or deleted, with its hashes; they
+  are limited here to SSH folders, cron and systemd unit folders. File integrity events have
+  no program or account, so the auditd record at the same time is what tells who made the
+  change. Each change should match package management, configuration management or a known
+  administrator.
+expected_findings: >-
+  Normally: changes by package managers (dpkg, apt), configuration management and
+  administrators during planned work. If the hypothesis is true: an authorized_keys file, a
+  cron file or a unit file added or changed by an editor, a shell or a downloaded program in
+  an interactive session, or a new account created outside the identity process.
+investigation:
+  - Read the changed file as it is now and compare with a known-good copy or backup.
+  - Identify the session behind the change (auid and session in auditd, SSH logins in HUNT-011).
+  - Remove unauthorised keys, jobs, units or accounts after saving them as evidence, then check for other changes by the same session.
+false_positives:
+  - Package upgrades that touch cron and systemd files; configuration management runs.
+  - The lab's own build and test scenarios (ATK-002, ATK-005, ATK-006), which make these changes on purpose.
+recommended_rule: >-
+  Covered by DET-043 (persistence through cron, systemd or SSH keys), DET-042 (user added to
+  the sudo group) and DET-045 (logging or auditing tampered with) for the audit files.
+related_detections: [DET-042, DET-043, DET-045]
+reviewed_run: '2026-12-23T16:01:01Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 608 events. The
+  file-integrity and audit records are all on corp-lnx01 and all from recorded tests:
+  /root/.ssh/authorized_keys modified 12 times (ATK-006), /etc/cron.d/soclab-atk005 and
+  /etc/systemd/system/soclab-atk005.service each added and deleted (ATK-005), last seen
+  2026-12-22 14:25-14:26 (the final Linux live run; corp-lnx01 has been saved since, so nothing
+  newer). Each persistence file was created and then removed by its test.
+outcome: >-
+  Executed on real corp-lnx01 activity; the persistence and account changes are the ATK-005/006
+  tests, which cleaned up. No new rule: the Linux persistence detections cover these.

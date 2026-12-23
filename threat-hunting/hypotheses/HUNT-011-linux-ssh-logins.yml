@@ -1,0 +1,85 @@
+id: HUNT-011
+name: Linux SSH logins by source address, account and method
+platform: linux
+hypothesis: >-
+  An attacker with stolen credentials or an added SSH key logs in to Linux servers like a
+  normal user. If so, accepted SSH logins show a source address, account or authentication
+  method that the server has not seen before (for example a password login on a server
+  administered with keys, or a service account logging in interactively).
+objective: >-
+  List every combination of source address, account and server with accepted SSH logins,
+  the authentication method used and when each combination was first and last seen.
+attack:
+  - {technique: T1021.004, tactic: lateral-movement}
+  - {technique: T1078.003, tactic: initial-access}
+telemetry:
+  - sshd "Accepted ... for <account> from <address>" messages, decoded by Wazuh's sshd decoder (data.srcip, data.dstuser).
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {decoder.name: sshd}
+        - bool:
+            minimum_should_match: 1
+            should:
+              - match_phrase: {full_log: "accepted publickey"}
+              - match_phrase: {full_log: "accepted password"}
+              - match_phrase: {full_log: "accepted keyboard-interactive"}
+  aggs:
+    methods:
+      filters:
+        filters:
+          public_key: {match_phrase: {full_log: "accepted publickey"}}
+          password: {match_phrase: {full_log: "accepted password"}}
+          keyboard_interactive: {match_phrase: {full_log: "accepted keyboard-interactive"}}
+    logins:
+      multi_terms:
+        terms:
+          - {field: data.srcip}
+          - {field: data.dstuser}
+          - {field: agent.name}
+        size: 25
+      aggs:
+        password_logins: {filter: {match_phrase: {full_log: "accepted password"}}}
+        first_seen: {min: {field: timestamp}}
+        last_seen: {max: {field: timestamp}}
+        days_seen: {date_histogram: {field: timestamp, calendar_interval: day, min_doc_count: 1}}
+        example: {top_hits: {size: 1, sort: [{timestamp: asc}], _source: [full_log]}}
+explanation: >-
+  The search keeps sshd messages that report an accepted login, matched on the words of the
+  log line so it does not depend on rule IDs. "Methods" counts public-key, password and
+  keyboard-interactive logins; "logins" has one line per source address, account and
+  server, with the number of password logins, the first and last time, the days on which it
+  was seen and the oldest log line as an example (it shows the key type and fingerprint for
+  public-key logins). A combination seen only once, recently, is a new access path.
+expected_findings: >-
+  Normally a small, stable set of administration sources and accounts using keys. If the
+  hypothesis is true: a new source address for an existing account, an account that never
+  logged in before, a password login where keys are the rule, or a new key fingerprint for
+  a known account.
+investigation:
+  - Confirm with the account owner that the login was theirs (time, source, method).
+  - For a public-key login, compare the key fingerprint with the keys the account is meant to have; check authorized_keys for additions (HUNT-014).
+  - Review what the session did (sudo use, auditd execve events, files created) between the login and the session close.
+false_positives:
+  - Administrators working from a new address (home, a new jump host) or rotating keys.
+  - Automation accounts (backup, configuration management) that log in on a schedule.
+recommended_rule: >-
+  Not a rule today: the lab has no per-account baseline of sources. Recommended (not
+  implemented): a Wazuh CDB list of expected source addresses per server and a rule on
+  accepted logins (5715) from an address not in the list; until then, this hunt is the
+  control.
+related_detections: [DET-028]
+reviewed_run: '2026-12-23T16:01:00Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 2,199 SSH logins, all by
+  public key (password 0, keyboard-interactive 0). socadmin from 10.0.2.2 (labctl) to soc-siem01
+  (1,963) and corp-lnx01 (230); soclab-victim from 10.10.20.5 to corp-lnx01 six times (the
+  ATK-001 success). Spread over three days; the volume is the lab's own management traffic and
+  grows with every hunt, playbook search and validation run. No password or
+  keyboard-interactive login and no new source appears.
+outcome: >-
+  Executed on real activity. Every login is key-based lab automation or the one ATK-001 success;
+  the method breakdown confirms no password logins. No new rule: DET-028 covers the relevant
+  pattern.

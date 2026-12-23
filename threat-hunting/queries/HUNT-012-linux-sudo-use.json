@@ -1,0 +1,134 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "decoder.name": "sudo"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "accounts": {
+      "terms": {
+        "field": "data.srcuser",
+        "size": 20
+      },
+      "aggs": {
+        "run_as": {
+          "terms": {
+            "field": "data.dstuser",
+            "size": 5
+          }
+        },
+        "distinct_commands": {
+          "cardinality": {
+            "field": "data.command"
+          }
+        },
+        "commands": {
+          "terms": {
+            "field": "data.command",
+            "size": 5
+          }
+        },
+        "servers": {
+          "terms": {
+            "field": "agent.name",
+            "size": 5
+          }
+        }
+      }
+    },
+    "refusals": {
+      "filter": {
+        "bool": {
+          "minimum_should_match": 1,
+          "should": [
+            {
+              "match_phrase": {
+                "full_log": "not in sudoers"
+              }
+            },
+            {
+              "match_phrase": {
+                "full_log": "incorrect password attempts"
+              }
+            },
+            {
+              "match_phrase": {
+                "full_log": "not allowed to execute"
+              }
+            }
+          ]
+        }
+      },
+      "aggs": {
+        "by_account": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "agent.name"
+              },
+              {
+                "field": "data.srcuser"
+              },
+              {
+                "field": "data.command"
+              }
+            ],
+            "size": 20
+          },
+          "aggs": {
+            "example": {
+              "top_hits": {
+                "size": 1,
+                "sort": [
+                  {
+                    "timestamp": "asc"
+                  }
+                ],
+                "_source": [
+                  "full_log"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "rarest_commands": {
+      "multi_terms": {
+        "terms": [
+          {
+            "field": "data.srcuser"
+          },
+          {
+            "field": "data.command"
+          }
+        ],
+        "size": 20,
+        "order": {
+          "_count": "asc"
+        }
+      }
+    }
+  }
+}

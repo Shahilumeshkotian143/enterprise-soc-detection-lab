@@ -1,0 +1,126 @@
+{
+  "size": 10,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "data.zeek_log": "dns"
+                }
+              },
+              {
+                "terms": {
+                  "data.dest_port": [
+                    "5355",
+                    "137",
+                    "5353"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "sort": [
+    {
+      "timestamp": "desc"
+    }
+  ],
+  "_source": [
+    "timestamp",
+    "data.src_ip",
+    "data.dest_ip",
+    "data.dest_port",
+    "data.query",
+    "data.qtype_name",
+    "data.rcode_name",
+    "data.answers"
+  ],
+  "aggs": {
+    "protocols": {
+      "filters": {
+        "filters": {
+          "llmnr_udp_5355": {
+            "term": {
+              "data.dest_port": "5355"
+            }
+          },
+          "netbios_name_service_udp_137": {
+            "term": {
+              "data.dest_port": "137"
+            }
+          },
+          "mdns_udp_5353": {
+            "term": {
+              "data.dest_port": "5353"
+            }
+          }
+        }
+      }
+    },
+    "querying_hosts": {
+      "terms": {
+        "field": "data.src_ip",
+        "size": 20
+      },
+      "aggs": {
+        "protocols": {
+          "terms": {
+            "field": "data.dest_port",
+            "size": 5
+          }
+        },
+        "names": {
+          "terms": {
+            "field": "data.query",
+            "size": 10
+          }
+        },
+        "first_seen": {
+          "min": {
+            "field": "timestamp"
+          }
+        },
+        "last_seen": {
+          "max": {
+            "field": "timestamp"
+          }
+        }
+      }
+    },
+    "names_asked": {
+      "terms": {
+        "field": "data.query",
+        "size": 25
+      }
+    },
+    "answered": {
+      "filter": {
+        "exists": {
+          "field": "data.answers"
+        }
+      },
+      "aggs": {
+        "by_name": {
+          "terms": {
+            "field": "data.query",
+            "size": 20
+          }
+        }
+      }
+    }
+  }
+}

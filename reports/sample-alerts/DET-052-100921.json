@@ -1,0 +1,68 @@
+{
+  "timestamp": "2026-12-22T14:34:30.102+0000",
+  "rule": {
+    "level": 10,
+    "description": "DET-052: Large HTTP upload: 12000000 bytes to 203.0.113.50/upload",
+    "id": "100921",
+    "mitre": {
+      "id": [
+        "T1048.003"
+      ],
+      "tactic": [
+        "Exfiltration"
+      ],
+      "technique": [
+        "Exfiltration Over Unencrypted Non-C2 Protocol"
+      ]
+    },
+    "firedtimes": 1,
+    "mail": false,
+    "groups": [
+      "soclab",
+      "network",
+      "attack_exfiltration"
+    ]
+  },
+  "agent": {
+    "id": "000",
+    "name": "soc-siem01"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797950070.32208507",
+  "full_log": "{\"ts\":\"2026-12-22T14:34:27.682109Z\",\"uid\":\"Chp4sO1arhNigIMPJa\",\"src_ip\":\"10.10.20.20\",\"src_port\":60328,\"dest_ip\":\"203.0.113.50\",\"dest_port\":80,\"trans_depth\":1,\"method\":\"POST\",\"host\":\"203.0.113.50\",\"uri\":\"/upload\",\"version\":\"1.0\",\"user_agent\":\"curl/8.5.0\",\"request_body_len\":12000000,\"response_body_len\":24,\"status_code\":200,\"status_msg\":\"OK\",\"tags\":[],\"orig_fuids\":[\"FqtLP7okifslL1W1l\"],\"resp_fuids\":[\"F4o8G44bLQRD5xXHe1\"],\"resp_mime_types\":[\"text/plain\"],\"zeek_log\":\"http\"}",
+  "decoder": {
+    "name": "json"
+  },
+  "data": {
+    "ts": "2026-12-22T14:34:27.682109Z",
+    "uid": "Chp4sO1arhNigIMPJa",
+    "src_ip": "10.10.20.20",
+    "src_port": "60328",
+    "dest_ip": "203.0.113.50",
+    "dest_port": "80",
+    "trans_depth": "1",
+    "method": "POST",
+    "host": "203.0.113.50",
+    "uri": "/upload",
+    "version": "1.0",
+    "user_agent": "curl/8.5.0",
+    "request_body_len": "12000000",
+    "response_body_len": "24",
+    "status_code": "200",
+    "status_msg": "OK",
+    "tags": [],
+    "orig_fuids": [
+      "FqtLP7okifslL1W1l"
+    ],
+    "resp_fuids": [
+      "F4o8G44bLQRD5xXHe1"
+    ],
+    "resp_mime_types": [
+      "text/plain"
+    ],
+    "zeek_log": "http"
+  },
+  "location": "/var/log/soclab/zeek.json"
+}

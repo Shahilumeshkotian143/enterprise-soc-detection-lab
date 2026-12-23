@@ -1,0 +1,7 @@
+# ZeekControl node definition. A "standalone" node is one Zeek process on one host,
+# which is enough for a lab. install-zeek.sh replaces __INTERFACE__ with the capture
+# interface and writes the result to /opt/zeek/etc/node.cfg.
+[zeek]
+type=standalone
+host=localhost
+interface=__INTERFACE__

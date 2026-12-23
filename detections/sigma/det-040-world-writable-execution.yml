@@ -1,0 +1,42 @@
+title: Execution from a world-writable directory
+id: d7ccef8c-4a3d-574a-b4ca-cb642f928f46
+status: experimental
+description: /tmp, /var/tmp and /dev/shm are writable by every user. Running programs or scripts from
+  them is a common step after a download. Lab detection DET-040.
+references:
+- https://attack.mitre.org/techniques/T1059/004/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection_key:
+    key: soclab_exec
+  selection_program:
+    exe|startswith:
+    - /tmp/
+    - /var/tmp/
+    - /dev/shm/
+  selection_interpreter:
+    exe|endswith:
+    - /bash
+    - /dash
+    - /sh
+    - /zsh
+    - /perl
+    - /python3
+    - /python3.12
+  selection_script:
+    a1|startswith:
+    - /tmp/
+    - /var/tmp/
+    - /dev/shm/
+  condition: selection_key and (selection_program or (selection_interpreter and selection_script))
+falsepositives:
+- Installers and build tools that unpack into /tmp
+- Administrators running their own temporary scripts
+level: high

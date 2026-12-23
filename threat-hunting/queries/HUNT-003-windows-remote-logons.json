@@ -1,0 +1,99 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "location": "EventChannel"
+                }
+              },
+              {
+                "term": {
+                  "data.win.system.eventID": "4624"
+                }
+              },
+              {
+                "terms": {
+                  "data.win.eventdata.logonType": [
+                    "3",
+                    "10"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "logon_types": {
+      "terms": {
+        "field": "data.win.eventdata.logonType",
+        "size": 5
+      }
+    },
+    "rarest_source_host_account": {
+      "multi_terms": {
+        "terms": [
+          {
+            "field": "data.win.eventdata.ipAddress"
+          },
+          {
+            "field": "data.win.system.computer"
+          },
+          {
+            "field": "data.win.eventdata.targetUserName"
+          },
+          {
+            "field": "data.win.eventdata.logonType"
+          }
+        ],
+        "size": 30,
+        "order": {
+          "_count": "asc"
+        }
+      }
+    },
+    "accounts_by_hosts_reached": {
+      "terms": {
+        "field": "data.win.eventdata.targetUserName",
+        "size": 15,
+        "order": {
+          "hosts_reached": "desc"
+        }
+      },
+      "aggs": {
+        "hosts_reached": {
+          "cardinality": {
+            "field": "data.win.system.computer"
+          }
+        },
+        "sources": {
+          "terms": {
+            "field": "data.win.eventdata.ipAddress",
+            "size": 5
+          }
+        },
+        "logon_types": {
+          "terms": {
+            "field": "data.win.eventdata.logonType",
+            "size": 3
+          }
+        }
+      }
+    }
+  }
+}

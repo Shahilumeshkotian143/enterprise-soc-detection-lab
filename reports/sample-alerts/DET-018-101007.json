@@ -1,0 +1,54 @@
+{
+  "timestamp": "2026-12-22T14:24:32.440+0000",
+  "rule": {
+    "level": 14,
+    "description": "DET-018: New Linux account soclab-persist then added to the sudo group",
+    "id": "101007",
+    "mitre": {
+      "id": [
+        "T1136.001",
+        "T1098.007",
+        "T1098"
+      ],
+      "tactic": [
+        "Persistence"
+      ],
+      "technique": [
+        "Local Account",
+        "Account Manipulation"
+      ]
+    },
+    "frequency": 2,
+    "firedtimes": 1,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "correlation",
+      "attack_persistence",
+      "attack_privilege_escalation"
+    ]
+  },
+  "agent": {
+    "id": "001",
+    "name": "corp-lnx01",
+    "ip": "10.10.20.20"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949472.31657768",
+  "full_log": "Dec 22 14:24:31 corp-lnx01 usermod[29639]: add 'soclab-persist' to shadow group 'sudo'",
+  "predecoder": {
+    "program_name": "usermod",
+    "timestamp": "Dec 22 14:24:31",
+    "hostname": "corp-lnx01"
+  },
+  "decoder": {
+    "name": "usermod"
+  },
+  "data": {
+    "dstuser": "soclab-persist",
+    "group": "sudo"
+  },
+  "location": "journald"
+}

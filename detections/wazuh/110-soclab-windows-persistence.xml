@@ -1,0 +1,75 @@
+<!--
+  SOC lab detections: persistence (Windows). Rule IDs 100200-100299.
+-->
+<group name="soclab,windows,">
+
+  <!-- Only the task's <Command> and <Arguments> are searched. Every task definition
+       carries xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task", so a URL
+       anywhere in the XML matched every new task (found on corp-ws01: Windows' own
+       \SoftLanding\ tasks at logon). The agent forwards the XML entity-escaped
+       (&lt;Command&gt;), so the pattern accepts both forms; \x3c is "<" and \x26 is "&",
+       written as hex so this file needs no XML escaping. -->
+  <rule id="100201" level="10">
+    <if_sid>60228</if_sid>
+    <field name="win.eventdata.taskContent" type="pcre2">(?is)(?:\x3c|\x26lt;)(?:Command|Arguments)(?:\x3e|\x26gt;)(?:(?!(?:\x3c|\x26lt;)/).)*?(?:powershell|pwsh|\bcmd(?:\.exe)?\b|wscript|cscript|mshta|rundll32|regsvr32|bitsadmin|certutil|\\+AppData\\+|\\+Temp\\+|\\+Users\\+Public|https?://)</field>
+    <description>DET-011: Scheduled task created that runs a script or user-writable program: $(win.eventdata.taskName)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <group>attack_persistence,attack_execution,soclab_scheduled_task,</group>
+  </rule>
+
+  <rule id="100202" level="12">
+    <if_sid>61603,92069</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+schtasks\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s/create\b</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(powershell|pwsh|\bcmd(\.exe)?\b|wscript|cscript|mshta|rundll32|regsvr32|\\+AppData\\+|\\+Temp\\+|\\+Users\\+Public|https?://)</field>
+    <description>DET-011: schtasks.exe creating a task that runs a script or user-writable program</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <group>attack_persistence,attack_execution,soclab_scheduled_task,</group>
+  </rule>
+
+  <rule id="100203" level="12">
+    <if_sid>61615,92300,92301,92302,92303</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+CurrentVersion\\+(Run|RunOnce|RunServices|RunServicesOnce|Policies\\+Explorer\\+Run)\\+</field>
+    <field name="win.eventdata.details" type="pcre2">(?i)(powershell|pwsh|\bcmd(\.exe)?\b|wscript|cscript|mshta|rundll32|regsvr32|\\+AppData\\+|\\+Temp\\+|\\+Users\\+Public|https?://)</field>
+    <description>DET-012: Autorun registry value points to a script or user-writable program: $(win.eventdata.targetObject)</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+    <group>attack_persistence,</group>
+  </rule>
+
+  <rule id="100204" level="12">
+    <if_sid>61613,92211,92215,92226</if_sid>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\+Start Menu\\+Programs\\+Startup\\+[^\\]+\.(exe|lnk|bat|cmd|vbs|js|ps1|hta)$</field>
+    <description>DET-013: File placed in a Startup folder: $(win.eventdata.targetFilename)</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+    <group>attack_persistence,</group>
+  </rule>
+
+  <rule id="100205" level="12">
+    <if_sid>61138</if_sid>
+    <field name="win.eventdata.imagePath" type="pcre2">(?i)(powershell|pwsh|\bcmd(\.exe)?\s+/[ck]|%COMSPEC%|\\+AppData\\+|\\+Temp\\+|\\+Users\\+Public|mshta|rundll32|regsvr32|\s-enc\s)</field>
+    <description>DET-014: New service with a suspicious program path: $(win.eventdata.serviceName)</description>
+    <mitre>
+      <id>T1543.003</id>
+    </mitre>
+    <group>attack_persistence,</group>
+  </rule>
+
+  <rule id="100206" level="12">
+    <if_sid>61647,61648,61649,89501,89502</if_sid>
+    <field name="win.eventdata.operation" type="pcre2">(?i)created</field>
+    <description>DET-015: WMI event subscription object created (Sysmon event $(win.system.eventID))</description>
+    <mitre>
+      <id>T1546.003</id>
+    </mitre>
+    <group>attack_persistence,attack_privilege_escalation,</group>
+  </rule>
+
+</group>

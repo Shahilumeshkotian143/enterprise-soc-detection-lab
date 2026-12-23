@@ -1,0 +1,71 @@
+id: ATK-008
+name: Logging and auditing tampered with
+platforms: [linux]
+host: corp-lnx01 (10.10.20.20, Wazuh agent and auditd).
+script: atk-008-logging-tamper.sh
+objective: >-
+  Show that the three moves an intruder makes to blind a Linux host (stopping the syslog
+  service, emptying a log file and removing the audit rules) are each detected, even though
+  the last one stops further auditing.
+attack:
+  - T1685
+  - T1685.004
+  - T1685.006
+prerequisites:
+  - >-
+    corp-lnx01 running with the lab marker /etc/soclab-lab-host, its Wazuh agent connected
+    and the lab's audit rules loaded.
+  - >-
+    Accept that the host is less visible until cleanup runs: rsyslog is stopped and no audit
+    rules are loaded in between.
+expected_behaviour: >-
+  The script stops rsyslog (remembering that it was running), writes and then truncates the
+  test log /var/log/soclab-atk008.log, and finally removes every audit rule with auditctl
+  -D. auditd records each command before the rules are gone; the manager raises DET-045 rule
+  100861 (logging service stopped), rule 100862 (log file truncated) and rule 100860 (audit
+  rules removed).
+telemetry:
+  - >-
+    auditd execve events for systemctl, truncate and auditctl in /var/log/audit/audit.log,
+    read by the Wazuh agent.
+troubleshooting:
+  - problem: Rule 100860 is missing.
+    fix: >-
+      auditctl -D runs last because nothing is audited afterwards; if the rules were already
+      missing (an earlier run without cleanup), nothing records it. Run cleanup, check
+      sudo auditctl -l, run again.
+  - problem: cleanup stops with "could not reload the audit rules".
+    fix: >-
+      Check /etc/audit/rules.d for syntax errors with sudo augenrules --check, then run
+      cleanup again.
+cleanup_note: >-
+  cleanup reloads the audit rules with augenrules --load, starts rsyslog again only if the
+  run stopped it, deletes the test log and prints how many audit rules are loaded.
+atomic:
+  - technique: T1685
+    test: 4
+    name: "Disable syslog"
+    guid: 4ce786f8-e601-44b5-bfae-9ebb15a7d1c8
+    executor: sh
+    platform: linux
+    comparison: >-
+      Stops and disables rsyslog (installing it first if it is missing); its cleanup starts
+      and enables it. The lab only stops it and starts it again in cleanup.
+  - technique: T1685.004
+    test: 1
+    name: "Delete all auditd rules using auditctl"
+    guid: 33a29ab1-cabb-407f-9448-269041bf2856
+    executor: sh
+    platform: linux
+    comparison: >-
+      The same command as the lab (auditctl -D); its cleanup restarts auditd, the lab
+      reloads the rules with augenrules --load.
+  - technique: T1685.006
+    test: 20
+    name: "Overwrite Linux Log"
+    guid: d304b2dc-90b4-4465-a650-16ddd503f7b5
+    executor: bash
+    platform: linux
+    comparison: >-
+      Overwrites a real log (/var/log/secure by default), destroying its content; the lab
+      truncates a test log that it created itself.

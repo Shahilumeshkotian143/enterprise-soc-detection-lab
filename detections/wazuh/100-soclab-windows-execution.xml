@@ -1,0 +1,143 @@
+<!--
+  SOC lab detections: initial access and execution (Windows).
+  Rule IDs 100100-100199. Documentation per detection: detections/windows/DET-0xx.md
+
+  Matching notes (verified on Wazuh 4.14.11, see documentation/windows-telemetry-reference.md):
+    * Backslashes in Windows event data arrive DOUBLED, so paths are matched with \\+.
+    * Double quotes arrive as \" and XML entities such as &amp; are not decoded.
+    * Field names are the event's Data names with a lower-case first letter.
+
+  Why some rules list many parents in if_sid: the engine gives each event to ONE path of
+  rules. Level-0 built-ins (for example 92028 "PowerShell running a script" or 92069
+  "child of WMI") are tried first, and built-ins of equal level load before custom rules.
+  A lab rule that is not also their child would silently never run on those events.
+-->
+<group name="soclab,windows,">
+
+  <rule id="100101" level="9">
+    <if_sid>61603,92025,92028,92042,92069</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+Users\\+(Public|[^\\]+\\+(Downloads|AppData\\+Local\\+Temp))\\+.*\.(exe|scr|com|pif)$</field>
+    <description>DET-001: Program launched from a user download or temporary folder: $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1204.002</id>
+    </mitre>
+    <group>attack_execution,</group>
+  </rule>
+
+  <rule id="100102" level="7">
+    <if_sid>61617</if_sid>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\.(exe|scr|dll|msi|ps1|bat|cmd|js|jse|vbs|hta|iso|img|lnk):Zone\.Identifier$</field>
+    <field name="win.eventdata.contents" type="pcre2">ZoneId=3</field>
+    <description>DET-002: Executable content downloaded from the internet: $(win.eventdata.targetFilename)</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <group>attack_command_and_control,</group>
+  </rule>
+
+  <rule id="100103" level="14">
+    <if_sid>61603,92025,92028,92042,92047,92048,92069</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\+(winword|excel|powerpnt|outlook|msaccess|mspub|onenote|visio)\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin|wmic)\.exe$</field>
+    <description>DET-003: Office application started $(win.eventdata.image) - possible malicious document</description>
+    <mitre>
+      <id>T1204.002</id>
+      <id>T1566.001</id>
+    </mitre>
+    <group>attack_execution,attack_initial_access,</group>
+  </rule>
+
+  <rule id="100110" level="12">
+    <if_sid>61603,92028,92046,92057,92069,92070,92071</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s[-/](e|ec|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)\s+[A-Za-z0-9+/=]{16,}</field>
+    <description>DET-005: PowerShell started with an encoded command by $(win.eventdata.user)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027.010</id>
+    </mitre>
+    <group>attack_execution,attack_stealth,soclab_suspicious_powershell,</group>
+  </rule>
+
+  <rule id="100111" level="13">
+    <if_sid>91802,91807,91809,91812,91822</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)(\b(IEX|Invoke-Expression)\b.{0,200}(DownloadString|DownloadData|Invoke-WebRequest|\biwr\b|Invoke-RestMethod|\birm\b|Net\.WebClient)|(DownloadString|Invoke-WebRequest|\biwr\b|Invoke-RestMethod|\birm\b).{0,200}\|\s*(IEX|Invoke-Expression)\b|DownloadFile\(.{0,300}Start-Process)</field>
+    <description>DET-006: PowerShell script block downloads and executes remote content</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1105</id>
+    </mitre>
+    <group>attack_execution,attack_command_and_control,soclab_suspicious_powershell,</group>
+  </rule>
+
+  <rule id="100112" level="10">
+    <if_sid>61603,92047,92048,92051,92053,92069</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(wscript|cscript|mshta)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(\\+(Users|Temp|AppData|Downloads)\\+|https?://|javascript:|vbscript:)</field>
+    <description>DET-007: Script host ran a script from a user-writable or remote location: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1059.005</id>
+      <id>T1218.005</id>
+    </mitre>
+    <group>attack_execution,attack_stealth,</group>
+  </rule>
+
+  <rule id="100113" level="12">
+    <if_sid>61603,92016,92017,92018,92069,92075</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+certutil\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s[-/](urlcache|decode|decodehex|encode|verifyctl)\b</field>
+    <description>DET-008: certutil used to download or decode a file</description>
+    <mitre>
+      <id>T1105</id>
+      <id>T1140</id>
+    </mitre>
+    <group>attack_command_and_control,attack_stealth,</group>
+  </rule>
+
+  <rule id="100114" level="12">
+    <if_sid>61603,92069</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+bitsadmin\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s/(transfer|addfile|SetNotifyCmdLine)\b</field>
+    <description>DET-008: bitsadmin used to transfer a file or set a notification command</description>
+    <mitre>
+      <id>T1197</id>
+      <id>T1105</id>
+    </mitre>
+    <group>attack_execution,attack_stealth,attack_command_and_control,</group>
+  </rule>
+
+  <rule id="100115" level="12">
+    <if_sid>61603,92069</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+regsvr32\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(/i:\s*[\\"]*https?:|scrobj\.dll|\\+(Users|Temp|AppData)\\+[^ ]*\.(dll|sct|dat)\b)</field>
+    <description>DET-009: regsvr32 used to run remote or user-writable code</description>
+    <mitre>
+      <id>T1218.010</id>
+    </mitre>
+    <group>attack_stealth,</group>
+  </rule>
+
+  <rule id="100116" level="12">
+    <if_sid>61603,92069,92081</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+rundll32\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(javascript:|\\+(Temp|Downloads|Public|ProgramData)\\+[^ ]*\.(dll|dat|tmp|png|jpg)\b|\\+AppData\\+Local\\+Temp\\+)</field>
+    <description>DET-009: rundll32 running a module from a user-writable location</description>
+    <mitre>
+      <id>T1218.011</id>
+    </mitre>
+    <group>attack_stealth,</group>
+  </rule>
+
+  <rule id="100117" level="13">
+    <if_sid>61603,92025,92028,92042,92057,92069</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\+(w3wp|httpd|nginx|php-cgi|tomcat\d*)\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(cmd|powershell|pwsh|whoami|net|net1|nltest|systeminfo|ipconfig)\.exe$</field>
+    <description>DET-010: Web server process started $(win.eventdata.image) - possible web shell</description>
+    <mitre>
+      <id>T1505.003</id>
+      <id>T1059.003</id>
+    </mitre>
+    <group>attack_persistence,attack_execution,</group>
+  </rule>
+
+</group>

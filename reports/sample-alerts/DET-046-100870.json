@@ -1,0 +1,54 @@
+{
+  "timestamp": "2026-12-22T14:27:14.538+0000",
+  "rule": {
+    "level": 12,
+    "description": "DET-046: Account without sudo rights tried to use sudo",
+    "id": "100870",
+    "mitre": {
+      "id": [
+        "T1548.003"
+      ],
+      "tactic": [
+        "Privilege Escalation",
+        "Defense Evasion"
+      ],
+      "technique": [
+        "Sudo and Sudo Caching"
+      ]
+    },
+    "firedtimes": 1,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "linux",
+      "attack_privilege_escalation"
+    ]
+  },
+  "agent": {
+    "id": "001",
+    "name": "corp-lnx01",
+    "ip": "10.10.20.20"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949634.31885683",
+  "full_log": "Dec 22 14:27:14 corp-lnx01 sudo[30520]: soclab-nosudo : user NOT in sudoers ; PWD=/home/socadmin ; USER=root ; COMMAND=/usr/bin/true",
+  "predecoder": {
+    "program_name": "sudo",
+    "timestamp": "Dec 22 14:27:14",
+    "hostname": "corp-lnx01"
+  },
+  "decoder": {
+    "parent": "sudo",
+    "name": "sudo",
+    "ftscomment": "First time user executed the sudo command"
+  },
+  "data": {
+    "srcuser": "soclab-nosudo",
+    "dstuser": "root",
+    "pwd": "/home/socadmin",
+    "command": "/usr/bin/true"
+  },
+  "location": "journald"
+}

@@ -1,0 +1,530 @@
+{
+  "name": "Enterprise SOC Detection Lab coverage",
+  "domain": "enterprise-attack",
+  "versions": {
+    "attack": "20",
+    "navigator": "4.9.0",
+    "layer": "4.5"
+  },
+  "description": "Colour shows the best recorded validation status of the lab's detections for each technique. Not complete coverage.",
+  "techniques": [
+    {
+      "techniqueID": "T1003.001",
+      "tactic": "credential-access",
+      "color": "#9ccc65",
+      "comment": "DET-025 PARTIALLY VALIDATED, DET-026 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1003.002",
+      "tactic": "credential-access",
+      "color": "#9ccc65",
+      "comment": "DET-026 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1003.003",
+      "tactic": "credential-access",
+      "color": "#9ccc65",
+      "comment": "DET-026 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1016",
+      "tactic": "discovery",
+      "color": "#2e7d32",
+      "comment": "DET-031 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021",
+      "tactic": "lateral-movement",
+      "color": "#9ccc65",
+      "comment": "DET-038 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.001",
+      "tactic": "lateral-movement",
+      "color": "#9ccc65",
+      "comment": "DET-037 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.002",
+      "tactic": "lateral-movement",
+      "color": "#9ccc65",
+      "comment": "DET-033 PARTIALLY VALIDATED, DET-034 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.006",
+      "tactic": "lateral-movement",
+      "color": "#9ccc65",
+      "comment": "DET-035 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1027.010",
+      "tactic": "stealth",
+      "color": "#2e7d32",
+      "comment": "DET-005 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1033",
+      "tactic": "discovery",
+      "color": "#2e7d32",
+      "comment": "DET-031 VALIDATED, DET-041 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1046",
+      "tactic": "discovery",
+      "color": "#2e7d32",
+      "comment": "DET-032 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1047",
+      "tactic": "execution",
+      "color": "#9ccc65",
+      "comment": "DET-036 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1048",
+      "tactic": "exfiltration",
+      "color": "#2e7d32",
+      "comment": "DET-051 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1048.003",
+      "tactic": "exfiltration",
+      "color": "#2e7d32",
+      "comment": "DET-052 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1049",
+      "tactic": "discovery",
+      "color": "#2e7d32",
+      "comment": "DET-041 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1053.003",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "DET-043 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1053.005",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "DET-011 VALIDATED, DET-055 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1053.005",
+      "tactic": "execution",
+      "color": "#2e7d32",
+      "comment": "DET-011 VALIDATED, DET-055 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1059.001",
+      "tactic": "execution",
+      "color": "#2e7d32",
+      "comment": "DET-005 VALIDATED, DET-006 PARTIALLY VALIDATED, DET-054 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1059.003",
+      "tactic": "execution",
+      "color": "#9ccc65",
+      "comment": "DET-010 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1059.004",
+      "tactic": "execution",
+      "color": "#2e7d32",
+      "comment": "DET-040 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1059.005",
+      "tactic": "execution",
+      "color": "#9ccc65",
+      "comment": "DET-007 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1069.002",
+      "tactic": "discovery",
+      "color": "#2e7d32",
+      "comment": "DET-030 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1071.001",
+      "tactic": "command-and-control",
+      "color": "#2e7d32",
+      "comment": "DET-049 VALIDATED, DET-054 PARTIALLY VALIDATED, DET-056 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1071.004",
+      "tactic": "command-and-control",
+      "color": "#9ccc65",
+      "comment": "DET-047 PARTIALLY VALIDATED, DET-048 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078",
+      "tactic": "initial-access",
+      "color": "#9ccc65",
+      "comment": "DET-028 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.002",
+      "tactic": "privilege-escalation",
+      "color": "#9ccc65",
+      "comment": "DET-019 PARTIALLY VALIDATED, DET-038 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.002",
+      "tactic": "stealth",
+      "color": "#9ccc65",
+      "comment": "DET-019 PARTIALLY VALIDATED, DET-038 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1082",
+      "tactic": "discovery",
+      "color": "#2e7d32",
+      "comment": "DET-031 VALIDATED, DET-041 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1087.002",
+      "tactic": "discovery",
+      "color": "#2e7d32",
+      "comment": "DET-030 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.004",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "DET-043 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.007",
+      "tactic": "privilege-escalation",
+      "color": "#2e7d32",
+      "comment": "DET-016 VALIDATED, DET-018 VALIDATED, DET-042 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1105",
+      "tactic": "command-and-control",
+      "color": "#2e7d32",
+      "comment": "DET-002 PARTIALLY VALIDATED, DET-006 PARTIALLY VALIDATED, DET-008 PARTIALLY VALIDATED, DET-044 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.001",
+      "tactic": "credential-access",
+      "color": "#2e7d32",
+      "comment": "DET-027 PARTIALLY VALIDATED, DET-028 PARTIALLY VALIDATED, DET-039 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.003",
+      "tactic": "credential-access",
+      "color": "#9ccc65",
+      "comment": "DET-004 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1136.001",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "DET-017 PARTIALLY VALIDATED, DET-018 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1136.002",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "DET-017 PARTIALLY VALIDATED, DET-018 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1140",
+      "tactic": "stealth",
+      "color": "#9ccc65",
+      "comment": "DET-008 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1197",
+      "tactic": "stealth",
+      "color": "#9ccc65",
+      "comment": "DET-008 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1204.002",
+      "tactic": "execution",
+      "color": "#9ccc65",
+      "comment": "DET-001 PARTIALLY VALIDATED, DET-003 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1218.005",
+      "tactic": "stealth",
+      "color": "#9ccc65",
+      "comment": "DET-007 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1218.010",
+      "tactic": "stealth",
+      "color": "#9ccc65",
+      "comment": "DET-009 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1218.011",
+      "tactic": "stealth",
+      "color": "#9ccc65",
+      "comment": "DET-009 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1482",
+      "tactic": "discovery",
+      "color": "#2e7d32",
+      "comment": "DET-030 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1505.003",
+      "tactic": "persistence",
+      "color": "#9ccc65",
+      "comment": "DET-010 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1543.002",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "DET-043 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1543.003",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "DET-014 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1546.003",
+      "tactic": "persistence",
+      "color": "#9ccc65",
+      "comment": "DET-015 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1547.001",
+      "tactic": "persistence",
+      "color": "#2e7d32",
+      "comment": "DET-012 VALIDATED, DET-013 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1548.003",
+      "tactic": "privilege-escalation",
+      "color": "#2e7d32",
+      "comment": "DET-046 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1558.003",
+      "tactic": "credential-access",
+      "color": "#9ccc65",
+      "comment": "DET-029 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1560.001",
+      "tactic": "collection",
+      "color": "#9ccc65",
+      "comment": "DET-053 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1566.001",
+      "tactic": "initial-access",
+      "color": "#9ccc65",
+      "comment": "DET-003 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1569.002",
+      "tactic": "execution",
+      "color": "#9ccc65",
+      "comment": "DET-034 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1571",
+      "tactic": "command-and-control",
+      "color": "#9ccc65",
+      "comment": "DET-050 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1572",
+      "tactic": "command-and-control",
+      "color": "#9ccc65",
+      "comment": "DET-047 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685",
+      "tactic": "defense-impairment",
+      "color": "#2e7d32",
+      "comment": "DET-022 PARTIALLY VALIDATED, DET-024 PARTIALLY VALIDATED, DET-045 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685.001",
+      "tactic": "defense-impairment",
+      "color": "#2e7d32",
+      "comment": "DET-021 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685.004",
+      "tactic": "defense-impairment",
+      "color": "#2e7d32",
+      "comment": "DET-045 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685.005",
+      "tactic": "defense-impairment",
+      "color": "#9ccc65",
+      "comment": "DET-020 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685.006",
+      "tactic": "defense-impairment",
+      "color": "#2e7d32",
+      "comment": "DET-045 VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1686.003",
+      "tactic": "defense-impairment",
+      "color": "#9ccc65",
+      "comment": "DET-023 PARTIALLY VALIDATED",
+      "enabled": true,
+      "showSubtechniques": false
+    }
+  ],
+  "legendItems": [
+    {
+      "label": "VALIDATED",
+      "color": "#2e7d32"
+    },
+    {
+      "label": "PARTIALLY VALIDATED",
+      "color": "#9ccc65"
+    },
+    {
+      "label": "NOT TESTED",
+      "color": "#ffd54f"
+    },
+    {
+      "label": "FAILED",
+      "color": "#e57373"
+    },
+    {
+      "label": "PLANNED",
+      "color": "#cfd8dc"
+    }
+  ]
+}

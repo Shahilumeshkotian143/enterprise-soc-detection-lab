@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-12-22T14:33:05.821+0000",
+  "rule": {
+    "level": 14,
+    "description": "DET-056: corp-lnx01: DET-044 on the endpoint and DET-049 on the network, 0 seconds apart",
+    "id": "101100",
+    "mitre": {
+      "id": [
+        "T1071.001"
+      ],
+      "tactic": [
+        "Command and Control"
+      ],
+      "technique": [
+        "Web Protocols"
+      ]
+    },
+    "firedtimes": 1,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "correlation",
+      "attack_command_and_control"
+    ]
+  },
+  "agent": {
+    "id": "000",
+    "name": "soc-siem01"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949985.32043822",
+  "full_log": "{\"soclab_correlation\":\"endpoint_network\",\"asset\":\"corp-lnx01\",\"window_seconds\":600,\"seconds_apart\":0,\"endpoint_detection\":\"DET-044\",\"endpoint_rule\":\"100850\",\"endpoint_description\":\"DET-044: File with a known-bad SHA-256 written: /tmp/soclab-atk007/downloaded.txt\",\"endpoint_alert_id\":\"1797949982.32039934\",\"endpoint_time\":\"2026-12-22T14:33:02Z\",\"network_detection\":\"DET-049\",\"network_rule\":\"100905\",\"network_description\":\"DET-049: Laboratory network signature: SOCLAB TEST EICAR test file in an HTTP response\",\"network_alert_id\":\"1797949982.32041307\",\"network_time\":\"2026-12-22T14:33:02Z\",\"network_src_ip\":\"203.0.113.50\",\"network_dest_ip\":\"10.10.20.20\",\"community_id\":\"1:IaDj/9DfAR+wze7rgYFbltUfjuo=\"}",
+  "decoder": {
+    "name": "json"
+  },
+  "data": {
+    "soclab_correlation": "endpoint_network",
+    "asset": "corp-lnx01",
+    "window_seconds": "600",
+    "seconds_apart": "0",
+    "endpoint_detection": "DET-044",
+    "endpoint_rule": "100850",
+    "endpoint_description": "DET-044: File with a known-bad SHA-256 written: /tmp/soclab-atk007/downloaded.txt",
+    "endpoint_alert_id": "1797949982.32039934",
+    "endpoint_time": "2026-12-22T14:33:02Z",
+    "network_detection": "DET-049",
+    "network_rule": "100905",
+    "network_description": "DET-049: Laboratory network signature: SOCLAB TEST EICAR test file in an HTTP response",
+    "network_alert_id": "1797949982.32041307",
+    "network_time": "2026-12-22T14:33:02Z",
+    "network_src_ip": "203.0.113.50",
+    "network_dest_ip": "10.10.20.20",
+    "community_id": "1:IaDj/9DfAR+wze7rgYFbltUfjuo="
+  },
+  "location": "/var/log/soclab/correlations.json"
+}

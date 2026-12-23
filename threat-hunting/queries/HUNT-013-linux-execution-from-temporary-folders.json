@@ -1,0 +1,203 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "bool": {
+                  "minimum_should_match": 1,
+                  "should": [
+                    {
+                      "bool": {
+                        "filter": [
+                          {
+                            "term": {
+                              "decoder.name": "auditd"
+                            }
+                          },
+                          {
+                            "term": {
+                              "data.audit.type": "SYSCALL"
+                            }
+                          },
+                          {
+                            "terms": {
+                              "data.audit.syscall": [
+                                "59",
+                                "11"
+                              ]
+                            }
+                          },
+                          {
+                            "bool": {
+                              "minimum_should_match": 1,
+                              "should": [
+                                {
+                                  "prefix": {
+                                    "data.audit.exe": "/tmp/"
+                                  }
+                                },
+                                {
+                                  "prefix": {
+                                    "data.audit.exe": "/var/tmp/"
+                                  }
+                                },
+                                {
+                                  "prefix": {
+                                    "data.audit.exe": "/dev/shm/"
+                                  }
+                                },
+                                {
+                                  "prefix": {
+                                    "data.audit.exe": "/run/user/"
+                                  }
+                                },
+                                {
+                                  "wildcard": {
+                                    "data.audit.exe": "*/.*"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "bool": {
+                        "filter": [
+                          {
+                            "term": {
+                              "location": "syscheck"
+                            }
+                          },
+                          {
+                            "bool": {
+                              "minimum_should_match": 1,
+                              "should": [
+                                {
+                                  "prefix": {
+                                    "syscheck.path": "/tmp/"
+                                  }
+                                },
+                                {
+                                  "prefix": {
+                                    "syscheck.path": "/var/tmp/"
+                                  }
+                                },
+                                {
+                                  "prefix": {
+                                    "syscheck.path": "/dev/shm/"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "programs_run": {
+      "filter": {
+        "term": {
+          "decoder.name": "auditd"
+        }
+      },
+      "aggs": {
+        "programs": {
+          "terms": {
+            "field": "data.audit.exe",
+            "size": 25
+          },
+          "aggs": {
+            "servers": {
+              "terms": {
+                "field": "agent.name",
+                "size": 5
+              }
+            },
+            "login_accounts": {
+              "terms": {
+                "field": "data.audit.auid",
+                "size": 5
+              }
+            },
+            "run_as_uid": {
+              "terms": {
+                "field": "data.audit.uid",
+                "size": 5
+              }
+            },
+            "working_folders": {
+              "terms": {
+                "field": "data.audit.cwd",
+                "size": 3
+              }
+            },
+            "first_seen": {
+              "min": {
+                "field": "timestamp"
+              }
+            },
+            "last_seen": {
+              "max": {
+                "field": "timestamp"
+              }
+            }
+          }
+        }
+      }
+    },
+    "files_in_temporary_folders": {
+      "filter": {
+        "term": {
+          "location": "syscheck"
+        }
+      },
+      "aggs": {
+        "change_types": {
+          "terms": {
+            "field": "syscheck.event",
+            "size": 5
+          }
+        },
+        "files": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "agent.name"
+              },
+              {
+                "field": "syscheck.path"
+              },
+              {
+                "field": "syscheck.event"
+              }
+            ],
+            "size": 25
+          }
+        }
+      }
+    }
+  }
+}

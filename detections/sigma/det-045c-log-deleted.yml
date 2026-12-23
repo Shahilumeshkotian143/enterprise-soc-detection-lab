@@ -1,0 +1,36 @@
+title: Linux logging or auditing tampered with - log deleted
+id: 52ca2b48-99ba-5921-8913-588996b01f4d
+status: experimental
+description: Removing audit rules, stopping logging services or deleting logs hides what happens next.
+  Lab detection DET-045.
+references:
+- https://attack.mitre.org/techniques/T1685/
+- https://attack.mitre.org/techniques/T1685/004/
+- https://attack.mitre.org/techniques/T1685/006/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.defense-impairment
+- attack.t1685.004
+- attack.t1685
+- attack.t1685.006
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: soclab_exec
+    exe|endswith:
+    - /rm
+    - /truncate
+    - /shred
+  selection_target:
+  - a1|startswith: /var/log/
+  - a2|startswith: /var/log/
+  - a3|startswith: /var/log/
+  - a4|startswith: /var/log/
+  condition: selection and selection_target
+falsepositives:
+- Maintenance that restarts logging (a restart does not match; stop does)
+- Manual log cleanup by administrators
+level: critical

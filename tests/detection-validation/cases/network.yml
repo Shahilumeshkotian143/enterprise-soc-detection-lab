@@ -1,0 +1,87 @@
+# Live network cases: real traffic from corp-lnx01 to the simulated server on soc-siem01,
+# seen by Suricata and Zeek on the sensor interface. Run with live_validate.py.
+#
+# Prerequisites:
+#   - Suricata and Zeek installed on soc-siem01, and configure-manager.sh --with-sensor
+#   - on soc-siem01:  sudo ./atk-net-server.sh start
+#   - the lab marker file on both VMs
+defaults:
+  agent: corp-lnx01
+  host_ip: 10.10.20.20
+  # Zeek writes a connection record only when the connection has ended or timed out.
+  timeout: 150
+
+cases:
+  # False-positive check. It runs first, after a pause that outlasts the rate limits of
+  # DET-032 and DET-041, so an earlier true positive cannot hide a false one.
+  - id: LIVE-N90
+    scenario: BENIGN-WEB
+    benign: true
+    description: An ordinary web request to the external server
+    setup:
+      - {sleep: 125}
+    run:
+      # A benign case must fail if the activity did not happen, so curl's status is kept.
+      - {vm: corp-lnx01, command: "sudo ip route replace 203.0.113.0/24 via 10.10.20.5 && curl -sSf --max-time 10 http://203.0.113.50/index.html >/dev/null; status=$?; sudo ip route del 203.0.113.0/24 via 10.10.20.5; exit $status"}
+
+  # The correlator writes one pair per machine and rule pair every ten minutes, so wait
+  # that long before repeating this case.
+  - id: LIVE-N01
+    scenario: ATK-007
+    description: EICAR test file downloaded over HTTP (sensor and endpoint both see it, then correlated)
+    run:
+      - {vm: corp-lnx01, script: atk-007-known-bad-file.sh, args: [download]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-007-known-bad-file.sh, args: [cleanup]}
+    expect:
+      - {rule: "100905", detection: DET-049}
+      - {rule: "100850", detection: DET-044}
+      - {rule: "101100", detection: DET-056}
+
+  - id: LIVE-N02
+    scenario: ATK-010
+    description: Forty ports probed on one host
+    run:
+      - {vm: corp-lnx01, script: atk-010-port-scan.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-010-port-scan.sh, args: [cleanup]}
+    expect:
+      - {rule: "100911", detection: DET-032}
+
+  - id: LIVE-N03
+    scenario: ATK-011
+    description: Query for the indicator domain and a query with a very long label
+    # Unanswered queries are logged when Zeek's UDP flow times out, about a minute later.
+    timeout: 200
+    setup:
+      - {vm: corp-lnx01, command: "command -v dig >/dev/null || sudo apt-get install -y -qq bind9-dnsutils >/dev/null"}
+    run:
+      - {vm: corp-lnx01, script: atk-011-suspicious-dns.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-011-suspicious-dns.sh, args: [cleanup]}
+    expect:
+      - {rule: "100901", detection: DET-047}
+      - {rule: "100903", detection: DET-048}
+      - {rule: "100905", detection: DET-049}
+
+  - id: LIVE-N04
+    scenario: ATK-012
+    description: Twelve megabytes uploaded to an external address
+    run:
+      - {vm: corp-lnx01, script: atk-012-data-upload.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-012-data-upload.sh, args: [cleanup]}
+    expect:
+      - {rule: "100920", detection: DET-051}
+      - {rule: "100921", detection: DET-052}
+
+  - id: LIVE-N05
+    scenario: ATK-013
+    description: Connection to TCP 4444 and a beacon-style HTTP request
+    run:
+      - {vm: corp-lnx01, script: atk-013-beacon.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-013-beacon.sh, args: [cleanup]}
+    expect:
+      - {rule: "100905", detection: DET-049}
+      - {rule: "100906", detection: DET-050}

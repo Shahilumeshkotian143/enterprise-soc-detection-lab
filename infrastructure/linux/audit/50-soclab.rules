@@ -1,0 +1,29 @@
+## SOC lab audit rules - telemetry required by the Linux detections.
+## Install:  sudo cp 50-soclab.rules /etc/audit/rules.d/ && sudo augenrules --load
+## Verify:   sudo auditctl -l
+## The key (-k) is what the Wazuh rules match on (field audit.key).
+
+## Commands run by real users (login UID >= 1000), including what they run through sudo.
+## Required by DET-040 (download and execute) and DET-041 (discovery commands).
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k soclab_exec
+-a always,exit -F arch=b32 -S execve -F auid>=1000 -F auid!=unset -k soclab_exec
+
+## Account and privilege files.
+-w /etc/passwd -p wa -k soclab_identity
+-w /etc/shadow -p wa -k soclab_identity
+-w /etc/group -p wa -k soclab_identity
+-w /etc/gshadow -p wa -k soclab_identity
+-w /etc/sudoers -p wa -k soclab_sudoers
+-w /etc/sudoers.d/ -p wa -k soclab_sudoers
+
+## Persistence locations.
+-w /etc/crontab -p wa -k soclab_cron
+-w /etc/cron.d/ -p wa -k soclab_cron
+-w /var/spool/cron/crontabs/ -p wa -k soclab_cron
+-w /etc/systemd/system/ -p wa -k soclab_systemd
+
+## Remote access and security tooling configuration.
+-w /etc/ssh/sshd_config -p wa -k soclab_sshd_config
+-w /etc/ssh/sshd_config.d/ -p wa -k soclab_sshd_config
+-w /etc/audit/ -p wa -k soclab_audit_config
+-w /var/ossec/etc/ -p wa -k soclab_agent_config

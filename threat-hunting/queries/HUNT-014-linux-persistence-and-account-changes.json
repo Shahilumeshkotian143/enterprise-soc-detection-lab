@@ -1,0 +1,164 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "bool": {
+                  "minimum_should_match": 1,
+                  "should": [
+                    {
+                      "bool": {
+                        "filter": [
+                          {
+                            "term": {
+                              "decoder.name": "auditd"
+                            }
+                          },
+                          {
+                            "terms": {
+                              "data.audit.key": [
+                                "soclab_cron",
+                                "soclab_systemd",
+                                "soclab_sshd_config",
+                                "soclab_sudoers",
+                                "soclab_identity"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "bool": {
+                        "filter": [
+                          {
+                            "term": {
+                              "location": "syscheck"
+                            }
+                          },
+                          {
+                            "bool": {
+                              "minimum_should_match": 1,
+                              "should": [
+                                {
+                                  "wildcard": {
+                                    "syscheck.path": "*/.ssh/*"
+                                  }
+                                },
+                                {
+                                  "wildcard": {
+                                    "syscheck.path": "*cron*"
+                                  }
+                                },
+                                {
+                                  "wildcard": {
+                                    "syscheck.path": "*/systemd/system/*"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "audit_watches": {
+      "filter": {
+        "term": {
+          "decoder.name": "auditd"
+        }
+      },
+      "aggs": {
+        "by_key": {
+          "terms": {
+            "field": "data.audit.key",
+            "size": 10
+          },
+          "aggs": {
+            "programs": {
+              "terms": {
+                "field": "data.audit.exe",
+                "size": 5
+              }
+            },
+            "login_accounts": {
+              "terms": {
+                "field": "data.audit.auid",
+                "size": 5
+              }
+            },
+            "servers": {
+              "terms": {
+                "field": "agent.name",
+                "size": 3
+              }
+            },
+            "first_seen": {
+              "min": {
+                "field": "timestamp"
+              }
+            },
+            "last_seen": {
+              "max": {
+                "field": "timestamp"
+              }
+            }
+          }
+        }
+      }
+    },
+    "file_integrity": {
+      "filter": {
+        "term": {
+          "location": "syscheck"
+        }
+      },
+      "aggs": {
+        "changes": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "agent.name"
+              },
+              {
+                "field": "syscheck.path"
+              },
+              {
+                "field": "syscheck.event"
+              }
+            ],
+            "size": 25
+          },
+          "aggs": {
+            "last_seen": {
+              "max": {
+                "field": "timestamp"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

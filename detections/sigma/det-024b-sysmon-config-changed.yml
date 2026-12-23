@@ -1,0 +1,22 @@
+title: Sysmon stopped or reconfigured - sysmon config changed
+id: 2b55b823-50fb-5d22-99f1-23c542a24e96
+status: experimental
+description: Sysmon provides most endpoint visibility in this lab. Stopping it or loading a new configuration
+  can hide activity. Lab detection DET-024.
+references:
+- https://attack.mitre.org/techniques/T1685/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+  product: windows
+  category: sysmon_status
+detection:
+  selection:
+    EventID: 16
+  condition: selection
+falsepositives:
+- Sysmon upgrades and planned configuration changes
+level: high

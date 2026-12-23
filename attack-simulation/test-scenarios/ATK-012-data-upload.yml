@@ -1,0 +1,42 @@
+id: ATK-012
+name: Large upload to an external server
+platforms: [network]
+host: >-
+  corp-lnx01 (10.10.20.20) uploads to the simulated internet server (203.0.113.50) on
+  soc-siem01, whose Zeek sensor sees the transfer.
+script: atk-012-data-upload.sh
+objective: >-
+  Show that a large transfer from an internal host to an outside address, the shape of data
+  theft over plain HTTP, is detected from network records.
+attack:
+  - T1048.003
+prerequisites:
+  - >-
+    Both VMs running with the lab marker; Zeek and the lab forwarder on soc-siem01; the
+    simulated server started there (sudo ./atk-net-server.sh start).
+expected_behaviour: >-
+  The script writes 12,000,000 random bytes (no real data) to /tmp/soclab-atk012 and posts
+  them with curl to http://203.0.113.50/upload. Zeek records the connection and the HTTP
+  request; the manager raises DET-051 (rule 100920, large outbound byte count) and DET-052
+  (rule 100921, large HTTP request body).
+telemetry:
+  - Zeek conn.log (bytes sent by the client) and http.log (request body length).
+troubleshooting:
+  - problem: The run stops with "upload failed".
+    fix: >-
+      Start the simulated server on soc-siem01 (sudo ./atk-net-server.sh start) and check
+      the route to 203.0.113.0/24 via 10.10.20.5.
+  - problem: DET-052 is missing but DET-051 fired.
+    fix: Check that Zeek's http.log has the request and its request_body_len.
+cleanup_note: cleanup deletes the random data and removes the route to 203.0.113.0/24.
+atomic:
+  - technique: T1048.003
+    test: 1
+    name: "Exfiltration Over Alternative Protocol - HTTP"
+    guid: 1d1abbd6-a3d3-4b2e-bef5-c59293f46eff
+    executor: manual
+    platform: linux
+    comparison: >-
+      A manual test: the victim writes a file to a staging folder and serves it with Python
+      on port 1337 for another host to download; the lab pushes 12 MB of random bytes to the
+      simulated server with curl.

@@ -1,0 +1,23 @@
+title: DNS query for a known indicator domain - dns indicator (Sysmon)
+id: c2d8218c-e05e-5eda-a17d-564f3d1380b2
+status: experimental
+description: A query for a domain on the lab's indicator list (soclab-c2.test, a reserved name used only
+  by the simulations). Lab detection DET-048.
+references:
+- https://attack.mitre.org/techniques/T1071/004/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.command-and-control
+- attack.t1071.004
+logsource:
+  product: windows
+  category: dns_query
+detection:
+  selection:
+  - QueryName: soclab-c2.test
+  - QueryName|endswith: .soclab-c2.test
+  condition: selection
+falsepositives:
+- Analysts looking up indicators during an investigation
+level: high

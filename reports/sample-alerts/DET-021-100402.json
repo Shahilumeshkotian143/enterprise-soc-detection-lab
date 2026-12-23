@@ -1,0 +1,78 @@
+{
+  "timestamp": "2026-12-22T14:17:09.744+0000",
+  "rule": {
+    "level": 12,
+    "description": "DET-021: System audit policy changed by socadmin",
+    "id": "100402",
+    "mitre": {
+      "id": [
+        "T1685.001",
+        "T1562.002"
+      ],
+      "tactic": [
+        "Defense Evasion"
+      ],
+      "technique": [
+        "Disable Windows Event Logging"
+      ]
+    },
+    "firedtimes": 2,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "windows",
+      "attack_defense_impairment"
+    ]
+  },
+  "agent": {
+    "id": "002",
+    "name": "corp-ws01",
+    "ip": "10.10.20.101"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949029.30584741",
+  "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Security-Auditing\",\"providerGuid\":\"{54849625-5478-4994-a5ba-3e3b0328c30d}\",\"eventID\":\"4719\",\"version\":\"1\",\"level\":\"0\",\"task\":\"13568\",\"opcode\":\"0\",\"keywords\":\"0x8020000000000000\",\"systemTime\":\"2026-12-22T14:17:08.8230187Z\",\"eventRecordID\":\"28189\",\"processID\":\"844\",\"threadID\":\"5812\",\"channel\":\"Security\",\"computer\":\"corp-ws01\",\"severityValue\":\"AUDIT_SUCCESS\",\"message\":\"\\\"System audit policy was changed.\\r\\n\\r\\nSubject:\\r\\n\\tSecurity ID:\\t\\tS-1-5-21-3823632469-644568284-2299270811-1000\\r\\n\\tAccount Name:\\t\\tsocadmin\\r\\n\\tAccount Domain:\\t\\tCORP-WS01\\r\\n\\tLogon ID:\\t\\t0x11E8D7C\\r\\n\\r\\nAudit Policy Change:\\r\\n\\tCategory:\\t\\tDS Access\\r\\n\\tSubcategory:\\t\\tDetailed Directory Service Replication\\r\\n\\tSubcategory GUID:\\t{0cce923e-69ae-11d9-bed3-505054503030}\\r\\n\\tChanges:\\t\\tSuccess Added\\\"\"},\"eventdata\":{\"subjectUserSid\":\"S-1-5-21-3823632469-644568284-2299270811-1000\",\"subjectUserName\":\"socadmin\",\"subjectDomainName\":\"CORP-WS01\",\"subjectLogonId\":\"0x11e8d7c\",\"categoryId\":\"%%8279\",\"subcategoryId\":\"%%14083\",\"subcategoryGuid\":\"{0cce923e-69ae-11d9-bed3-505054503030}\",\"auditPolicyChangesId\":\"%%8449\",\"clientProcessId\":\"3388\",\"clientProcessStartKey\":\"1970324836975455\",\"category\":\"DS Access\",\"subcategory\":\"Detailed Directory Service Replication\",\"auditPolicyChanges\":\"Success added\"}}}",
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Security-Auditing",
+        "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+        "eventID": "4719",
+        "version": "1",
+        "level": "0",
+        "task": "13568",
+        "opcode": "0",
+        "keywords": "0x8020000000000000",
+        "systemTime": "2026-12-22T14:17:08.8230187Z",
+        "eventRecordID": "28189",
+        "processID": "844",
+        "threadID": "5812",
+        "channel": "Security",
+        "computer": "corp-ws01",
+        "severityValue": "AUDIT_SUCCESS",
+        "message": "\"System audit policy was changed.\r\n\r\nSubject:\r\n\tSecurity ID:\t\tS-1-5-21-3823632469-644568284-2299270811-1000\r\n\tAccount Name:\t\tsocadmin\r\n\tAccount Domain:\t\tCORP-WS01\r\n\tLogon ID:\t\t0x11E8D7C\r\n\r\nAudit Policy Change:\r\n\tCategory:\t\tDS Access\r\n\tSubcategory:\t\tDetailed Directory Service Replication\r\n\tSubcategory GUID:\t{0cce923e-69ae-11d9-bed3-505054503030}\r\n\tChanges:\t\tSuccess Added\""
+      },
+      "eventdata": {
+        "subjectUserSid": "S-1-5-21-3823632469-644568284-2299270811-1000",
+        "subjectUserName": "socadmin",
+        "subjectDomainName": "CORP-WS01",
+        "subjectLogonId": "0x11e8d7c",
+        "categoryId": "%%8279",
+        "subcategoryId": "%%14083",
+        "subcategoryGuid": "{0cce923e-69ae-11d9-bed3-505054503030}",
+        "auditPolicyChangesId": "%%8449",
+        "clientProcessId": "3388",
+        "clientProcessStartKey": "1970324836975455",
+        "category": "DS Access",
+        "subcategory": "Detailed Directory Service Replication",
+        "auditPolicyChanges": "Success added"
+      }
+    }
+  },
+  "location": "EventChannel"
+}

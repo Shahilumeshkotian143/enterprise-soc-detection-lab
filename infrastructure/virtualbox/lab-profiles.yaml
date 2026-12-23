@@ -1,0 +1,67 @@
+# Virtual machine definitions used by labctl.py.
+#
+# Linux VMs (os: linux, the default) are built from the Ubuntu cloud image with cloud-init.
+# Windows VMs (os: windows) are built from a Windows installation ISO that YOU download from
+# Microsoft (for example the Windows 11 Enterprise evaluation) and pass with --iso. The ISO
+# is never downloaded or stored by this project, and labctl needs --accept-eula to confirm
+# that you accept its licence terms. Windows 11 needs at least 4096 MB and 64 GB.
+#
+# Every value can be changed. Nothing here depends on a particular computer: lower
+# cpus / memory_mb if your host is small (see architecture/deployment-architecture.md).
+# disk_gb is passed to VirtualBox as disk_gb * 1024 MiB, so the sizes are GiB.
+#
+# "profiles" records which deployment profiles use a VM; labctl does not read it. The
+# networks and addresses below are those of profiles A and B. Profile C (segmented
+# networks) is PLANNED and will need its own definitions (architecture/network-architecture.md).
+
+network:
+  # VirtualBox "internal network": VMs can talk to each other, the host cannot join it.
+  internal_name: soclab-lan
+  prefix_length: 24
+
+admin_user: socadmin
+
+vms:
+  soc-siem01:
+    description: Wazuh manager, indexer and dashboard, plus the Suricata/Zeek sensor
+    role: siem
+    profiles: [A, B, C]
+    cpus: 4
+    memory_mb: 8192
+    disk_gb: 50
+    lan_ip: 10.10.20.5
+    mac_nat: "080027000005"
+    mac_lan: "080027100005"
+    ssh_port: 2205
+    # The sensor must see frames addressed to other VMs on the internal network.
+    promiscuous: true
+    cloud_init: cloud-init/user-data.tmpl.yaml
+
+  corp-lnx01:
+    description: Linux server endpoint with the Wazuh agent and auditd
+    role: linux-endpoint
+    profiles: [B, C]
+    cpus: 2
+    memory_mb: 2048
+    disk_gb: 20
+    lan_ip: 10.10.20.20
+    mac_nat: "080027000020"
+    mac_lan: "080027100020"
+    ssh_port: 2220
+    promiscuous: false
+    cloud_init: cloud-init/user-data.tmpl.yaml
+
+  corp-ws01:
+    description: Windows 11 Enterprise (evaluation) workstation with Sysmon and the Wazuh agent
+    role: windows-endpoint
+    os: windows
+    profiles: [B, C]
+    cpus: 2
+    memory_mb: 4096
+    disk_gb: 64
+    # There is no DHCP server in the lab, so this address is set statically after install.
+    lan_ip: 10.10.20.101
+    mac_nat: "080027000101"
+    mac_lan: "080027100101"
+    ssh_port: 22101
+    promiscuous: false

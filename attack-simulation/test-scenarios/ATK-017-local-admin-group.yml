@@ -1,0 +1,61 @@
+id: ATK-017
+name: Account added to the local Administrators group
+platforms: [windows]
+host: >-
+  corp-ws01 (10.10.20.101, Windows 11 Enterprise Evaluation, Sysmon and the Wazuh agent);
+  the commands are sent over SSH from the computer that manages the lab.
+objective: >-
+  Show the two forms of a privileged group change: a brand-new account made an administrator
+  in one session, reported by the correlation DET-018, and an existing account made an
+  administrator, reported by DET-016.
+attack:
+  - T1136.001
+  - T1098.007
+prerequisites:
+  - >-
+    corp-ws01 running with the lab audit policy (Set-LabLogging.ps1 turns on User Account
+    Management and Security Group Management auditing) and its Wazuh agent connected.
+  - The lab marker C:\ProgramData\soclab\lab-host; each command exits with code 3 without it.
+  - No local accounts named soclab-w04 or soclab-w09 exist.
+expected_behaviour: >-
+  LIVE-W04 creates soclab-w04 (no password) and adds it to Administrators (by its
+  well-known SID S-1-5-32-544, so the command works in any language) in one SSH session.
+  Windows writes 4720, then 4732 with the same logon ID: the manager raises DET-017 (rule
+  100303) for the account and DET-018 (rule 101001: a privileged group change in the same
+  logon session as an account creation within 900 seconds). Wazuh raises one alert per event,
+  so the 4732 is reported as 101001 and not as its parent rule 100301. LIVE-W09 creates
+  soclab-w09 in its setup, then adds it to Administrators from a new SSH session; the logon
+  IDs differ, so DET-016 (rule 100301) reports the change.
+telemetry:
+  - Security Event ID 4720 (User Account Management auditing).
+  - Security Event ID 4732 (Security Group Management auditing), with the subject's logon ID.
+troubleshooting:
+  - problem: DET-016 (100301) is missing in LIVE-W04.
+    fix: >-
+      Expected: 101001, a child of 100301, reports that event. LIVE-W09 is the test of
+      100301.
+  - problem: DET-018 is missing in LIVE-W04.
+    fix: >-
+      Both commands must run in one session (one SSH command); compare subjectLogonId in the
+      4720 and 4732 events.
+  - problem: No 4732 events at all.
+    fix: Check auditpol /get /subcategory:"Security Group Management" (Success must be on).
+cleanup_note: >-
+  Deleting an account also removes its group memberships. Clear-LabTest.ps1 also removes
+  leftover soclab- accounts and Administrators members that were not there when
+  Initialize-LabTest.ps1 took its baseline.
+atomic:
+  - technique: T1136.001
+    test: 8
+    name: "Create a new Windows admin user"
+    guid: fda74566-a604-4581-a4cc-fbbe21d66559
+    executor: command_prompt
+    platform: windows
+    comparison: >-
+      Close to LIVE-W04: net user /add then net localgroup administrators /add in one
+      session, but with a password on the command line; the lab's account has none.
+atomic_note: >-
+  The index has no test for T1098.007, so LIVE-W09 (an existing account added to
+  Administrators) has no Atomic counterpart. T1078.003 test 1, "Create local account with
+  admin privileges" (a524ce99-86de-4db6-b4f9-e08f35a47a15), follows the same pattern as test 8
+  above under the Valid Accounts technique.

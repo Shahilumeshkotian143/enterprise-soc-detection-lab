@@ -1,0 +1,99 @@
+id: HUNT-018
+name: Repeated outbound connections and HTTP clients that look like beacons
+platform: network
+hypothesis: >-
+  Command-and-control implants contact their server again and again, often at a fixed
+  interval, with small requests and an unusual or fixed HTTP client name. If so, Zeek shows
+  an internal host connecting to the same external address and port many times, spread
+  evenly over time, and HTTP requests with a user agent that no browser uses.
+objective: >-
+  For every internal host and external destination, count connections, the number of
+  different minutes in which they happened and the bytes sent, and list the HTTP clients
+  (user agents) and the URIs they requested.
+attack:
+  - {technique: T1071.001, tactic: command-and-control}
+  - {technique: T1571, tactic: command-and-control}
+telemetry:
+  - Zeek conn.log and http.log (user_agent, host, uri, method), forwarded to the manager as JSON. Encrypted HTTPS hides user agents and URIs; only the connection pattern remains.
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - terms: {data.zeek_log: [conn, http]}
+        - prefix: {data.src_ip: "10.10.20."}
+      must_not:
+        - prefix: {data.dest_ip: "10.10.20."}
+        - prefix: {data.dest_ip: "224."}
+        - prefix: {data.dest_ip: "239."}
+        - prefix: {data.dest_ip: "255."}
+        - prefix: {data.dest_ip: "ff0"}
+  aggs:
+    connections:
+      filter: {term: {data.zeek_log: conn}}
+      aggs:
+        destinations:
+          multi_terms:
+            terms:
+              - {field: data.src_ip}
+              - {field: data.dest_ip}
+              - {field: data.dest_port}
+            size: 20
+          aggs:
+            minutes_with_connections: {date_histogram: {field: timestamp, fixed_interval: 1m, min_doc_count: 1}}
+            first_seen: {min: {field: timestamp}}
+            last_seen: {max: {field: timestamp}}
+            bytes_sent:
+              sum:
+                script:
+                  lang: painless
+                  source: "doc['data.orig_bytes'].size() == 0 ? 0 : Long.parseLong(doc['data.orig_bytes'].value)"
+    http_clients:
+      filter: {term: {data.zeek_log: http}}
+      aggs:
+        clients:
+          multi_terms:
+            terms:
+              - {field: data.src_ip}
+              - {field: data.host}
+              - {field: data.user_agent}
+            size: 20
+          aggs:
+            methods: {terms: {field: data.method, size: 3}}
+            uris: {terms: {field: data.uri, size: 3}}
+explanation: >-
+  The search keeps Zeek connection and HTTP records from lab hosts to addresses outside the
+  lab network, without multicast and broadcast. For each source, destination and port the
+  table shows the number of connections, in how many different minutes they happened, the
+  first and last time and the bytes sent. Many connections spread over many minutes with
+  few bytes each is the beacon pattern; a regular interval can be confirmed by listing the
+  connection times. The HTTP table shows which client names (user agents) talked to which
+  web servers and what they asked for; scripts and implants often use a fixed or invented
+  user agent.
+expected_findings: >-
+  Normally: browsers and update services with well-known user agents, irregular timing.
+  If the hypothesis is true: one host contacting one external address at a steady rhythm
+  for hours, with a small, fixed request size and an unusual user agent.
+investigation:
+  - List the connection times for the suspicious pair and compute the intervals; a steady interval with small jitter is typical of beacons.
+  - Find the process on the source host that makes the connections (Sysmon Event ID 3 on Windows).
+  - Look up the destination (owner, reputation) and block it at the firewall if it is confirmed.
+false_positives:
+  - Update checks, telemetry and monitoring agents (regular by design).
+  - Messaging and collaboration clients that keep connections open.
+recommended_rule: >-
+  Covered for the lab's test user agent and URI by DET-049 (laboratory network signature)
+  and for unusual ports by DET-050. A general beacon rule needs timing statistics over
+  hours, which Wazuh rules cannot compute; this hunt (run regularly) is the control.
+related_detections: [DET-049, DET-050]
+reviewed_run: '2026-12-23T16:01:02Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 258 events. The HTTP
+  clients to the lab sim server 203.0.113.50 are 10.10.20.20 (corp-lnx01) with user agent
+  curl/8.5.0 (GET /eicar.txt, GET /index.html, POST /upload) and with user agent soclab-beacon
+  (GET /soclab-test/checkin, five regular check-ins). These are the ATK-013 beacon and the
+  ATK-007/012 file traffic. The regular same-destination check-ins are the beacon pattern the
+  hunt looks for; every flow goes to the lab sim server, none to the real internet.
+outcome: >-
+  Executed on real traffic; the beacon is the ATK-013 simulation to the lab sim server. No new
+  rule: the C2/beacon detections cover this shape.

@@ -1,0 +1,164 @@
+id: HUNT-001
+name: PowerShell with encoded commands, downloads or a hidden window
+platform: windows
+hypothesis: >-
+  Someone who runs code on a Windows host uses PowerShell features that hide what the
+  command does or fetch more code from the network: an encoded command, a download cradle,
+  Invoke-Expression, Base64 decoding or a hidden window. If so, such PowerShell command
+  lines or script blocks are in the archives.
+objective: >-
+  List every PowerShell process start (Sysmon Event ID 1) and script block (Event ID 4104)
+  in the window that uses one of these features, count each feature, and show the hosts and
+  the parent programs, so each one can be matched to known administration or investigated.
+attack:
+  - {technique: T1059.001, tactic: execution}
+  - {technique: T1027.010, tactic: stealth}
+telemetry:
+  - Sysmon Event ID 1 (process creation) with Image, CommandLine, ParentImage and User.
+  - PowerShell Operational Event ID 4104 (script block logging) with ScriptBlockText.
+index: wazuh-archives-4.x-*
+query:
+  size: 15
+  sort: [{timestamp: desc}]
+  _source: [timestamp, data.win.system.computer, data.win.system.eventID, data.win.eventdata.user,
+            data.win.eventdata.parentImage, data.win.eventdata.commandLine, data.win.eventdata.scriptBlockText]
+  query:
+    bool:
+      filter:
+        - term: {location: EventChannel}
+        - bool:
+            minimum_should_match: 1
+            should:
+              - bool:
+                  filter:
+                    - term: {data.win.system.eventID: "1"}
+                    - bool:
+                        minimum_should_match: 1
+                        should:
+                          - wildcard: {data.win.eventdata.image: {value: "*powershell.exe", case_insensitive: true}}
+                          - wildcard: {data.win.eventdata.image: {value: "*pwsh.exe", case_insensitive: true}}
+              - term: {data.win.system.eventID: "4104"}
+        - bool:
+            minimum_should_match: 1
+            should:
+              - wildcard: {data.win.eventdata.commandLine: {value: "* -e *", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.commandLine: {value: "* -en *", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.commandLine: {value: "* -enc*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.commandLine: {value: "* -ec *", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.commandLine: {value: "*download*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.commandLine: {value: "*net.webclient*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.commandLine: {value: "*invoke-webrequest*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.commandLine: {value: "*iex*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.commandLine: {value: "*invoke-expression*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.commandLine: {value: "*frombase64string*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.commandLine: {value: "*hidden*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.commandLine: {value: "*bypass*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.scriptBlockText: {value: "*download*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.scriptBlockText: {value: "*net.webclient*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.scriptBlockText: {value: "*invoke-webrequest*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.scriptBlockText: {value: "*iex*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.scriptBlockText: {value: "*invoke-expression*", case_insensitive: true}}
+              - wildcard: {data.win.eventdata.scriptBlockText: {value: "*frombase64string*", case_insensitive: true}}
+  aggs:
+    features:
+      filters:
+        filters:
+          encoded_command:
+            bool:
+              minimum_should_match: 1
+              should:
+                - wildcard: {data.win.eventdata.commandLine: {value: "* -e *", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.commandLine: {value: "* -en *", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.commandLine: {value: "* -enc*", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.commandLine: {value: "* -ec *", case_insensitive: true}}
+          download:
+            bool:
+              minimum_should_match: 1
+              should:
+                - wildcard: {data.win.eventdata.commandLine: {value: "*download*", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.commandLine: {value: "*net.webclient*", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.commandLine: {value: "*invoke-webrequest*", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.scriptBlockText: {value: "*download*", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.scriptBlockText: {value: "*net.webclient*", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.scriptBlockText: {value: "*invoke-webrequest*", case_insensitive: true}}
+          invoke_expression:
+            bool:
+              minimum_should_match: 1
+              should:
+                - wildcard: {data.win.eventdata.commandLine: {value: "*iex*", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.commandLine: {value: "*invoke-expression*", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.scriptBlockText: {value: "*iex*", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.scriptBlockText: {value: "*invoke-expression*", case_insensitive: true}}
+          base64_decoding:
+            bool:
+              minimum_should_match: 1
+              should:
+                - wildcard: {data.win.eventdata.commandLine: {value: "*frombase64string*", case_insensitive: true}}
+                - wildcard: {data.win.eventdata.scriptBlockText: {value: "*frombase64string*", case_insensitive: true}}
+          hidden_window:
+            wildcard: {data.win.eventdata.commandLine: {value: "*hidden*", case_insensitive: true}}
+          execution_policy_bypass:
+            wildcard: {data.win.eventdata.commandLine: {value: "*bypass*", case_insensitive: true}}
+    hosts:
+      terms: {field: data.win.system.computer, size: 20}
+    parent_programs:
+      terms: {field: data.win.eventdata.parentImage, size: 20}
+show:
+  Time: timestamp
+  Computer: data.win.system.computer
+  Event ID: data.win.system.eventID
+  User: data.win.eventdata.user
+  Parent: data.win.eventdata.parentImage
+  Command line: data.win.eventdata.commandLine
+  Script block: data.win.eventdata.scriptBlockText
+explanation: >-
+  The search keeps Windows event-channel events that are either a PowerShell process start
+  (Sysmon Event ID 1 whose image ends in powershell.exe or pwsh.exe) or a script block (Event
+  ID 4104), and then only those whose command line or script text contains at least one of
+  the features. The features are matched with case-insensitive wildcards because PowerShell
+  accepts any case and any unambiguous abbreviation of a parameter (-e, -en, -enc, -ec all
+  mean -EncodedCommand). The "features" table counts each feature separately (one event can
+  have several); the hosts and parent tables show where the events come from. A parent such
+  as winword.exe or a program in a user folder deserves more attention than an
+  administration tool.
+expected_findings: >-
+  In a quiet environment: a few administration scripts that use -ExecutionPolicy Bypass or a
+  hidden window, always from the same management hosts and parents. If the hypothesis is
+  true: encoded commands, download cradles or Invoke-Expression on hosts or under parents
+  that do not normally run PowerShell (Office programs, browsers, programs in Downloads or
+  Temp).
+investigation:
+  - Decode any -EncodedCommand value (Base64 of UTF-16LE text) in an isolated tool, never by running it.
+  - Check the parent program and the user; ask the owner whether the script is known administration.
+  - Look for the network connections (Sysmon Event ID 3) and files (Event ID 11) of the same process around the same time.
+  - Search for the same command line on other hosts; a command that appears on many hosts at once points to a deployment tool or a worm.
+false_positives:
+  - Software deployment and management agents that run encoded or hidden PowerShell.
+  - Administrators' scripts started with -ExecutionPolicy Bypass (this lab's own scripts do this).
+  - Installers that download a component with Invoke-WebRequest.
+recommended_rule: >-
+  Covered for encoded commands by DET-005, for download-and-execute by DET-006, and for
+  suspicious PowerShell followed by a network connection by DET-054 (a correlation).
+  Recommended addition (not implemented): alert when the parent of such a PowerShell process
+  is an Office program or a program in a user-writable folder, which this hunt shows with
+  the parent table.
+related_detections: [DET-005, DET-006, DET-054]
+reviewed_run: '2026-12-23T16:00:54Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 185 events, now from a
+  real Windows endpoint as well as the synthetic replay. corp-ws01 supplies 143 and the replay's
+  test hosts (h-det005p/006/054, each about three times) the rest. The real corp-ws01 matches
+  are this lab's own PowerShell, not an intruder's: labctl and the live Windows cases send every
+  command as powershell.exe with -ExecutionPolicy Bypass from a cmd.exe parent (91 of the
+  parents are cmd.exe; 47 events match on 'bypass'), and the 2026-12-23 Atomic Red Team runs
+  fetched their test files and ran -EncodedCommand (the download 65, encoded_command 56 and
+  invoke_expression 30 counts are made up of these and the synthetic cradles). The synthetic
+  DET-005/006/054 cases add an encoded Get-Date, a Net.WebClient DownloadString piped to IEX,
+  and Invoke-WebRequest saving a CSV (a benign download, the reason this hunt lists rather than
+  alerts). No hidden-window or in-script Base64 decode matched. Every real match traces to known
+  lab automation or the recorded Atomic run.
+outcome: >-
+  Executed on real corp-ws01 events and the synthetic replay. Every match is explained (lab
+  automation, the recorded Atomic Red Team tests, or the DET-005/006/054 replay cases); no
+  unexplained obfuscated PowerShell. No new rule: DET-005, DET-006 and DET-054 cover these
+  patterns.

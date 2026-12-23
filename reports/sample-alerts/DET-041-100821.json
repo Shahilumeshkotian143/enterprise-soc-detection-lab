@@ -1,0 +1,83 @@
+{
+  "timestamp": "2026-12-22T14:25:18.368+0000",
+  "rule": {
+    "level": 8,
+    "description": "DET-041: Burst of discovery commands by login UID 1000",
+    "id": "100821",
+    "mitre": {
+      "id": [
+        "T1082",
+        "T1033",
+        "T1049"
+      ],
+      "tactic": [
+        "Discovery"
+      ],
+      "technique": [
+        "System Information Discovery",
+        "System Owner/User Discovery",
+        "System Network Connections Discovery"
+      ]
+    },
+    "frequency": 6,
+    "firedtimes": 1,
+    "mail": false,
+    "groups": [
+      "soclab",
+      "linux",
+      "attack_discovery"
+    ]
+  },
+  "agent": {
+    "id": "001",
+    "name": "corp-lnx01",
+    "ip": "10.10.20.20"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949518.31697445",
+  "previous_output": "type=SYSCALL msg=audit(1797949517.475:21669): arch=c000003e syscall=59 success=yes exit=0 a0=5cfbd0018fd0 a1=5cfbd0019070 a2=5cfbd00066d0 a3=5cfbd0019070 items=2 ppid=29890 pid=29893 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=331 comm=\"id\" exe=\"/usr/bin/id\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949517.475:21669): argc=1 a0=\"id\" type=CWD msg=audit(1797949517.475:21669): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949517.475:21669): item=0 name=\"/usr/bin/id\" inode=1746 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949517.475:21669): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949517.475:21669): proctitle=\"id\"\ntype=SYSCALL msg=audit(1797949517.473:21668): arch=c000003e syscall=59 success=yes exit=0 a0=5cfbd0019480 a1=5cfbd0018f90 a2=5cfbd00066d0 a3=5cfbd0018f90 items=2 ppid=29890 pid=29892 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=331 comm=\"whoami\" exe=\"/usr/bin/whoami\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949517.473:21668): argc=1 a0=\"whoami\" type=CWD msg=audit(1797949517.473:21668): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949517.473:21668): item=0 name=\"/usr/bin/whoami\" inode=1964 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949517.473:21668): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949517.473:21668): proctitle=\"whoami\"\ntype=SYSCALL msg=audit(1797949485.419:21405): arch=c000003e syscall=59 success=yes exit=0 a0=61b54dd27990 a1=61b54dd12c20 a2=61b54dd116f0 a3=61b54dd12c20 items=2 ppid=29697 pid=29699 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=327 comm=\"id\" exe=\"/usr/bin/id\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949485.419:21405): argc=2 a0=\"id\" a1=\"soclab-persist\" type=CWD msg=audit(1797949485.419:21405): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949485.419:21405): item=0 name=\"/usr/bin/id\" inode=1746 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949485.419:21405): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949485.419:21405): proctitle=696400736F636C61622D70657273697374\ntype=SYSCALL msg=audit(1797949471.350:21297): arch=c000003e syscall=59 success=yes exit=0 a0=649d3b614920 a1=649d3b6140d0 a2=649d3b5fd6e0 a3=649d3b613840 items=2 ppid=29628 pid=29630 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=326 comm=\"id\" exe=\"/usr/bin/id\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949471.350:21297): argc=2 a0=\"id\" a1=\"soclab-persist\" type=CWD msg=audit(1797949471.350:21297): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949471.350:21297): item=0 name=\"/usr/bin/id\" inode=1746 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949471.350:21297): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949471.350:21297): proctitle=696400736F636C61622D70657273697374\ntype=SYSCALL msg=audit(1797949462.273:21203): arch=c000003e syscall=59 success=yes exit=0 a0=642e8c457a30 a1=642e8c43ec20 a2=642e8c43d6f0 a3=642e8c43ec20 items=2 ppid=29566 pid=29568 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=325 comm=\"id\" exe=\"/usr/bin/id\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949462.273:21203): argc=2 a0=\"id\" a1=\"soclab-victim\" type=CWD msg=audit(1797949462.273:21203): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949462.273:21203): item=0 name=\"/usr/bin/id\" inode=1746 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949462.273:21203): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949462.273:21203): proctitle=696400736F636C61622D76696374696D",
+  "full_log": "type=SYSCALL msg=audit(1797949517.478:21671): arch=c000003e syscall=59 success=yes exit=0 a0=5cfbd0019460 a1=5cfbd0019da0 a2=5cfbd00066d0 a3=5cfbd0019da0 items=2 ppid=29890 pid=29895 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=331 comm=\"hostname\" exe=\"/usr/bin/hostname\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949517.478:21671): argc=1 a0=\"hostname\" type=CWD msg=audit(1797949517.478:21671): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949517.478:21671): item=0 name=\"/usr/bin/hostname\" inode=1790 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949517.478:21671): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949517.478:21671): proctitle=\"hostname\"",
+  "decoder": {
+    "parent": "auditd",
+    "name": "auditd"
+  },
+  "data": {
+    "audit": {
+      "type": "SYSCALL",
+      "id": "21671",
+      "arch": "c000003e",
+      "syscall": "59",
+      "success": "yes",
+      "exit": "0",
+      "ppid": "29890",
+      "pid": "29895",
+      "auid": "1000",
+      "uid": "0",
+      "gid": "0",
+      "euid": "0",
+      "suid": "0",
+      "fsuid": "0",
+      "egid": "0",
+      "sgid": "0",
+      "fsgid": "0",
+      "tty": "(none)",
+      "session": "331",
+      "command": "hostname",
+      "exe": "/usr/bin/hostname",
+      "key": "soclab_exec",
+      "execve": {
+        "argc": "1",
+        "a0": "hostname"
+      },
+      "cwd": "/home/socadmin",
+      "file": {
+        "name": "/usr/bin/hostname",
+        "inode": "1790",
+        "mode": "0100755"
+      }
+    }
+  },
+  "location": "/var/log/audit/audit.log"
+}

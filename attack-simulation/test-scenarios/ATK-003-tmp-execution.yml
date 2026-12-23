@@ -1,0 +1,44 @@
+id: ATK-003
+name: Program and script executed from world-writable folders
+platforms: [linux]
+host: corp-lnx01 (10.10.20.20, Wazuh agent and auditd).
+script: atk-003-tmp-execution.sh
+objective: >-
+  Show that running a program from /tmp and a script from /dev/shm, folders any user can
+  write to and a common place for dropped tools, is detected from the audit trail.
+attack:
+  - T1059.004
+prerequisites:
+  - >-
+    corp-lnx01 running with the lab marker /etc/soclab-lab-host, its Wazuh agent connected,
+    and the lab's audit rules loaded (execve events with the key soclab_exec).
+  - >-
+    Run from a login session (SSH or console), so the processes carry a login user ID; the
+    audit rule only records commands of login users.
+expected_behaviour: >-
+  The script copies /usr/bin/id to /tmp/soclab-atk003/soclab-updater and runs it, then
+  writes a two-line shell script to /dev/shm/soclab-atk003.sh and runs it with bash. auditd
+  records both executions; the manager raises DET-040 rule 100810 for the program and rule
+  100811 for the script.
+telemetry:
+  - auditd execve events with the key soclab_exec in /var/log/audit/audit.log, read by the Wazuh agent.
+troubleshooting:
+  - problem: No alert.
+    fix: >-
+      Check that the audit rules are loaded (sudo auditctl -l lists the soclab_exec rule)
+      and that the commands ran from a login session: commands without a login user ID are
+      not recorded.
+  - problem: Only rule 100810 fired.
+    fix: >-
+      Rule 100811 reads the script path from the execve arguments; check the audit event
+      of the bash command in the archives.
+atomic:
+  - technique: T1059.004
+    test: 5
+    name: "New script file in the tmp directory"
+    guid: 8cd1947b-4a54-41fb-b5ea-07d0ace04f81
+    executor: sh
+    platform: linux
+    comparison: >-
+      Writes a one-line script with mktemp (under /tmp by default) and runs it with bash;
+      the lab scenario also runs a renamed program from /tmp and a script from /dev/shm.

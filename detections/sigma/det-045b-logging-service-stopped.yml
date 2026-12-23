@@ -1,0 +1,84 @@
+title: Linux logging or auditing tampered with - logging service stopped
+id: ffb23289-8785-5886-a59c-d19f41144c9b
+status: experimental
+description: Removing audit rules, stopping logging services or deleting logs hides what happens next.
+  Lab detection DET-045.
+references:
+- https://attack.mitre.org/techniques/T1685/
+- https://attack.mitre.org/techniques/T1685/004/
+- https://attack.mitre.org/techniques/T1685/006/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.defense-impairment
+- attack.t1685.004
+- attack.t1685
+- attack.t1685.006
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: soclab_exec
+    exe|endswith: /systemctl
+  selection_verb:
+  - a1:
+    - stop
+    - disable
+    - mask
+    - kill
+  - a2:
+    - stop
+    - disable
+    - mask
+    - kill
+  - a3:
+    - stop
+    - disable
+    - mask
+    - kill
+  selection_service:
+  - a1:
+    - auditd
+    - auditd.service
+    - auditd.socket
+    - rsyslog
+    - rsyslog.service
+    - rsyslog.socket
+    - wazuh-agent
+    - wazuh-agent.service
+    - wazuh-agent.socket
+    - systemd-journald
+    - systemd-journald.service
+    - systemd-journald.socket
+  - a2:
+    - auditd
+    - auditd.service
+    - auditd.socket
+    - rsyslog
+    - rsyslog.service
+    - rsyslog.socket
+    - wazuh-agent
+    - wazuh-agent.service
+    - wazuh-agent.socket
+    - systemd-journald
+    - systemd-journald.service
+    - systemd-journald.socket
+  - a3:
+    - auditd
+    - auditd.service
+    - auditd.socket
+    - rsyslog
+    - rsyslog.service
+    - rsyslog.socket
+    - wazuh-agent
+    - wazuh-agent.service
+    - wazuh-agent.socket
+    - systemd-journald
+    - systemd-journald.service
+    - systemd-journald.socket
+  condition: selection and selection_verb and selection_service
+falsepositives:
+- Maintenance that restarts logging (a restart does not match; stop does)
+- Manual log cleanup by administrators
+level: critical

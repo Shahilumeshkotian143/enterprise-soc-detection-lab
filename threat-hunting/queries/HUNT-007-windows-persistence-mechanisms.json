@@ -1,0 +1,247 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "location": "EventChannel"
+                }
+              },
+              {
+                "bool": {
+                  "minimum_should_match": 1,
+                  "should": [
+                    {
+                      "bool": {
+                        "filter": [
+                          {
+                            "term": {
+                              "data.win.system.eventID": "13"
+                            }
+                          },
+                          {
+                            "wildcard": {
+                              "data.win.eventdata.targetObject": {
+                                "value": "*currentversion*run*",
+                                "case_insensitive": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "bool": {
+                        "filter": [
+                          {
+                            "term": {
+                              "data.win.system.eventID": "11"
+                            }
+                          },
+                          {
+                            "wildcard": {
+                              "data.win.eventdata.targetFilename": {
+                                "value": "*start menu*programs*startup*",
+                                "case_insensitive": true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "term": {
+                        "data.win.system.eventID": "4698"
+                      }
+                    },
+                    {
+                      "terms": {
+                        "data.win.system.eventID": [
+                          "19",
+                          "20",
+                          "21"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "mechanisms": {
+      "filters": {
+        "filters": {
+          "run_keys": {
+            "term": {
+              "data.win.system.eventID": "13"
+            }
+          },
+          "startup_folder": {
+            "term": {
+              "data.win.system.eventID": "11"
+            }
+          },
+          "scheduled_tasks": {
+            "term": {
+              "data.win.system.eventID": "4698"
+            }
+          },
+          "wmi_subscriptions": {
+            "terms": {
+              "data.win.system.eventID": [
+                "19",
+                "20",
+                "21"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "run_key_values": {
+      "filter": {
+        "term": {
+          "data.win.system.eventID": "13"
+        }
+      },
+      "aggs": {
+        "values": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "data.win.eventdata.targetObject"
+              },
+              {
+                "field": "data.win.eventdata.details"
+              },
+              {
+                "field": "data.win.eventdata.image"
+              }
+            ],
+            "size": 20
+          }
+        }
+      }
+    },
+    "startup_files": {
+      "filter": {
+        "term": {
+          "data.win.system.eventID": "11"
+        }
+      },
+      "aggs": {
+        "files": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "data.win.eventdata.targetFilename"
+              },
+              {
+                "field": "data.win.eventdata.image"
+              }
+            ],
+            "size": 20
+          }
+        }
+      }
+    },
+    "scheduled_tasks": {
+      "filter": {
+        "term": {
+          "data.win.system.eventID": "4698"
+        }
+      },
+      "aggs": {
+        "tasks": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "data.win.eventdata.taskName"
+              },
+              {
+                "field": "data.win.eventdata.subjectUserName"
+              }
+            ],
+            "size": 20
+          },
+          "aggs": {
+            "content": {
+              "top_hits": {
+                "size": 1,
+                "sort": [
+                  {
+                    "timestamp": "asc"
+                  }
+                ],
+                "_source": [
+                  "data.win.eventdata.taskContent"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "wmi_objects": {
+      "filter": {
+        "terms": {
+          "data.win.system.eventID": [
+            "19",
+            "20",
+            "21"
+          ]
+        }
+      },
+      "aggs": {
+        "objects": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "data.win.eventdata.eventType"
+              },
+              {
+                "field": "data.win.eventdata.operation"
+              },
+              {
+                "field": "data.win.eventdata.name"
+              }
+            ],
+            "size": 20
+          },
+          "aggs": {
+            "consumer_command": {
+              "top_hits": {
+                "size": 1,
+                "sort": [
+                  {
+                    "timestamp": "asc"
+                  }
+                ],
+                "_source": [
+                  "data.win.eventdata.destination"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

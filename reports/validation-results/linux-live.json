@@ -1,0 +1,1407 @@
+{
+ "environment": {
+  "wazuh_version": "v4.14.11",
+  "rules_sha256": "146dd9bf6779a1e3fa82cfe9fb017b4d2030f831032c0b3d1d7198b5322f687b",
+  "run_at_utc": "2026-12-22T14:19:56Z",
+  "method": "real actions on lab VMs, alerts read from the manager"
+ },
+ "summary": {
+  "cases": 11,
+  "passed": 11,
+  "failed": 0
+ },
+ "results": [
+  {
+   "id": "LIVE-L90",
+   "scenario": "BENIGN-ADMIN",
+   "description": "An administrator logs in, checks disk space and a service, reads a log, refreshes packages",
+   "kind": "benign",
+   "started_utc": "2026-12-22T14:19:56Z",
+   "measured_utc": "2026-12-22T14:22:09.898Z",
+   "ended_utc": "2026-12-22T14:23:46.952Z",
+   "expected": {},
+   "fired": {
+    "5501": 5,
+    "5402": 2,
+    "5715": 3,
+    "5502": 5,
+    "100820": 1,
+    "554": 23,
+    "553": 23
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {},
+   "error": "",
+   "passed": true,
+   "samples": {}
+  },
+  {
+   "id": "LIVE-L01",
+   "scenario": "ATK-001",
+   "description": "Eight logins with unknown users, then a successful login, from one address",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:23:46Z",
+   "measured_utc": "2026-12-22T14:23:57.617Z",
+   "ended_utc": "2026-12-22T14:24:21.984Z",
+   "expected": {
+    "100801": "DET-039",
+    "101003": "DET-028"
+   },
+   "fired": {
+    "100800": 7,
+    "100801": 1,
+    "5501": 2,
+    "101003": 1,
+    "5502": 2
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100801": "DET-039: SSH brute force from 10.10.20.5",
+    "101003": "DET-028: SSH login succeeded after a brute force from 10.10.20.5"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100801": {
+     "timestamp": "2026-12-22T14:24:04.300+0000",
+     "rule": {
+      "level": 10,
+      "description": "DET-039: SSH brute force from 10.10.20.5",
+      "id": "100801",
+      "mitre": {
+       "id": [
+        "T1110.001"
+       ],
+       "tactic": [
+        "Credential Access"
+       ],
+       "technique": [
+        "Password Guessing"
+       ]
+      },
+      "frequency": 6,
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_credential_access",
+       "authentication_failures",
+       "soclab_bruteforce"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949444.31632169",
+     "previous_output": "Dec 22 14:24:02 corp-lnx01 sshd[29434]: Invalid user soclab-guess5 from 10.10.20.5 port 53472\nDec 22 14:24:01 corp-lnx01 sshd[29432]: Invalid user soclab-guess4 from 10.10.20.5 port 53462\nDec 22 14:24:00 corp-lnx01 sshd[29430]: Invalid user soclab-guess3 from 10.10.20.5 port 56166\nDec 22 14:23:59 corp-lnx01 sshd[29428]: Invalid user soclab-guess2 from 10.10.20.5 port 56150\nDec 22 14:23:58 corp-lnx01 sshd[29426]: Invalid user soclab-guess1 from 10.10.20.5 port 56146",
+     "full_log": "Dec 22 14:24:04 corp-lnx01 sshd[29436]: Invalid user soclab-guess6 from 10.10.20.5 port 53480",
+     "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "Dec 22 14:24:04",
+      "hostname": "corp-lnx01"
+     },
+     "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+     },
+     "data": {
+      "srcip": "10.10.20.5",
+      "srcport": "53480",
+      "srcuser": "soclab-guess6"
+     },
+     "location": "journald"
+    },
+    "101003": {
+     "timestamp": "2026-12-22T14:24:08.365+0000",
+     "rule": {
+      "level": 13,
+      "description": "DET-028: SSH login succeeded after a brute force from 10.10.20.5",
+      "id": "101003",
+      "mitre": {
+       "id": [
+        "T1110.001",
+        "T1078"
+       ],
+       "tactic": [
+        "Credential Access",
+        "Defense Evasion",
+        "Persistence",
+        "Privilege Escalation",
+        "Initial Access"
+       ],
+       "technique": [
+        "Password Guessing",
+        "Valid Accounts"
+       ]
+      },
+      "frequency": 2,
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "correlation",
+       "attack_credential_access",
+       "attack_initial_access"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949448.31634131",
+     "full_log": "Dec 22 14:24:07 corp-lnx01 sshd[29444]: Accepted publickey for soclab-victim from 10.10.20.5 port 53508 ssh2: ED25519 SHA256:Ag1Bal697aKqeCy91OGX70qEScHFmHPJ8UCdKXffcf4",
+     "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "Dec 22 14:24:07",
+      "hostname": "corp-lnx01"
+     },
+     "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+     },
+     "data": {
+      "srcip": "10.10.20.5",
+      "srcport": "53508",
+      "dstuser": "soclab-victim"
+     },
+     "location": "journald"
+    }
+   }
+  },
+  {
+   "id": "LIVE-L02",
+   "scenario": "ATK-002",
+   "description": "New account added to sudo",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:24:22Z",
+   "measured_utc": "2026-12-22T14:24:30.745Z",
+   "ended_utc": "2026-12-22T14:24:45.144Z",
+   "expected": {
+    "100831": "DET-017",
+    "101007": "DET-018"
+   },
+   "fired": {
+    "100820": 1,
+    "5501": 2,
+    "5715": 1,
+    "5402": 1,
+    "5901": 1,
+    "100831": 1,
+    "101007": 2,
+    "5502": 2
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100831": "DET-017: Linux account created",
+    "101007": "DET-018: New Linux account soclab-persist then added to the sudo group"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100831": {
+     "timestamp": "2026-12-22T14:24:32.440+0000",
+     "rule": {
+      "level": 8,
+      "description": "DET-017: Linux account created",
+      "id": "100831",
+      "mitre": {
+       "id": [
+        "T1136.001"
+       ],
+       "tactic": [
+        "Persistence"
+       ],
+       "technique": [
+        "Local Account"
+       ]
+      },
+      "firedtimes": 2,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_persistence",
+       "soclab_account_created"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949472.31657342",
+     "full_log": "Dec 22 14:24:31 corp-lnx01 useradd[29631]: new user: name=soclab-persist, UID=1001, GID=1001, home=/home/soclab-persist, shell=/bin/sh, from=none",
+     "predecoder": {
+      "program_name": "useradd",
+      "timestamp": "Dec 22 14:24:31",
+      "hostname": "corp-lnx01"
+     },
+     "decoder": {
+      "parent": "useradd",
+      "name": "useradd"
+     },
+     "data": {
+      "dstuser": "soclab-persist",
+      "uid": "1001",
+      "gid": "1001",
+      "home": "/home/soclab-persist",
+      "shell": "/bin/sh,"
+     },
+     "location": "journald"
+    },
+    "101007": {
+     "timestamp": "2026-12-22T14:24:32.440+0000",
+     "rule": {
+      "level": 14,
+      "description": "DET-018: New Linux account soclab-persist then added to the sudo group",
+      "id": "101007",
+      "mitre": {
+       "id": [
+        "T1136.001",
+        "T1098.007",
+        "T1098"
+       ],
+       "tactic": [
+        "Persistence"
+       ],
+       "technique": [
+        "Local Account",
+        "Account Manipulation"
+       ]
+      },
+      "frequency": 2,
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "correlation",
+       "attack_persistence",
+       "attack_privilege_escalation"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949472.31657768",
+     "full_log": "Dec 22 14:24:31 corp-lnx01 usermod[29639]: add 'soclab-persist' to shadow group 'sudo'",
+     "predecoder": {
+      "program_name": "usermod",
+      "timestamp": "Dec 22 14:24:31",
+      "hostname": "corp-lnx01"
+     },
+     "decoder": {
+      "name": "usermod"
+     },
+     "data": {
+      "dstuser": "soclab-persist",
+      "group": "sudo"
+     },
+     "location": "journald"
+    }
+   }
+  },
+  {
+   "id": "LIVE-L03",
+   "scenario": "ATK-003",
+   "description": "Binary in /tmp and script in /dev/shm",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:24:45Z",
+   "measured_utc": "2026-12-22T14:24:53.542Z",
+   "ended_utc": "2026-12-22T14:25:08.213Z",
+   "expected": {
+    "100810": "DET-040",
+    "100811": "DET-040"
+   },
+   "fired": {
+    "5501": 2,
+    "5715": 1,
+    "554": 2,
+    "100810": 1,
+    "100811": 1,
+    "5402": 1,
+    "5502": 2
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100810": "DET-040: Program executed from a world-writable directory: /tmp/soclab-atk003/soclab-updater",
+    "100811": "DET-040: Script executed from a world-writable directory: /dev/shm/soclab-atk003.sh"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100810": {
+     "timestamp": "2026-12-22T14:24:56.319+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-040: Program executed from a world-writable directory: /tmp/soclab-atk003/soclab-updater",
+      "id": "100810",
+      "mitre": {
+       "id": [
+        "T1059.004"
+       ],
+       "tactic": [
+        "Execution"
+       ],
+       "technique": [
+        "Unix Shell"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_execution"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949496.31675610",
+     "full_log": "type=SYSCALL msg=audit(1797949494.485:21512): arch=c000003e syscall=59 success=yes exit=0 a0=564ec2106c60 a1=564ec2107630 a2=564ec20f36f0 a3=564ec2107630 items=2 ppid=29768 pid=29772 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=328 comm=\"soclab-updater\" exe=\"/tmp/soclab-atk003/soclab-updater\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949494.485:21512): argc=1 a0=\"/tmp/soclab-atk003/soclab-updater\" type=CWD msg=audit(1797949494.485:21512): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949494.485:21512): item=0 name=\"/tmp/soclab-atk003/soclab-updater\" inode=263549 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949494.485:21512): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949494.485:21512): proctitle=\"/tmp/soclab-atk003/soclab-updater\"",
+     "decoder": {
+      "parent": "auditd",
+      "name": "auditd"
+     },
+     "data": {
+      "audit": {
+       "type": "SYSCALL",
+       "id": "21512",
+       "arch": "c000003e",
+       "syscall": "59",
+       "success": "yes",
+       "exit": "0",
+       "ppid": "29768",
+       "pid": "29772",
+       "auid": "1000",
+       "uid": "0",
+       "gid": "0",
+       "euid": "0",
+       "suid": "0",
+       "fsuid": "0",
+       "egid": "0",
+       "sgid": "0",
+       "fsgid": "0",
+       "tty": "(none)",
+       "session": "328",
+       "command": "soclab-updater",
+       "exe": "/tmp/soclab-atk003/soclab-updater",
+       "key": "soclab_exec",
+       "execve": {
+        "argc": "1",
+        "a0": "/tmp/soclab-atk003/soclab-updater"
+       },
+       "cwd": "/home/socadmin",
+       "file": {
+        "name": "/tmp/soclab-atk003/soclab-updater",
+        "inode": "263549",
+        "mode": "0100755"
+       }
+      }
+     },
+     "location": "/var/log/audit/audit.log"
+    },
+    "100811": {
+     "timestamp": "2026-12-22T14:24:56.319+0000",
+     "rule": {
+      "level": 10,
+      "description": "DET-040: Script executed from a world-writable directory: /dev/shm/soclab-atk003.sh",
+      "id": "100811",
+      "mitre": {
+       "id": [
+        "T1059.004"
+       ],
+       "tactic": [
+        "Execution"
+       ],
+       "technique": [
+        "Unix Shell"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_execution"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949496.31677703",
+     "full_log": "type=SYSCALL msg=audit(1797949494.487:21513): arch=c000003e syscall=59 success=yes exit=0 a0=564ec21068a0 a1=564ec2107580 a2=564ec20f36f0 a3=564ec2107580 items=2 ppid=29768 pid=29773 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=328 comm=\"bash\" exe=\"/usr/bin/bash\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949494.487:21513): argc=2 a0=\"bash\" a1=\"/dev/shm/soclab-atk003.sh\" type=CWD msg=audit(1797949494.487:21513): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949494.487:21513): item=0 name=\"/usr/bin/bash\" inode=1758 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949494.487:21513): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949494.487:21513): proctitle=62617368002F6465762F73686D2F736F636C61622D61746B3030332E7368",
+     "decoder": {
+      "parent": "auditd",
+      "name": "auditd"
+     },
+     "data": {
+      "audit": {
+       "type": "SYSCALL",
+       "id": "21513",
+       "arch": "c000003e",
+       "syscall": "59",
+       "success": "yes",
+       "exit": "0",
+       "ppid": "29768",
+       "pid": "29773",
+       "auid": "1000",
+       "uid": "0",
+       "gid": "0",
+       "euid": "0",
+       "suid": "0",
+       "fsuid": "0",
+       "egid": "0",
+       "sgid": "0",
+       "fsgid": "0",
+       "tty": "(none)",
+       "session": "328",
+       "command": "bash",
+       "exe": "/usr/bin/bash",
+       "key": "soclab_exec",
+       "execve": {
+        "argc": "2",
+        "a0": "bash",
+        "a1": "/dev/shm/soclab-atk003.sh"
+       },
+       "cwd": "/home/socadmin",
+       "file": {
+        "name": "/usr/bin/bash",
+        "inode": "1758",
+        "mode": "0100755"
+       }
+      }
+     },
+     "location": "/var/log/audit/audit.log"
+    }
+   }
+  },
+  {
+   "id": "LIVE-L04",
+   "scenario": "ATK-004",
+   "description": "Ten discovery commands in a few seconds",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:25:08Z",
+   "measured_utc": "2026-12-22T14:25:16.582Z",
+   "ended_utc": "2026-12-22T14:25:31.224Z",
+   "expected": {
+    "100821": "DET-041"
+   },
+   "fired": {
+    "100820": 8,
+    "100821": 1,
+    "92604": 1,
+    "5715": 1,
+    "5501": 2,
+    "5402": 1,
+    "5502": 2
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100821": "DET-041: Burst of discovery commands by login UID 1000"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100821": {
+     "timestamp": "2026-12-22T14:25:18.368+0000",
+     "rule": {
+      "level": 8,
+      "description": "DET-041: Burst of discovery commands by login UID 1000",
+      "id": "100821",
+      "mitre": {
+       "id": [
+        "T1082",
+        "T1033",
+        "T1049"
+       ],
+       "tactic": [
+        "Discovery"
+       ],
+       "technique": [
+        "System Information Discovery",
+        "System Owner/User Discovery",
+        "System Network Connections Discovery"
+       ]
+      },
+      "frequency": 6,
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_discovery"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949518.31697445",
+     "previous_output": "type=SYSCALL msg=audit(1797949517.475:21669): arch=c000003e syscall=59 success=yes exit=0 a0=5cfbd0018fd0 a1=5cfbd0019070 a2=5cfbd00066d0 a3=5cfbd0019070 items=2 ppid=29890 pid=29893 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=331 comm=\"id\" exe=\"/usr/bin/id\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949517.475:21669): argc=1 a0=\"id\" type=CWD msg=audit(1797949517.475:21669): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949517.475:21669): item=0 name=\"/usr/bin/id\" inode=1746 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949517.475:21669): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949517.475:21669): proctitle=\"id\"\ntype=SYSCALL msg=audit(1797949517.473:21668): arch=c000003e syscall=59 success=yes exit=0 a0=5cfbd0019480 a1=5cfbd0018f90 a2=5cfbd00066d0 a3=5cfbd0018f90 items=2 ppid=29890 pid=29892 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=331 comm=\"whoami\" exe=\"/usr/bin/whoami\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949517.473:21668): argc=1 a0=\"whoami\" type=CWD msg=audit(1797949517.473:21668): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949517.473:21668): item=0 name=\"/usr/bin/whoami\" inode=1964 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949517.473:21668): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949517.473:21668): proctitle=\"whoami\"\ntype=SYSCALL msg=audit(1797949485.419:21405): arch=c000003e syscall=59 success=yes exit=0 a0=61b54dd27990 a1=61b54dd12c20 a2=61b54dd116f0 a3=61b54dd12c20 items=2 ppid=29697 pid=29699 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=327 comm=\"id\" exe=\"/usr/bin/id\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949485.419:21405): argc=2 a0=\"id\" a1=\"soclab-persist\" type=CWD msg=audit(1797949485.419:21405): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949485.419:21405): item=0 name=\"/usr/bin/id\" inode=1746 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949485.419:21405): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949485.419:21405): proctitle=696400736F636C61622D70657273697374\ntype=SYSCALL msg=audit(1797949471.350:21297): arch=c000003e syscall=59 success=yes exit=0 a0=649d3b614920 a1=649d3b6140d0 a2=649d3b5fd6e0 a3=649d3b613840 items=2 ppid=29628 pid=29630 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=326 comm=\"id\" exe=\"/usr/bin/id\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949471.350:21297): argc=2 a0=\"id\" a1=\"soclab-persist\" type=CWD msg=audit(1797949471.350:21297): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949471.350:21297): item=0 name=\"/usr/bin/id\" inode=1746 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949471.350:21297): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949471.350:21297): proctitle=696400736F636C61622D70657273697374\ntype=SYSCALL msg=audit(1797949462.273:21203): arch=c000003e syscall=59 success=yes exit=0 a0=642e8c457a30 a1=642e8c43ec20 a2=642e8c43d6f0 a3=642e8c43ec20 items=2 ppid=29566 pid=29568 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=325 comm=\"id\" exe=\"/usr/bin/id\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949462.273:21203): argc=2 a0=\"id\" a1=\"soclab-victim\" type=CWD msg=audit(1797949462.273:21203): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949462.273:21203): item=0 name=\"/usr/bin/id\" inode=1746 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949462.273:21203): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949462.273:21203): proctitle=696400736F636C61622D76696374696D",
+     "full_log": "type=SYSCALL msg=audit(1797949517.478:21671): arch=c000003e syscall=59 success=yes exit=0 a0=5cfbd0019460 a1=5cfbd0019da0 a2=5cfbd00066d0 a3=5cfbd0019da0 items=2 ppid=29890 pid=29895 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=331 comm=\"hostname\" exe=\"/usr/bin/hostname\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949517.478:21671): argc=1 a0=\"hostname\" type=CWD msg=audit(1797949517.478:21671): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949517.478:21671): item=0 name=\"/usr/bin/hostname\" inode=1790 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949517.478:21671): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949517.478:21671): proctitle=\"hostname\"",
+     "decoder": {
+      "parent": "auditd",
+      "name": "auditd"
+     },
+     "data": {
+      "audit": {
+       "type": "SYSCALL",
+       "id": "21671",
+       "arch": "c000003e",
+       "syscall": "59",
+       "success": "yes",
+       "exit": "0",
+       "ppid": "29890",
+       "pid": "29895",
+       "auid": "1000",
+       "uid": "0",
+       "gid": "0",
+       "euid": "0",
+       "suid": "0",
+       "fsuid": "0",
+       "egid": "0",
+       "sgid": "0",
+       "fsgid": "0",
+       "tty": "(none)",
+       "session": "331",
+       "command": "hostname",
+       "exe": "/usr/bin/hostname",
+       "key": "soclab_exec",
+       "execve": {
+        "argc": "1",
+        "a0": "hostname"
+       },
+       "cwd": "/home/socadmin",
+       "file": {
+        "name": "/usr/bin/hostname",
+        "inode": "1790",
+        "mode": "0100755"
+       }
+      }
+     },
+     "location": "/var/log/audit/audit.log"
+    }
+   }
+  },
+  {
+   "id": "LIVE-L05",
+   "scenario": "ATK-005",
+   "description": "New cron entry and service definition",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:25:31Z",
+   "measured_utc": "2026-12-22T14:25:39.224Z",
+   "ended_utc": "2026-12-22T14:25:53.531Z",
+   "expected": {
+    "100840": "DET-043"
+   },
+   "fired": {
+    "554": 2,
+    "100840": 3,
+    "5715": 1,
+    "5501": 2,
+    "5402": 1,
+    "5502": 2
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100840": "DET-043: Scheduled job or service definition changed: /etc/systemd/system/soclab-atk005.service"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100840": {
+     "timestamp": "2026-12-22T14:25:40.376+0000",
+     "rule": {
+      "level": 10,
+      "description": "DET-043: Scheduled job or service definition changed: /etc/cron.d/soclab-atk005",
+      "id": "100840",
+      "mitre": {
+       "id": [
+        "T1053.003",
+        "T1543.002"
+       ],
+       "tactic": [
+        "Execution",
+        "Persistence",
+        "Privilege Escalation"
+       ],
+       "technique": [
+        "Cron",
+        "Systemd Service"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_persistence"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949540.31728720",
+     "full_log": "type=SYSCALL msg=audit(1797949539.820:21751): arch=c000003e syscall=257 success=yes exit=3 a0=ffffff9c a1=58b2342e4480 a2=241 a3=1b6 items=2 ppid=29953 pid=29954 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=332 comm=\"bash\" exe=\"/usr/bin/bash\" subj=unconfined key=\"soclab_cron\"\u001dARCH=x86_64 SYSCALL=openat AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=CWD msg=audit(1797949539.820:21751): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949539.820:21751): item=0 name=\"/etc/cron.d/\" inode=275 dev=08:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949539.820:21751): item=1 name=\"/etc/cron.d/soclab-atk005\" inode=22901 dev=08:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949539.820:21751): proctitle=6261736800736F636C61622D73696D2F61746B2D3030352D7363686564756C65642D70657273697374656E63652E73680072756E002D2D796573",
+     "decoder": {
+      "parent": "auditd",
+      "name": "auditd"
+     },
+     "data": {
+      "audit": {
+       "type": "SYSCALL",
+       "id": "21751",
+       "arch": "c000003e",
+       "syscall": "257",
+       "success": "yes",
+       "exit": "3",
+       "ppid": "29953",
+       "pid": "29954",
+       "auid": "1000",
+       "uid": "0",
+       "gid": "0",
+       "euid": "0",
+       "suid": "0",
+       "fsuid": "0",
+       "egid": "0",
+       "sgid": "0",
+       "fsgid": "0",
+       "tty": "(none)",
+       "session": "332",
+       "command": "bash",
+       "exe": "/usr/bin/bash",
+       "key": "soclab_cron",
+       "cwd": "/home/socadmin",
+       "directory": {
+        "name": "/etc/cron.d/",
+        "inode": "275",
+        "mode": "040755"
+       },
+       "file": {
+        "name": "/etc/cron.d/soclab-atk005",
+        "inode": "22901",
+        "mode": "0100644"
+       }
+      }
+     },
+     "location": "/var/log/audit/audit.log"
+    }
+   }
+  },
+  {
+   "id": "LIVE-L06",
+   "scenario": "ATK-006",
+   "description": "Key appended to root's authorized_keys",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:25:54Z",
+   "measured_utc": "2026-12-22T14:26:02.238Z",
+   "ended_utc": "2026-12-22T14:26:16.898Z",
+   "expected": {
+    "100841": "DET-043"
+   },
+   "fired": {
+    "554": 2,
+    "100841": 1,
+    "553": 2,
+    "5715": 1,
+    "5501": 2,
+    "5402": 1,
+    "5502": 2
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100841": "DET-043: SSH authorized_keys changed: /root/.ssh/authorized_keys"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100841": {
+     "timestamp": "2026-12-22T14:26:03.179+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-043: SSH authorized_keys changed: /root/.ssh/authorized_keys",
+      "id": "100841",
+      "mitre": {
+       "id": [
+        "T1098.004"
+       ],
+       "tactic": [
+        "Persistence"
+       ],
+       "technique": [
+        "SSH Authorized Keys"
+       ]
+      },
+      "firedtimes": 3,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_persistence"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949563.31753887",
+     "full_log": "File '/root/.ssh/authorized_keys' modified\nMode: realtime\nChanged attributes: size,mtime,md5,sha1,sha256\nSize changed from '0' to '95'\nOld modification time was: '1797931019', now it is '1797949563'\nOld md5sum was: 'd41d8cd98f00b204e9800998ecf8427e'\nNew md5sum is : 'ebac6ead56002e324710b2a0e51a732d'\nOld sha1sum was: 'da39a3ee5e6b4b0d3255bfef95601890afd80709'\nNew sha1sum is : '3c281d7d08d914ccd1130042f05369ee666fc15d'\nOld sha256sum was: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'\nNew sha256sum is : '207f3e4aed4a87d023fbbe7bdf87f3aefe636b6e1af01049703eec652435c9a8'\n",
+     "syscheck": {
+      "path": "/root/.ssh/authorized_keys",
+      "mode": "realtime",
+      "size_before": "0",
+      "size_after": "95",
+      "perm_after": "rw-------",
+      "uid_after": "0",
+      "gid_after": "0",
+      "md5_before": "d41d8cd98f00b204e9800998ecf8427e",
+      "md5_after": "ebac6ead56002e324710b2a0e51a732d",
+      "sha1_before": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "sha1_after": "3c281d7d08d914ccd1130042f05369ee666fc15d",
+      "sha256_before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_after": "207f3e4aed4a87d023fbbe7bdf87f3aefe636b6e1af01049703eec652435c9a8",
+      "uname_after": "root",
+      "gname_after": "root",
+      "mtime_before": "2026-12-22T09:16:59",
+      "mtime_after": "2026-12-22T14:26:03",
+      "inode_after": 8169,
+      "changed_attributes": [
+       "size",
+       "mtime",
+       "md5",
+       "sha1",
+       "sha256"
+      ],
+      "event": "modified"
+     },
+     "decoder": {
+      "name": "syscheck_integrity_changed"
+     },
+     "location": "syscheck"
+    }
+   }
+  },
+  {
+   "id": "LIVE-L07",
+   "scenario": "ATK-007",
+   "description": "EICAR test file written to /tmp",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:26:17Z",
+   "measured_utc": "2026-12-22T14:26:25.242Z",
+   "ended_utc": "2026-12-22T14:26:41.860Z",
+   "expected": {
+    "100850": "DET-044"
+   },
+   "fired": {
+    "5715": 1,
+    "5501": 2,
+    "5402": 1,
+    "100850": 1,
+    "5502": 2
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100850": "DET-044: File with a known-bad SHA-256 written: /tmp/soclab-atk007/eicar.txt"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100850": {
+     "timestamp": "2026-12-22T14:26:28.161+0000",
+     "rule": {
+      "level": 13,
+      "description": "DET-044: File with a known-bad SHA-256 written: /tmp/soclab-atk007/eicar.txt",
+      "id": "100850",
+      "mitre": {
+       "id": [
+        "T1105"
+       ],
+       "tactic": [
+        "Command and Control"
+       ],
+       "technique": [
+        "Ingress Tool Transfer"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_command_and_control"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949588.31775826",
+     "full_log": "File '/tmp/soclab-atk007/eicar.txt' added\nMode: realtime\n",
+     "syscheck": {
+      "path": "/tmp/soclab-atk007/eicar.txt",
+      "mode": "realtime",
+      "size_after": "68",
+      "perm_after": "rw-r--r--",
+      "uid_after": "0",
+      "gid_after": "0",
+      "md5_after": "44d88612fea8a8f36de82e1278abb02f",
+      "sha1_after": "3395856ce81f2b7382dee72602f798b642f14140",
+      "sha256_after": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+      "uname_after": "root",
+      "gname_after": "root",
+      "mtime_after": "2026-12-22T14:26:28",
+      "inode_after": 263551,
+      "event": "added"
+     },
+     "decoder": {
+      "name": "syscheck_new_entry"
+     },
+     "location": "syscheck"
+    }
+   }
+  },
+  {
+   "id": "LIVE-L08",
+   "scenario": "ATK-008",
+   "description": "rsyslog stopped, a log truncated and audit rules removed",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:26:42Z",
+   "measured_utc": "2026-12-22T14:26:50.198Z",
+   "ended_utc": "2026-12-22T14:27:04.644Z",
+   "expected": {
+    "100860": "DET-045",
+    "100861": "DET-045",
+    "100862": "DET-045"
+   },
+   "fired": {
+    "100820": 1,
+    "100861": 1,
+    "100860": 1,
+    "80705": 16,
+    "100862": 1,
+    "80730": 1,
+    "5501": 2,
+    "5715": 1,
+    "5402": 1,
+    "5502": 2
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100860": "DET-045: Audit rules being disabled or removed with auditctl",
+    "100861": "DET-045: Security or logging service being stopped",
+    "100862": "DET-045: Log file deleted or truncated"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100860": {
+     "timestamp": "2026-12-22T14:26:52.414+0000",
+     "rule": {
+      "level": 13,
+      "description": "DET-045: Audit rules being disabled or removed with auditctl",
+      "id": "100860",
+      "mitre": {
+       "id": [
+        "T1685.004",
+        "T1562.001"
+       ],
+       "tactic": [
+        "Defense Evasion"
+       ],
+       "technique": [
+        "Disable or Modify Tools"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_defense_impairment"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949612.31794742",
+     "full_log": "type=SYSCALL msg=audit(1797949610.812:22249): arch=c000003e syscall=59 success=yes exit=0 a0=5a834d2fd600 a1=5a834d2fd5a0 a2=5a834d2e76f0 a3=5a834d2fd5a0 items=2 ppid=30339 pid=30348 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=338 comm=\"auditctl\" exe=\"/usr/sbin/auditctl\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949610.812:22249): argc=2 a0=\"auditctl\" a1=\"-D\" type=CWD msg=audit(1797949610.812:22249): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949610.812:22249): item=0 name=\"/usr/sbin/auditctl\" inode=85387 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949610.812:22249): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949610.812:22249): proctitle=617564697463746C002D44",
+     "decoder": {
+      "parent": "auditd",
+      "name": "auditd"
+     },
+     "data": {
+      "audit": {
+       "type": "SYSCALL",
+       "id": "22249",
+       "arch": "c000003e",
+       "syscall": "59",
+       "success": "yes",
+       "exit": "0",
+       "ppid": "30339",
+       "pid": "30348",
+       "auid": "1000",
+       "uid": "0",
+       "gid": "0",
+       "euid": "0",
+       "suid": "0",
+       "fsuid": "0",
+       "egid": "0",
+       "sgid": "0",
+       "fsgid": "0",
+       "tty": "(none)",
+       "session": "338",
+       "command": "auditctl",
+       "exe": "/usr/sbin/auditctl",
+       "key": "soclab_exec",
+       "execve": {
+        "argc": "2",
+        "a0": "auditctl",
+        "a1": "-D"
+       },
+       "cwd": "/home/socadmin",
+       "file": {
+        "name": "/usr/sbin/auditctl",
+        "inode": "85387",
+        "mode": "0100755"
+       }
+      }
+     },
+     "location": "/var/log/audit/audit.log"
+    },
+    "100861": {
+     "timestamp": "2026-12-22T14:26:52.407+0000",
+     "rule": {
+      "level": 13,
+      "description": "DET-045: Security or logging service being stopped",
+      "id": "100861",
+      "mitre": {
+       "id": [
+        "T1685",
+        "T1562.001"
+       ],
+       "tactic": [
+        "Defense Evasion"
+       ],
+       "technique": [
+        "Disable or Modify Tools"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_defense_impairment"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949612.31792725",
+     "full_log": "type=SYSCALL msg=audit(1797949610.798:22245): arch=c000003e syscall=59 success=yes exit=0 a0=5a834d2fdf70 a1=5a834d2fdd10 a2=5a834d2e76f0 a3=5a834d2fd540 items=2 ppid=30339 pid=30343 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=338 comm=\"systemctl\" exe=\"/usr/bin/systemctl\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949610.798:22245): argc=3 a0=\"systemctl\" a1=\"stop\" a2=\"rsyslog\" type=CWD msg=audit(1797949610.798:22245): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949610.798:22245): item=0 name=\"/usr/bin/systemctl\" inode=2010 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949610.798:22245): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949610.798:22245): proctitle=73797374656D63746C0073746F7000727379736C6F67",
+     "decoder": {
+      "parent": "auditd",
+      "name": "auditd"
+     },
+     "data": {
+      "audit": {
+       "type": "SYSCALL",
+       "id": "22245",
+       "arch": "c000003e",
+       "syscall": "59",
+       "success": "yes",
+       "exit": "0",
+       "ppid": "30339",
+       "pid": "30343",
+       "auid": "1000",
+       "uid": "0",
+       "gid": "0",
+       "euid": "0",
+       "suid": "0",
+       "fsuid": "0",
+       "egid": "0",
+       "sgid": "0",
+       "fsgid": "0",
+       "tty": "(none)",
+       "session": "338",
+       "command": "systemctl",
+       "exe": "/usr/bin/systemctl",
+       "key": "soclab_exec",
+       "execve": {
+        "argc": "3",
+        "a0": "systemctl",
+        "a1": "stop",
+        "a2": "rsyslog"
+       },
+       "cwd": "/home/socadmin",
+       "file": {
+        "name": "/usr/bin/systemctl",
+        "inode": "2010",
+        "mode": "0100755"
+       }
+      }
+     },
+     "location": "/var/log/audit/audit.log"
+    },
+    "100862": {
+     "timestamp": "2026-12-22T14:26:52.414+0000",
+     "rule": {
+      "level": 13,
+      "description": "DET-045: Log file deleted or truncated",
+      "id": "100862",
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_defense_impairment"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949612.31797866",
+     "full_log": "type=SYSCALL msg=audit(1797949610.810:22248): arch=c000003e syscall=59 success=yes exit=0 a0=5a834d2fd600 a1=5a834d2fdca0 a2=5a834d2e76f0 a3=5a834d2fdca0 items=2 ppid=30339 pid=30347 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=338 comm=\"truncate\" exe=\"/usr/bin/truncate\" subj=unconfined key=\"soclab_exec\"\u001dARCH=x86_64 SYSCALL=execve AUID=\"socadmin\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=EXECVE msg=audit(1797949610.810:22248): argc=4 a0=\"truncate\" a1=\"-s\" a2=\"0\" a3=\"/var/log/soclab-atk008.log\" type=CWD msg=audit(1797949610.810:22248): cwd=\"/home/socadmin\" type=PATH msg=audit(1797949610.810:22248): item=0 name=\"/usr/bin/truncate\" inode=1953 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PATH msg=audit(1797949610.810:22248): item=1 name=\"/lib64/ld-linux-x86-64.so.2\" inode=6436 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0\u001dOUID=\"root\" OGID=\"root\" type=PROCTITLE msg=audit(1797949610.810:22248): proctitle=7472756E63617465002D730030002F7661722F6C6F672F736F636C61622D61746B3030382E6C6F67",
+     "decoder": {
+      "parent": "auditd",
+      "name": "auditd"
+     },
+     "data": {
+      "audit": {
+       "type": "SYSCALL",
+       "id": "22248",
+       "arch": "c000003e",
+       "syscall": "59",
+       "success": "yes",
+       "exit": "0",
+       "ppid": "30339",
+       "pid": "30347",
+       "auid": "1000",
+       "uid": "0",
+       "gid": "0",
+       "euid": "0",
+       "suid": "0",
+       "fsuid": "0",
+       "egid": "0",
+       "sgid": "0",
+       "fsgid": "0",
+       "tty": "(none)",
+       "session": "338",
+       "command": "truncate",
+       "exe": "/usr/bin/truncate",
+       "key": "soclab_exec",
+       "execve": {
+        "argc": "4",
+        "a0": "truncate",
+        "a1": "-s",
+        "a2": "0",
+        "a3": "/var/log/soclab-atk008.log"
+       },
+       "cwd": "/home/socadmin",
+       "file": {
+        "name": "/usr/bin/truncate",
+        "inode": "1953",
+        "mode": "0100755"
+       }
+      }
+     },
+     "location": "/var/log/audit/audit.log"
+    }
+   }
+  },
+  {
+   "id": "LIVE-L09",
+   "scenario": "ATK-009",
+   "description": "Account without sudo rights tries sudo",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:27:05Z",
+   "measured_utc": "2026-12-22T14:27:13.329Z",
+   "ended_utc": "2026-12-22T14:27:28.097Z",
+   "expected": {
+    "100870": "DET-046"
+   },
+   "fired": {
+    "100820": 1,
+    "5715": 1,
+    "5501": 3,
+    "5402": 1,
+    "5901": 1,
+    "100831": 1,
+    "100870": 1,
+    "5555": 1,
+    "5502": 3
+   },
+   "missing": [],
+   "other_detections": [
+    "100831"
+   ],
+   "descriptions": {
+    "100831": "DET-017: Linux account created",
+    "100870": "DET-046: Account without sudo rights tried to use sudo"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100870": {
+     "timestamp": "2026-12-22T14:27:14.538+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-046: Account without sudo rights tried to use sudo",
+      "id": "100870",
+      "mitre": {
+       "id": [
+        "T1548.003"
+       ],
+       "tactic": [
+        "Privilege Escalation",
+        "Defense Evasion"
+       ],
+       "technique": [
+        "Sudo and Sudo Caching"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_privilege_escalation"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949634.31885683",
+     "full_log": "Dec 22 14:27:14 corp-lnx01 sudo[30520]: soclab-nosudo : user NOT in sudoers ; PWD=/home/socadmin ; USER=root ; COMMAND=/usr/bin/true",
+     "predecoder": {
+      "program_name": "sudo",
+      "timestamp": "Dec 22 14:27:14",
+      "hostname": "corp-lnx01"
+     },
+     "decoder": {
+      "parent": "sudo",
+      "name": "sudo",
+      "ftscomment": "First time user executed the sudo command"
+     },
+     "data": {
+      "srcuser": "soclab-nosudo",
+      "dstuser": "root",
+      "pwd": "/home/socadmin",
+      "command": "/usr/bin/true"
+     },
+     "location": "journald"
+    },
+    "100831": {
+     "timestamp": "2026-12-22T14:27:14.538+0000",
+     "rule": {
+      "level": 8,
+      "description": "DET-017: Linux account created",
+      "id": "100831",
+      "mitre": {
+       "id": [
+        "T1136.001"
+       ],
+       "tactic": [
+        "Persistence"
+       ],
+       "technique": [
+        "Local Account"
+       ]
+      },
+      "firedtimes": 3,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_persistence",
+       "soclab_account_created"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949634.31884799",
+     "full_log": "Dec 22 14:27:13 corp-lnx01 useradd[30502]: new user: name=soclab-nosudo, UID=1001, GID=1001, home=/home/soclab-nosudo, shell=/bin/sh, from=none",
+     "predecoder": {
+      "program_name": "useradd",
+      "timestamp": "Dec 22 14:27:13",
+      "hostname": "corp-lnx01"
+     },
+     "decoder": {
+      "parent": "useradd",
+      "name": "useradd"
+     },
+     "data": {
+      "dstuser": "soclab-nosudo",
+      "uid": "1001",
+      "gid": "1001",
+      "home": "/home/soclab-nosudo",
+      "shell": "/bin/sh,"
+     },
+     "location": "journald"
+    }
+   }
+  },
+  {
+   "id": "LIVE-L10",
+   "scenario": "ATK-002",
+   "description": "An existing dormant account is added to sudo",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:27:28Z",
+   "measured_utc": "2026-12-22T14:27:36.506Z",
+   "ended_utc": "2026-12-22T14:27:50.885Z",
+   "expected": {
+    "100830": "DET-042"
+   },
+   "fired": {
+    "100820": 1,
+    "5715": 1,
+    "5501": 2,
+    "5402": 1,
+    "100830": 2,
+    "5502": 2
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100830": "DET-042: User added to the sudo group"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100830": {
+     "timestamp": "2026-12-22T14:27:38.483+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-042: User added to the sudo group",
+      "id": "100830",
+      "mitre": {
+       "id": [
+        "T1098.007",
+        "T1098"
+       ],
+       "tactic": [
+        "Persistence"
+       ],
+       "technique": [
+        "Account Manipulation"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_persistence",
+       "attack_privilege_escalation",
+       "soclab_privileged_group_add"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949658.31911070",
+     "full_log": "Dec 22 14:27:37 corp-lnx01 usermod[30640]: add 'games' to group 'sudo'",
+     "predecoder": {
+      "program_name": "usermod",
+      "timestamp": "Dec 22 14:27:37",
+      "hostname": "corp-lnx01"
+     },
+     "decoder": {
+      "name": "usermod"
+     },
+     "data": {
+      "dstuser": "games",
+      "group": "sudo"
+     },
+     "location": "journald"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,130 @@
+# Live Linux cases: real actions on corp-lnx01 (agent) and soc-siem01 (attacker).
+# Run with live_validate.py. Requires the lab marker file on both VMs.
+defaults:
+  agent: corp-lnx01
+
+cases:
+  # False-positive check: ordinary administration must not raise any lab detection.
+  # It runs first, after a pause, because DET-041 is rate limited (ignore="120"): placed
+  # after a case that fires it, a false positive would be hidden and this would pass.
+  # Each "command" step is a separate SSH login, which also runs the login banner scripts.
+  - id: LIVE-L90
+    scenario: BENIGN-ADMIN
+    benign: true
+    description: An administrator logs in, checks disk space and a service, reads a log, refreshes packages
+    setup:
+      - {sleep: 125}
+    run:
+      - {vm: corp-lnx01, command: "df -h >/dev/null && systemctl is-active ssh >/dev/null && sudo journalctl -n 5 >/dev/null && ls /etc >/dev/null"}
+      - {vm: corp-lnx01, command: "uptime >/dev/null"}
+      - {sleep: 20}
+      - {vm: corp-lnx01, command: "sudo apt-get update -qq >/dev/null 2>&1; true"}
+
+  - id: LIVE-L01
+    scenario: ATK-001
+    description: Eight logins with unknown users, then a successful login, from one address
+    setup:
+      - {vm: soc-siem01, script: atk-001-ssh-bruteforce.sh, args: [keygen], capture: key}
+      - {vm: corp-lnx01, script: atk-001-ssh-bruteforce.sh, args: [prepare, "{key}"]}
+    run:
+      - {vm: soc-siem01, script: atk-001-ssh-bruteforce.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-001-ssh-bruteforce.sh, args: [cleanup]}
+      - {vm: soc-siem01, script: atk-001-ssh-bruteforce.sh, args: [cleanup]}
+    expect:
+      - {rule: "100801", detection: DET-039}
+      - {rule: "101003", detection: DET-028}
+
+  - id: LIVE-L02
+    scenario: ATK-002
+    description: New account added to sudo
+    run:
+      - {vm: corp-lnx01, script: atk-002-local-admin.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-002-local-admin.sh, args: [cleanup]}
+    # One event raises one rule: the sudo change of a new account is reported as
+    # DET-018 (101007), which replaces DET-042. LIVE-L10 covers DET-042 on its own.
+    expect:
+      - {rule: "100831", detection: DET-017}
+      - {rule: "101007", detection: DET-018}
+
+  - id: LIVE-L03
+    scenario: ATK-003
+    description: Binary in /tmp and script in /dev/shm
+    run:
+      - {vm: corp-lnx01, script: atk-003-tmp-execution.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-003-tmp-execution.sh, args: [cleanup]}
+    expect:
+      - {rule: "100810", detection: DET-040}
+      - {rule: "100811", detection: DET-040}
+
+  - id: LIVE-L04
+    scenario: ATK-004
+    description: Ten discovery commands in a few seconds
+    run:
+      - {vm: corp-lnx01, script: atk-004-discovery.sh, args: [run]}
+    expect:
+      - {rule: "100821", detection: DET-041}
+
+  - id: LIVE-L05
+    scenario: ATK-005
+    description: New cron entry and service definition
+    run:
+      - {vm: corp-lnx01, script: atk-005-scheduled-persistence.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-005-scheduled-persistence.sh, args: [cleanup]}
+    expect:
+      - {rule: "100840", detection: DET-043}
+
+  - id: LIVE-L06
+    scenario: ATK-006
+    description: Key appended to root's authorized_keys
+    run:
+      - {vm: corp-lnx01, script: atk-006-authorized-keys.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-006-authorized-keys.sh, args: [cleanup]}
+    expect:
+      - {rule: "100841", detection: DET-043}
+
+  - id: LIVE-L07
+    scenario: ATK-007
+    description: EICAR test file written to /tmp
+    run:
+      - {vm: corp-lnx01, script: atk-007-known-bad-file.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-007-known-bad-file.sh, args: [cleanup]}
+    expect:
+      - {rule: "100850", detection: DET-044}
+
+  - id: LIVE-L08
+    scenario: ATK-008
+    description: rsyslog stopped, a log truncated and audit rules removed
+    run:
+      - {vm: corp-lnx01, script: atk-008-logging-tamper.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-008-logging-tamper.sh, args: [cleanup]}
+    expect:
+      - {rule: "100860", detection: DET-045}
+      - {rule: "100861", detection: DET-045}
+      - {rule: "100862", detection: DET-045}
+
+  - id: LIVE-L09
+    scenario: ATK-009
+    description: Account without sudo rights tries sudo
+    run:
+      - {vm: corp-lnx01, script: atk-009-sudo-refused.sh, args: [run]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-009-sudo-refused.sh, args: [cleanup]}
+    expect:
+      - {rule: "100870", detection: DET-046}
+
+  - id: LIVE-L10
+    scenario: ATK-002
+    description: An existing dormant account is added to sudo
+    run:
+      - {vm: corp-lnx01, script: atk-002-local-admin.sh, args: [existing]}
+    cleanup:
+      - {vm: corp-lnx01, script: atk-002-local-admin.sh, args: [cleanup]}
+    expect:
+      - {rule: "100830", detection: DET-042}

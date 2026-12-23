@@ -1,0 +1,109 @@
+{
+  "playbook": "PB-012",
+  "parameters": {
+    "actor": {"default": "socadmin", "description": "administrator account whose activity is reviewed, without the domain"},
+    "actor_uid": {"default": "1000", "description": "the same account's Linux user ID (auditd records the ID, not the name; find it with: id -u NAME)"}
+  },
+  "queries": [
+    {
+      "id": "PB-012-Q1",
+      "title": "Administrative-activity detections by actor and computer",
+      "purpose": "Scope: accounts created (DET-017) and made privileged (DET-018), discovery commands (DET-030, DET-031, DET-041) and new services with unusual paths (DET-014).",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"terms": {"rule.id": ["100302", "100303", "100831", "101001", "101007", "100601", "100603", "100821", "100205"]}},
+        "aggs": {
+          "detections": {"terms": {"field": "rule.id", "size": 10}},
+          "windows_actors": {"terms": {"field": "data.win.eventdata.subjectUserName", "size": 10}},
+          "windows_accounts_created": {"terms": {"field": "data.win.eventdata.targetUserName", "size": 10}},
+          "linux_accounts": {"terms": {"field": "data.dstuser", "size": 10}},
+          "agents": {"terms": {"field": "agent.name", "size": 10}}
+        }
+      }
+    },
+    {
+      "id": "PB-012-Q2",
+      "title": "Windows account and group changes made by the actor, in order",
+      "purpose": "Security Event IDs 4720 (created), 4722 (enabled), 4723 and 4724 (password changed or reset), 4725 (disabled), 4726 (deleted), 4738 (changed) and the group membership events, where the actor is the subject. Compare each change with a ticket or a change record.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 5,
+        "sort": [{"timestamp": "asc"}],
+        "_source": ["timestamp", "data.win.system.computer", "data.win.system.eventID", "data.win.eventdata.targetUserName", "data.win.eventdata.memberSid"],
+        "query": {"bool": {"filter": [
+          {"term": {"data.win.system.channel": "Security"}},
+          {"terms": {"data.win.system.eventID": ["4720", "4722", "4723", "4724", "4725", "4726", "4738", "4728", "4732", "4756", "4729", "4733", "4757"]}},
+          {"wildcard": {"data.win.eventdata.subjectUserName": {"value": "{{actor}}", "case_insensitive": true}}}
+        ]}},
+        "aggs": {
+          "actions": {"terms": {"field": "data.win.system.eventID", "size": 15},
+            "aggs": {"targets": {"terms": {"field": "data.win.eventdata.targetUserName", "size": 5}}}},
+          "computers": {"terms": {"field": "data.win.system.computer", "size": 5}},
+          "first_seen": {"min": {"field": "timestamp"}},
+          "last_seen": {"max": {"field": "timestamp"}}
+        }
+      }
+    },
+    {
+      "id": "PB-012-Q3",
+      "title": "Linux account administration and the actor's sudo commands",
+      "purpose": "useradd, usermod, gpasswd, groupadd and userdel records on every server, and every command the actor ran with sudo. Linux account records do not name who made the change, so the sudo commands at the same time fill that gap.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"minimum_should_match": 1, "should": [
+          {"terms": {"decoder.name": ["useradd", "usermod", "gpasswd", "groupadd", "open-userdel"]}},
+          {"bool": {"filter": [{"term": {"decoder.name": "sudo"}}, {"term": {"data.srcuser": "{{actor}}"}}]}}
+        ]}},
+        "aggs": {
+          "account_changes": {"filter": {"terms": {"decoder.name": ["useradd", "usermod", "gpasswd", "groupadd", "open-userdel"]}},
+            "aggs": {"records": {"terms": {"field": "decoder.name", "size": 5},
+              "aggs": {"accounts": {"terms": {"field": "data.dstuser", "size": 5}}}}}},
+          "sudo_by_actor": {"filter": {"term": {"decoder.name": "sudo"}},
+            "aggs": {"commands": {"terms": {"field": "data.command", "size": 15}},
+                     "servers": {"terms": {"field": "agent.name", "size": 3}}}}
+        }
+      }
+    },
+    {
+      "id": "PB-012-Q4",
+      "title": "Discovery commands run by the actor",
+      "purpose": "Windows Sysmon Event ID 1 and Linux auditd (key soclab_exec, login user ID = actor_uid) starts of tools that list users, groups, sessions, network settings or the system. Administrators run them as part of the job; a burst of them from an account that rarely does is what DET-031 and DET-041 alert on.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"minimum_should_match": 1, "should": [
+          {"bool": {"filter": [
+            {"term": {"data.win.system.eventID": "1"}},
+            {"wildcard": {"data.win.eventdata.user": {"value": "*{{actor}}", "case_insensitive": true}}},
+            {"bool": {"minimum_should_match": 1, "should": [
+              {"wildcard": {"data.win.eventdata.image": {"value": "*whoami.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*net.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*net1.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*nltest.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*ipconfig.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*systeminfo.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*quser.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*tasklist.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*netstat.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*hostname.exe", "case_insensitive": true}}}
+            ]}}
+          ]}},
+          {"bool": {"filter": [
+            {"term": {"data.audit.key": "soclab_exec"}},
+            {"term": {"data.audit.auid": "{{actor_uid}}"}},
+            {"terms": {"data.audit.command": ["whoami", "id", "uname", "hostname", "ip", "ss", "netstat", "ps", "w", "who", "last", "lastlog", "getent", "ifconfig", "route", "arp", "lsof"]}}
+          ]}}
+        ]}},
+        "aggs": {
+          "windows_tools": {"terms": {"field": "data.win.eventdata.image", "size": 10},
+            "aggs": {"computers": {"terms": {"field": "data.win.system.computer", "size": 3}}}},
+          "linux_tools": {"terms": {"field": "data.audit.command", "size": 15},
+            "aggs": {"servers": {"terms": {"field": "agent.name", "size": 3}}}},
+          "per_hour": {"date_histogram": {"field": "timestamp", "fixed_interval": "1h", "min_doc_count": 1}}
+        }
+      }
+    }
+  ]
+}

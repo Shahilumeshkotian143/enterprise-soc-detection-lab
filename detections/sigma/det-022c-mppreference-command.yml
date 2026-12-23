@@ -1,0 +1,32 @@
+title: Microsoft Defender protection weakened - mppreference command
+id: 97ee3dd8-23b0-50c7-b6be-e34eca6514df
+status: experimental
+description: Real-time protection switched off, or an exclusion added so that a folder, process or file
+  type is no longer scanned. Lab detection DET-022.
+references:
+- https://attack.mitre.org/techniques/T1685/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_disable:
+    CommandLine|contains|all:
+    - Set-MpPreference
+    - -Disable
+  selection_value:
+    CommandLine|contains:
+    - $true
+    - ' 1'
+  selection_exclude:
+    CommandLine|contains|all:
+    - Add-MpPreference
+    - -Exclusion
+  condition: (selection_disable and selection_value) or selection_exclude
+falsepositives:
+- Exclusions added for databases, build tools or other security products
+level: high

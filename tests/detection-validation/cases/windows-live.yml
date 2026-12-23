@@ -1,0 +1,164 @@
+# Live Windows cases: real actions on corp-ws01 (Wazuh agent, Sysmon, lab audit policy).
+# Run with live_validate.py. Each command runs through SSH, whose default shell on Windows
+# is cmd.exe, so every action is an explicit powershell.exe call. Every command first
+# checks the lab marker C:\ProgramData\soclab\lab-host (written by Set-LabNetwork.ps1)
+# and exits with code 3 without it, so the cases cannot run on a computer outside the lab.
+# Nothing here needs a password: the test account is created without one and deleted.
+defaults:
+  agent: corp-ws01
+
+cases:
+  # False-positive check first: routine checks by an administrator must not raise any lab
+  # detection. Deliberately no discovery commands (whoami, ipconfig, net): DET-031 counts
+  # those, and LIVE cases for it belong in their own scenario.
+  - id: LIVE-W90
+    scenario: BENIGN-ADMIN-WIN
+    benign: true
+    description: An administrator checks two services, the date and the newest System log entries
+    run:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; Get-Service -Name WazuhSvc,Sysmon64 | Out-Null; Get-Date | Out-Null; Get-WinEvent -LogName System -MaxEvents 5 | Out-Null\""}
+      - {sleep: 20}
+
+  # Security log path: Event ID 4720 (User Account Management auditing, Set-LabLogging.ps1).
+  - id: LIVE-W01
+    scenario: ATK-015
+    description: A local account is created (no password) and deleted again
+    run:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; New-LocalUser -Name soclab-w01 -NoPassword -Description 'SOC lab test account (LIVE-W01)' | Out-Null\""}
+    cleanup:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"Remove-LocalUser -Name soclab-w01 -ErrorAction SilentlyContinue\""}
+    expect:
+      - {rule: "100303", detection: DET-017}
+
+  # Sysmon path: Event ID 1 (process creation) of powershell.exe with an encoded command.
+  # The command decodes to:
+  #   if (-not (Test-Path C:\ProgramData\soclab\lab-host)) { exit 3 }; Write-Output 'SOC lab LIVE-W02: encoded command test'
+  - id: LIVE-W02
+    scenario: ATK-014
+    description: PowerShell runs a harmless Base64-encoded command
+    run:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -EncodedCommand aQBmACAAKAAtAG4AbwB0ACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAEMAOgBcAFAAcgBvAGcAcgBhAG0ARABhAHQAYQBcAHMAbwBjAGwAYQBiAFwAbABhAGIALQBoAG8AcwB0ACkAKQAgAHsAIABlAHgAaQB0ACAAMwAgAH0AOwAgAFcAcgBpAHQAZQAtAE8AdQB0AHAAdQB0ACAAJwBTAE8AQwAgAGwAYQBiACAATABJAFYARQAtAFcAMAAyADoAIABlAG4AYwBvAGQAZQBkACAAYwBvAG0AbQBhAG4AZAAgAHQAZQBzAHQAJwA="}
+    expect:
+      - {rule: "100110", detection: DET-005}
+
+  # Security log path: 4720 (account created), then 4732 (member added to the local
+  # Administrators group, Security Group Management auditing) in the same SSH logon
+  # session, which is what the correlation DET-018 (101001) needs. Wazuh raises one alert
+  # per event, for the deepest rule that matches: 101001 is a child of DET-016's rule
+  # 100301, so this 4732 is reported as 101001 and 100301 does not appear (a first version
+  # of this case expected both and failed on exactly that). LIVE-W09 covers 100301 alone.
+  # Deleting the account also removes the group membership.
+  - id: LIVE-W04
+    scenario: ATK-017
+    description: A new local account is added to the Administrators group, then deleted
+    run:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; New-LocalUser -Name soclab-w04 -NoPassword -Description 'SOC lab test account (ATK-017)' | Out-Null; Add-LocalGroupMember -SID S-1-5-32-544 -Member soclab-w04\""}
+    cleanup:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"Remove-LocalUser -Name soclab-w04 -ErrorAction SilentlyContinue\""}
+    expect:
+      - {rule: "100303", detection: DET-017}
+      - {rule: "101001", detection: DET-018}
+
+  # Security log path: 4732 on its own. The account is created in the setup, which is a
+  # separate SSH logon, so the group change happens in another logon session than the
+  # account creation: DET-018's correlation does not apply and DET-016 (100301) reports
+  # the change. The setup's own alert (4720) falls before the measured span.
+  - id: LIVE-W09
+    scenario: ATK-017
+    description: An existing test account is added to the Administrators group from another logon session, then deleted
+    setup:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; New-LocalUser -Name soclab-w09 -NoPassword -Description 'SOC lab test account (ATK-017)' | Out-Null\""}
+    run:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; Add-LocalGroupMember -SID S-1-5-32-544 -Member soclab-w09\""}
+    cleanup:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"Remove-LocalUser -Name soclab-w09 -ErrorAction SilentlyContinue\""}
+    expect:
+      - {rule: "100301", detection: DET-016}
+
+  # System log path: Event ID 7045 (a service was installed), written by the Service
+  # Control Manager. The service would run "cmd.exe /c", the pattern of service-based
+  # execution tools; it is created with manual start, never started, and deleted.
+  - id: LIVE-W05
+    scenario: ATK-018
+    description: A service whose program is a cmd.exe command line is installed, never started, and deleted
+    run:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; New-Service -Name soclab-w05 -BinaryPathName 'cmd.exe /c echo soclab-w05' -StartupType Manual -Description 'SOC lab test service (ATK-018), never started' | Out-Null\""}
+    cleanup:
+      - {vm: corp-ws01, command: "sc.exe delete soclab-w05"}
+    expect:
+      - {rule: "100205", detection: DET-014}
+
+  # Sysmon path: Event ID 13 (registry value set) under ...\CurrentVersion\Run, which the
+  # lab's Sysmon configuration records. The value would start PowerShell at the next
+  # logon; it is removed before any logon happens.
+  - id: LIVE-W06
+    scenario: ATK-019
+    description: A Run key value that starts PowerShell is written to the registry and removed
+    run:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; New-ItemProperty -Path HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run -Name soclab-w06 -PropertyType String -Value 'powershell.exe -NoProfile -Command Write-Output soclab-w06' -Force | Out-Null\""}
+    cleanup:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"Remove-ItemProperty -Path HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run -Name soclab-w06 -ErrorAction SilentlyContinue\""}
+    expect:
+      - {rule: "100203", detection: DET-012}
+
+  # Sysmon path: Event ID 1 for "wevtutil.exe cl". The log cleared is a test log created for
+  # the case, so no real evidence is destroyed; it is deleted afterwards.
+  - id: LIVE-W07
+    scenario: ATK-020
+    description: An event log made for the test is written to, cleared with wevtutil and deleted
+    run:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; New-EventLog -LogName soclab-w07 -Source soclab-w07; Write-EventLog -LogName soclab-w07 -Source soclab-w07 -EventId 1 -Message 'SOC lab ATK-020 test entry'; wevtutil.exe cl soclab-w07; exit $LASTEXITCODE\""}
+    cleanup:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"Remove-EventLog -LogName soclab-w07 -ErrorAction SilentlyContinue\""}
+    expect:
+      - {rule: "100403", detection: DET-021}
+
+  # Security log path: Event ID 4719 (system audit policy changed; "Audit Policy Change"
+  # auditing, Set-LabLogging.ps1), plus Sysmon 1 for "auditpol.exe ... /success:disable".
+  # The subcategory used, Detailed Directory Service Replication, records events only on
+  # domain controllers and is "No Auditing" on corp-ws01. The case refuses to run (exit 4)
+  # if it is set to anything else, then switches success auditing on and off again, so it
+  # ends as it started and no auditing the lab relies on changes. If the run stops between
+  # the two auditpol calls, restore it by hand:
+  #   auditpol /set /subcategory:{0CCE923E-69AE-11D9-BED3-505054503030} /success:disable
+  - id: LIVE-W10
+    scenario: ATK-020
+    description: An audit subcategory unused on a workstation is switched on and off again with auditpol
+    run:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; $g = '{0CCE923E-69AE-11D9-BED3-505054503030}'; $now = auditpol.exe /get /subcategory:$g /r | Where-Object { $_ } | ConvertFrom-Csv; if ($now.'Inclusion Setting' -ne 'No Auditing') { exit 4 }; auditpol.exe /set /subcategory:$g /success:enable | Out-Null; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; auditpol.exe /set /subcategory:$g /success:disable | Out-Null; exit $LASTEXITCODE\""}
+    expect:
+      - {rule: "100402", detection: DET-021}
+      - {rule: "100403", detection: DET-021}
+
+  # Sysmon path: Event ID 1 for each tool. Six local discovery tools by one user within
+  # 180 seconds (DET-031 needs five), then two Active Directory queries (DET-030). corp-ws01
+  # is in no domain, so both queries fail: only the attempt is recorded and detected.
+  - id: LIVE-W08
+    scenario: ATK-021
+    description: Six discovery tools run in a burst, then two domain queries that fail outside a domain
+    timeout: 120
+    run:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; whoami.exe | Out-Null; hostname.exe | Out-Null; ipconfig.exe /all | Out-Null; tasklist.exe | Out-Null; netstat.exe -an | Out-Null; systeminfo.exe | Out-Null; net.exe group 'Domain Admins' /domain 2>$null | Out-Null; nltest.exe /domain_trusts 2>$null | Out-Null; exit 0\""}
+    expect:
+      - {rule: "100603", detection: DET-031}
+      - {rule: "100601", detection: DET-030}
+
+  # Task Scheduler path: Sysmon 1 for "schtasks.exe /create" (100202), Security 4698 with
+  # the task definition (100201, needs "Other Object Access Events" auditing), then the
+  # task's own process started by the Task Scheduler service (101006, DET-055). The task
+  # runs a harmless Write-Output as SYSTEM, once, and is deleted. Keep this case last: the
+  # correlation stays armed for 15 minutes after it.
+  - id: LIVE-W03
+    scenario: ATK-016
+    description: A scheduled task that runs PowerShell is created, started once and deleted
+    run:
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; schtasks.exe /create /tn soclab-w03 /ru SYSTEM /sc once /st 23:59 /f /tr 'powershell.exe -NoProfile -NonInteractive -Command Write-Output soclab-w03' | Out-Null; exit $LASTEXITCODE\""}
+      - {sleep: 5}
+      - {vm: corp-ws01, command: "powershell.exe -NoProfile -NonInteractive -Command \"if (-not (Test-Path C:\\ProgramData\\soclab\\lab-host)) { exit 3 }; schtasks.exe /run /tn soclab-w03 | Out-Null; exit $LASTEXITCODE\""}
+      - {sleep: 20}
+    cleanup:
+      - {vm: corp-ws01, command: "schtasks.exe /delete /tn soclab-w03 /f"}
+    expect:
+      - {rule: "100202", detection: DET-011}
+      - {rule: "100201", detection: DET-011}
+      - {rule: "101006", detection: DET-055}

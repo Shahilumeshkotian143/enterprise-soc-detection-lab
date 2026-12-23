@@ -1,0 +1,35 @@
+title: Audit policy or event log configuration tampering - audit tamper command
+id: a4b1d8f8-f5de-5e0b-9a28-7d29210ab2c5
+status: experimental
+description: Turning off audit categories or event channels blinds later detections. Lab detection DET-021.
+references:
+- https://attack.mitre.org/techniques/T1685/001/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.defense-impairment
+- attack.t1685.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_image:
+    Image|endswith:
+    - \auditpol.exe
+    - \wevtutil.exe
+  selection_flags:
+    CommandLine|contains:
+    - ' /clear'
+    - ' /remove'
+    - ' cl '
+    - ' clear-log '
+    - /success:disable
+    - /failure:disable
+  selection_disable_log:
+    CommandLine|contains|all:
+    - ' sl '
+    - /e:false
+  condition: selection_image and (selection_flags or selection_disable_log)
+falsepositives:
+- Group Policy refreshes and planned hardening produce 4719
+level: high

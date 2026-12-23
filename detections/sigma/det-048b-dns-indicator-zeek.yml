@@ -1,0 +1,23 @@
+title: DNS query for a known indicator domain - dns indicator (Zeek)
+id: 6a81a863-662b-5295-b03b-30a2463f28f5
+status: experimental
+description: A query for a domain on the lab's indicator list (soclab-c2.test, a reserved name used only
+  by the simulations). Lab detection DET-048.
+references:
+- https://attack.mitre.org/techniques/T1071/004/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.command-and-control
+- attack.t1071.004
+logsource:
+  product: zeek
+  service: dns
+detection:
+  selection:
+  - query: soclab-c2.test
+  - query|endswith: .soclab-c2.test
+  condition: selection
+falsepositives:
+- Analysts looking up indicators during an investigation
+level: high

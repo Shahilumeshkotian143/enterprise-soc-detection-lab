@@ -1,0 +1,84 @@
+id: HUNT-003
+name: Windows network and remote desktop logons by source, host and account
+platform: windows
+hypothesis: >-
+  An attacker who has an account moves between Windows hosts with network logons (SMB,
+  remote service control, WinRM) or remote desktop. If so, Event ID 4624 with logon type 3
+  (network) or 10 (remote interactive) shows source and destination pairs, or accounts that
+  log on to many hosts, that do not fit how the organisation is administered.
+objective: >-
+  List the source address, destination host and account of every network and remote
+  desktop logon, rarest combinations first, and find the accounts that reach the most
+  hosts.
+attack:
+  - {technique: T1021, tactic: lateral-movement}
+  - {technique: T1021.001, tactic: lateral-movement}
+  - {technique: T1021.002, tactic: lateral-movement}
+telemetry:
+  - Security Event ID 4624 with LogonType, IpAddress, TargetUserName and the computer that logged the event (the destination).
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {location: EventChannel}
+        - term: {data.win.system.eventID: "4624"}
+        - terms: {data.win.eventdata.logonType: ["3", "10"]}
+  aggs:
+    logon_types:
+      terms: {field: data.win.eventdata.logonType, size: 5}
+    rarest_source_host_account:
+      multi_terms:
+        terms:
+          - {field: data.win.eventdata.ipAddress}
+          - {field: data.win.system.computer}
+          - {field: data.win.eventdata.targetUserName}
+          - {field: data.win.eventdata.logonType}
+        size: 30
+        order: {_count: asc}
+    accounts_by_hosts_reached:
+      terms: {field: data.win.eventdata.targetUserName, size: 15, order: {hosts_reached: desc}}
+      aggs:
+        hosts_reached: {cardinality: {field: data.win.system.computer}}
+        sources: {terms: {field: data.win.eventdata.ipAddress, size: 5}}
+        logon_types: {terms: {field: data.win.eventdata.logonType, size: 3}}
+explanation: >-
+  The search keeps successful logons (4624) of type 3 (network) and 10 (remote interactive,
+  that is remote desktop). The destination is the computer that wrote the event. The first
+  table counts each combination of source address, destination, account and logon type,
+  rarest first, because a combination seen once is more interesting than one seen every
+  day. The second table ranks accounts by the number of different hosts they logged on to;
+  an ordinary user account that reaches many hosts, or any remote desktop logon from a
+  workstation that is not an administration workstation, deserves a closer look.
+expected_findings: >-
+  Normally: file servers and domain controllers receive network logons from every
+  workstation, and remote desktop logons come only from administration workstations. If the
+  hypothesis is true: one account appearing on many hosts in a short time, or remote
+  desktop logons from ordinary workstations.
+investigation:
+  - Map each source address to a host and its owner.
+  - For unexpected pairs, check what the account did on the destination after the logon (process starts with the same logon ID, services and tasks created).
+  - Compare with the change and remote-support records for that time.
+false_positives:
+  - Management and backup servers that log on to every host.
+  - Helpdesk staff using remote desktop to support users.
+recommended_rule: >-
+  Covered by DET-037 (remote desktop logon from a non-administration workstation), DET-038
+  (one account logging on to several computers) and DET-033 (administrative share
+  accessed). DET-038 uses one fixed threshold; this hunt's ranking of accounts by hosts
+  reached shows what each account's normal number is, which is what that threshold should
+  be tuned against.
+related_detections: [DET-033, DET-037, DET-038]
+reviewed_run: '2026-12-23T16:00:56Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 553 events, now real and
+  synthetic. The largest group is socadmin with 428 network logons (type 3) to one host,
+  corp-ws01 - labctl's own SSH connections, which Windows OpenSSH records as 4624 type 3;
+  expected automation. The synthetic lateral patterns remain: u-det037* interactive/RDP (type
+  10) and u-det038* reaching four hosts each (the DET-038 spread). No real account reaches more
+  than one host, so there is no real lateral movement; the socadmin volume is the one benign
+  pattern to put on an allow-list.
+outcome: >-
+  Executed on real and synthetic data. The only high-fan-out accounts are synthetic (u-det038*);
+  the single real account (socadmin) touches one host and is lab automation. No new rule:
+  DET-033/037/038 cover remote-logon patterns.

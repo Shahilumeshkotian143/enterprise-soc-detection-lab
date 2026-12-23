@@ -1,0 +1,110 @@
+{
+  "playbook": "PB-006",
+  "parameters": {
+    "srcip": {"default": "10.10.20.5", "description": "internal address suspected of moving to other computers"}
+  },
+  "queries": [
+    {
+      "id": "PB-006-Q1",
+      "title": "Lateral-movement detections by source, account and target",
+      "purpose": "Scope: administrative shares (DET-033), remote service installs (DET-034), PowerShell Remoting (DET-035), WMI (DET-036), RDP (DET-037), one account on several computers (DET-038) and port scans (DET-032).",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"terms": {"rule.id": ["100701", "100702", "100703", "100704", "100708", "101004", "100911"]}},
+        "aggs": {
+          "detections": {"terms": {"field": "rule.id", "size": 10}},
+          "windows_sources": {"terms": {"field": "data.win.eventdata.ipAddress", "size": 10}},
+          "windows_targets": {"terms": {"field": "data.win.system.computer", "size": 10}},
+          "accounts": {"terms": {"field": "data.win.eventdata.targetUserName", "size": 10}},
+          "scanners": {"terms": {"field": "data.src_ip", "size": 10}}
+        }
+      }
+    },
+    {
+      "id": "PB-006-Q2",
+      "title": "Remote logons on Windows: from where, as whom, to which computer",
+      "purpose": "Security Event ID 4624 with logon type 3 (network, used by file shares, PsExec and WMI) or 10 (Remote Desktop). Also lists the accounts that logged on to the most computers, the pattern DET-038 alerts on, and the network logons that carry no source address (local services such as Windows OpenSSH, logon process sshd).",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {
+          "filter": [
+            {"term": {"data.win.system.channel": "Security"}},
+            {"term": {"data.win.system.eventID": "4624"}},
+            {"terms": {"data.win.eventdata.logonType": ["3", "10"]}}
+          ],
+          "must_not": [{"terms": {"data.win.eventdata.ipAddress": ["-", "127.0.0.1", "::1"]}}]
+        }},
+        "aggs": {
+          "remote_logons": {"multi_terms": {"terms": [{"field": "data.win.eventdata.ipAddress"}, {"field": "data.win.eventdata.targetUserName"}, {"field": "data.win.system.computer"}], "size": 15},
+            "aggs": {"logon_types": {"terms": {"field": "data.win.eventdata.logonType", "size": 2}}}},
+          "accounts_by_computers_reached": {"terms": {"field": "data.win.eventdata.targetUserName", "size": 10, "order": {"computers": "desc"}},
+            "aggs": {"computers": {"cardinality": {"field": "data.win.system.computer"}}}},
+          "without_source_address": {"filter": {"bool": {"must_not": [{"exists": {"field": "data.win.eventdata.ipAddress"}}]}},
+            "aggs": {"logon_processes": {"terms": {"field": "data.win.eventdata.logonProcessName", "size": 5},
+              "aggs": {"accounts": {"terms": {"field": "data.win.eventdata.targetUserName", "size": 3}},
+                       "computers": {"terms": {"field": "data.win.system.computer", "size": 3}}}}}}
+        }
+      }
+    },
+    {
+      "id": "PB-006-Q3",
+      "title": "Internal computers the source connected to, and on which ports",
+      "purpose": "Zeek connection logs from the source to other lab addresses (10.10.20.0/24). Administration ports (SSH 22, RPC 135, SMB 139 and 445, RDP 3389, WinRM 5985 and 5986) between workstations or servers are what lateral movement uses.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {
+          "filter": [
+            {"term": {"data.zeek_log": "conn"}},
+            {"term": {"data.src_ip": "{{srcip}}"}},
+            {"prefix": {"data.dest_ip": "10.10.20."}}
+          ],
+          "must_not": [{"term": {"data.dest_ip": "10.10.20.255"}}]
+        }},
+        "aggs": {
+          "destinations": {"multi_terms": {"terms": [{"field": "data.dest_ip"}, {"field": "data.dest_port"}], "size": 15},
+            "aggs": {"states": {"terms": {"field": "data.conn_state", "size": 3}}}},
+          "administration_ports": {"filter": {"terms": {"data.dest_port": ["22", "135", "139", "445", "3389", "5985", "5986"]}},
+            "aggs": {"targets": {"terms": {"field": "data.dest_ip", "size": 10}}}},
+          "first_seen": {"min": {"field": "timestamp"}},
+          "last_seen": {"max": {"field": "timestamp"}}
+        }
+      }
+    },
+    {
+      "id": "PB-006-Q4",
+      "title": "Traces of remote execution on Windows targets",
+      "purpose": "What arrived on the target: administrative share access (Security 5140 on a share ending in $), new services (System 7045, Security 4697) and shells started by the PowerShell Remoting host (wsmprovhost.exe) or the WMI provider host (wmiprvse.exe).",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"minimum_should_match": 1, "should": [
+          {"bool": {"filter": [{"term": {"data.win.system.eventID": "5140"}}, {"wildcard": {"data.win.eventdata.shareName": {"value": "*$"}}}]}},
+          {"bool": {"filter": [{"term": {"data.win.system.channel": "System"}}, {"term": {"data.win.system.eventID": "7045"}}]}},
+          {"bool": {"filter": [{"term": {"data.win.system.channel": "Security"}}, {"term": {"data.win.system.eventID": "4697"}}]}},
+          {"bool": {"filter": [
+            {"term": {"data.win.system.eventID": "1"}},
+            {"bool": {"minimum_should_match": 1, "should": [
+              {"wildcard": {"data.win.eventdata.parentImage": {"value": "*wsmprovhost.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.parentImage": {"value": "*wmiprvse.exe", "case_insensitive": true}}}
+            ]}}
+          ]}}
+        ]}},
+        "aggs": {
+          "events": {"terms": {"field": "data.win.system.eventID", "size": 5}},
+          "administrative_shares": {"filter": {"term": {"data.win.system.eventID": "5140"}},
+            "aggs": {"access": {"multi_terms": {"terms": [{"field": "data.win.eventdata.shareName"}, {"field": "data.win.eventdata.ipAddress"}, {"field": "data.win.eventdata.subjectUserName"}], "size": 10}}}},
+          "new_services": {"filter": {"terms": {"data.win.system.eventID": ["7045", "4697"]}},
+            "aggs": {"services": {"terms": {"field": "data.win.eventdata.serviceName", "size": 10},
+              "aggs": {"system_log_path": {"terms": {"field": "data.win.eventdata.imagePath", "size": 2}},
+                       "security_log_path": {"terms": {"field": "data.win.eventdata.serviceFileName", "size": 2}},
+                       "computers": {"terms": {"field": "data.win.system.computer", "size": 3}}}}}},
+          "remote_shells": {"filter": {"term": {"data.win.system.eventID": "1"}},
+            "aggs": {"chains": {"multi_terms": {"terms": [{"field": "data.win.eventdata.parentImage"}, {"field": "data.win.eventdata.image"}], "size": 10}}}}
+        }
+      }
+    }
+  ]
+}

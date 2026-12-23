@@ -1,0 +1,155 @@
+<!--
+  SOC lab detections: network, command and control, exfiltration. Rule IDs 100900-100999.
+
+  Zeek records are recognised by the "zeek_log" field added by
+  infrastructure/zeek/soclab.zeek, which also renames id.orig_h/id.resp_h to
+  src_ip/dest_ip so Zeek and Suricata share field names.
+
+  "External" means not RFC 1918 or loopback. The attack simulations use the
+  documentation range 203.0.113.0/24 (RFC 5737) as a stand-in for the internet.
+-->
+<group name="soclab,network,">
+
+  <rule id="100900" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="zeek_log" type="pcre2">\S</field>
+    <description>Zeek $(zeek_log) record</description>
+  </rule>
+
+  <rule id="100901" level="10">
+    <if_sid>100900</if_sid>
+    <field name="zeek_log" type="pcre2">^dns$</field>
+    <field name="query" type="pcre2">(^|\.)[A-Za-z0-9_-]{40,}\.</field>
+    <description>DET-047: Very long DNS label, possible tunnelling: $(query)</description>
+    <mitre>
+      <id>T1071.004</id>
+      <id>T1572</id>
+    </mitre>
+    <group>attack_command_and_control,</group>
+  </rule>
+
+  <rule id="100902" level="10">
+    <if_sid>61650</if_sid>
+    <field name="win.eventdata.queryName" type="pcre2">(^|\.)[A-Za-z0-9_-]{40,}\.</field>
+    <description>DET-047: Very long DNS label queried by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1071.004</id>
+      <id>T1572</id>
+    </mitre>
+    <group>attack_command_and_control,</group>
+  </rule>
+
+  <rule id="100903" level="12">
+    <if_sid>100900</if_sid>
+    <field name="zeek_log" type="pcre2">^dns$</field>
+    <field name="query" type="pcre2">(?i)(^|\.)soclab-c2\.test$</field>
+    <description>DET-048: DNS query for a known test indicator: $(query) from $(src_ip)</description>
+    <mitre>
+      <id>T1071.004</id>
+    </mitre>
+    <group>attack_command_and_control,soclab_network_indicator,</group>
+  </rule>
+
+  <rule id="100904" level="12">
+    <if_sid>61650</if_sid>
+    <field name="win.eventdata.queryName" type="pcre2">(?i)(^|\.)soclab-c2\.test$</field>
+    <description>DET-048: DNS query for a known test indicator by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1071.004</id>
+    </mitre>
+    <group>attack_command_and_control,</group>
+  </rule>
+
+  <rule id="100905" level="12">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id" type="pcre2">^10000\d{2}$</field>
+    <description>DET-049: Laboratory network signature: $(alert.signature)</description>
+    <mitre>
+      <id>T1071.001</id>
+    </mitre>
+    <group>attack_command_and_control,soclab_network_indicator,</group>
+  </rule>
+
+  <rule id="100906" level="9">
+    <if_sid>100900</if_sid>
+    <field name="zeek_log" type="pcre2">^conn$</field>
+    <field name="dest_port" type="pcre2">^(1337|4444|5555|6666|9001|31337)$</field>
+    <field name="conn_state" type="pcre2">^(SF|S1|S2|S3|RSTO|RSTR)$</field>
+    <description>DET-050: Connection on a port used by attack tools: $(src_ip) to $(dest_ip):$(dest_port)</description>
+    <mitre>
+      <id>T1571</id>
+    </mitre>
+    <group>attack_command_and_control,</group>
+  </rule>
+
+  <rule id="100907" level="9">
+    <if_sid>61605,92101,92108</if_sid>
+    <field name="win.eventdata.destinationPort" type="pcre2">^(1337|4444|5555|6666|9001|31337)$</field>
+    <description>DET-050: $(win.eventdata.image) connected to port $(win.eventdata.destinationPort)</description>
+    <mitre>
+      <id>T1571</id>
+    </mitre>
+    <group>attack_command_and_control,</group>
+  </rule>
+
+  <rule id="100910" level="3">
+    <if_sid>100900</if_sid>
+    <field name="zeek_log" type="pcre2">^conn$</field>
+    <field name="conn_state" type="pcre2">^(S0|REJ|RSTOS0|SH)$</field>
+    <description>Failed connection $(src_ip) to $(dest_ip):$(dest_port)</description>
+    <group>soclab_failed_connection,</group>
+  </rule>
+
+  <rule id="100911" level="10" frequency="20" timeframe="60" ignore="60">
+    <if_matched_sid>100910</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <different_field>dest_port</different_field>
+    <description>DET-032: Possible port scan from $(src_ip)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>attack_discovery,</group>
+  </rule>
+
+  <!-- Rules cannot compare numbers, so thresholds are expressed as digit counts:
+       eight or more digits is at least 10,000,000 bytes; seven or more, 1,000,000.
+       The optional decimal part matters: the JSON decoder renders numbers above
+       2147483647 as "3000000000.000000", and without it the largest transfers would
+       be the ones missed. -->
+  <rule id="100920" level="10">
+    <if_sid>100900</if_sid>
+    <field name="zeek_log" type="pcre2">^conn$</field>
+    <field name="orig_bytes" type="pcre2">^[1-9]\d{7,}(\.\d+)?$</field>
+    <field name="dest_ip" type="pcre2" negate="yes">^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|::1$|f[cde])</field>
+    <description>DET-051: Large outbound transfer: $(orig_bytes) bytes from $(src_ip) to $(dest_ip)</description>
+    <mitre>
+      <id>T1048</id>
+    </mitre>
+    <group>attack_exfiltration,</group>
+  </rule>
+
+  <rule id="100921" level="10">
+    <if_sid>100900</if_sid>
+    <field name="zeek_log" type="pcre2">^http$</field>
+    <field name="method" type="pcre2">^(POST|PUT)$</field>
+    <field name="request_body_len" type="pcre2">^[1-9]\d{6,}(\.\d+)?$</field>
+    <field name="dest_ip" type="pcre2" negate="yes">^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|::1$|f[cde])</field>
+    <description>DET-052: Large HTTP upload: $(request_body_len) bytes to $(host)$(uri)</description>
+    <mitre>
+      <id>T1048.003</id>
+    </mitre>
+    <group>attack_exfiltration,</group>
+  </rule>
+
+  <rule id="100922" level="8">
+    <if_sid>61603,92069</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(7z|7za|7zr|rar|winrar)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">\s(a|u)\s.*-(p|hp)\S+|-(p|hp)\S+\s.*\s(a|u)\s</field>
+    <description>DET-053: Password-protected archive being created: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1560.001</id>
+    </mitre>
+    <group>attack_collection,</group>
+  </rule>
+
+</group>

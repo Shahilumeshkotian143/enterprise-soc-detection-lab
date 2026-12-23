@@ -1,0 +1,1049 @@
+{
+ "environment": {
+  "wazuh_version": "v4.14.11",
+  "rules_sha256": "146dd9bf6779a1e3fa82cfe9fb017b4d2030f831032c0b3d1d7198b5322f687b",
+  "run_at_utc": "2026-12-22T14:27:52Z",
+  "method": "real actions on lab VMs, alerts read from the manager"
+ },
+ "summary": {
+  "cases": 6,
+  "passed": 6,
+  "failed": 0
+ },
+ "results": [
+  {
+   "id": "LIVE-N90",
+   "scenario": "BENIGN-WEB",
+   "description": "An ordinary web request to the external server",
+   "kind": "benign",
+   "started_utc": "2026-12-22T14:27:52Z",
+   "measured_utc": "2026-12-22T14:30:05.285Z",
+   "ended_utc": "2026-12-22T14:32:50.409Z",
+   "expected": {},
+   "fired": {
+    "100820": 2,
+    "5715": 1,
+    "5501": 3,
+    "5402": 2,
+    "5502": 3
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {},
+   "error": "",
+   "passed": true,
+   "samples": {}
+  },
+  {
+   "id": "LIVE-N01",
+   "scenario": "ATK-007",
+   "description": "EICAR test file downloaded over HTTP (sensor and endpoint both see it, then correlated)",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:32:50Z",
+   "measured_utc": "2026-12-22T14:32:58.409Z",
+   "ended_utc": "2026-12-22T14:33:16.206Z",
+   "expected": {
+    "100905": "DET-049",
+    "100850": "DET-044",
+    "101100": "DET-056"
+   },
+   "fired": {
+    "100820": 1,
+    "5501": 5,
+    "5715": 3,
+    "5402": 2,
+    "5502": 5,
+    "100850": 1,
+    "100905": 1,
+    "101100": 15
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100850": "DET-044: File with a known-bad SHA-256 written: /tmp/soclab-atk007/downloaded.txt",
+    "100905": "DET-049: Laboratory network signature: SOCLAB TEST EICAR test file in an HTTP response",
+    "101100": "DET-056: corp-lnx01: DET-045 on the endpoint and DET-049 on the network, 370 seconds apart"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100905": {
+     "timestamp": "2026-12-22T14:33:02.535+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-049: Laboratory network signature: SOCLAB TEST EICAR test file in an HTTP response",
+      "id": "100905",
+      "mitre": {
+       "id": [
+        "T1071.001"
+       ],
+       "tactic": [
+        "Command and Control"
+       ],
+       "technique": [
+        "Web Protocols"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "network",
+       "attack_command_and_control",
+       "soclab_network_indicator"
+      ]
+     },
+     "agent": {
+      "id": "000",
+      "name": "soc-siem01"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949982.32041307",
+     "full_log": "{\"timestamp\":\"2026-12-22T14:33:02.160176+0000\",\"flow_id\":1808191142745655,\"in_iface\":\"lan0\",\"event_type\":\"alert\",\"src_ip\":\"203.0.113.50\",\"src_port\":80,\"dest_ip\":\"10.10.20.20\",\"dest_port\":41984,\"proto\":\"TCP\",\"ip_v\":4,\"pkt_src\":\"wire/pcap\",\"community_id\":\"1:IaDj/9DfAR+wze7rgYFbltUfjuo=\",\"tx_id\":0,\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":1000006,\"rev\":1,\"signature\":\"SOCLAB TEST EICAR test file in an HTTP response\",\"category\":\"Potential Corporate Privacy Violation\",\"severity\":1},\"ts_progress\":\"request_complete\",\"tc_progress\":\"response_complete\",\"http\":{\"hostname\":\"203.0.113.50\",\"url\":\"/eicar.txt\",\"http_user_agent\":\"curl/8.5.0\",\"http_content_type\":\"text/plain\",\"http_method\":\"GET\",\"protocol\":\"HTTP/1.1\",\"status\":200,\"length\":68},\"files\":[{\"filename\":\"/eicar.txt\",\"gaps\":false,\"state\":\"CLOSED\",\"stored\":false,\"size\":68,\"tx_id\":0}],\"app_proto\":\"http\",\"direction\":\"to_client\",\"flow\":{\"pkts_toserver\":5,\"pkts_toclient\":5,\"bytes_toserver\":422,\"bytes_toclient\":529,\"start\":\"2026-12-22T14:33:02.158858+0000\",\"src_ip\":\"10.10.20.20\",\"dest_ip\":\"203.0.113.50\",\"src_port\":41984,\"dest_port\":80}}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "timestamp": "2026-12-22T14:33:02.160176+0000",
+      "flow_id": "1808191142745655.000000",
+      "in_iface": "lan0",
+      "event_type": "alert",
+      "src_ip": "203.0.113.50",
+      "src_port": "80",
+      "dest_ip": "10.10.20.20",
+      "dest_port": "41984",
+      "proto": "TCP",
+      "ip_v": "4",
+      "pkt_src": "wire/pcap",
+      "community_id": "1:IaDj/9DfAR+wze7rgYFbltUfjuo=",
+      "tx_id": "0",
+      "alert": {
+       "action": "allowed",
+       "gid": "1",
+       "signature_id": "1000006",
+       "rev": "1",
+       "signature": "SOCLAB TEST EICAR test file in an HTTP response",
+       "category": "Potential Corporate Privacy Violation",
+       "severity": "1"
+      },
+      "ts_progress": "request_complete",
+      "tc_progress": "response_complete",
+      "http": {
+       "hostname": "203.0.113.50",
+       "url": "/eicar.txt",
+       "http_user_agent": "curl/8.5.0",
+       "http_content_type": "text/plain",
+       "http_method": "GET",
+       "protocol": "HTTP/1.1",
+       "status": "200",
+       "length": "68"
+      },
+      "files": [
+       {
+        "filename": "/eicar.txt",
+        "gaps": false,
+        "state": "CLOSED",
+        "stored": false,
+        "size": 68,
+        "tx_id": 0
+       }
+      ],
+      "app_proto": "http",
+      "direction": "to_client",
+      "flow": {
+       "pkts_toserver": "5",
+       "pkts_toclient": "5",
+       "bytes_toserver": "422",
+       "bytes_toclient": "529",
+       "start": "2026-12-22T14:33:02.158858+0000",
+       "src_ip": "10.10.20.20",
+       "dest_ip": "203.0.113.50",
+       "src_port": "41984",
+       "dest_port": "80"
+      }
+     },
+     "location": "/var/log/suricata/eve.json"
+    },
+    "100850": {
+     "timestamp": "2026-12-22T14:33:02.167+0000",
+     "rule": {
+      "level": 13,
+      "description": "DET-044: File with a known-bad SHA-256 written: /tmp/soclab-atk007/downloaded.txt",
+      "id": "100850",
+      "mitre": {
+       "id": [
+        "T1105"
+       ],
+       "tactic": [
+        "Command and Control"
+       ],
+       "technique": [
+        "Ingress Tool Transfer"
+       ]
+      },
+      "firedtimes": 2,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "linux",
+       "attack_command_and_control"
+      ]
+     },
+     "agent": {
+      "id": "001",
+      "name": "corp-lnx01",
+      "ip": "10.10.20.20"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949982.32039934",
+     "full_log": "File '/tmp/soclab-atk007/downloaded.txt' added\nMode: realtime\n",
+     "syscheck": {
+      "path": "/tmp/soclab-atk007/downloaded.txt",
+      "mode": "realtime",
+      "size_after": "68",
+      "perm_after": "rw-r--r--",
+      "uid_after": "0",
+      "gid_after": "0",
+      "md5_after": "44d88612fea8a8f36de82e1278abb02f",
+      "sha1_after": "3395856ce81f2b7382dee72602f798b642f14140",
+      "sha256_after": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+      "uname_after": "root",
+      "gname_after": "root",
+      "mtime_after": "2026-12-22T14:33:02",
+      "inode_after": 262374,
+      "event": "added"
+     },
+     "decoder": {
+      "name": "syscheck_new_entry"
+     },
+     "location": "syscheck"
+    },
+    "101100": {
+     "timestamp": "2026-12-22T14:33:05.821+0000",
+     "rule": {
+      "level": 14,
+      "description": "DET-056: corp-lnx01: DET-044 on the endpoint and DET-049 on the network, 0 seconds apart",
+      "id": "101100",
+      "mitre": {
+       "id": [
+        "T1071.001"
+       ],
+       "tactic": [
+        "Command and Control"
+       ],
+       "technique": [
+        "Web Protocols"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "correlation",
+       "attack_command_and_control"
+      ]
+     },
+     "agent": {
+      "id": "000",
+      "name": "soc-siem01"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797949985.32043822",
+     "full_log": "{\"soclab_correlation\":\"endpoint_network\",\"asset\":\"corp-lnx01\",\"window_seconds\":600,\"seconds_apart\":0,\"endpoint_detection\":\"DET-044\",\"endpoint_rule\":\"100850\",\"endpoint_description\":\"DET-044: File with a known-bad SHA-256 written: /tmp/soclab-atk007/downloaded.txt\",\"endpoint_alert_id\":\"1797949982.32039934\",\"endpoint_time\":\"2026-12-22T14:33:02Z\",\"network_detection\":\"DET-049\",\"network_rule\":\"100905\",\"network_description\":\"DET-049: Laboratory network signature: SOCLAB TEST EICAR test file in an HTTP response\",\"network_alert_id\":\"1797949982.32041307\",\"network_time\":\"2026-12-22T14:33:02Z\",\"network_src_ip\":\"203.0.113.50\",\"network_dest_ip\":\"10.10.20.20\",\"community_id\":\"1:IaDj/9DfAR+wze7rgYFbltUfjuo=\"}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "soclab_correlation": "endpoint_network",
+      "asset": "corp-lnx01",
+      "window_seconds": "600",
+      "seconds_apart": "0",
+      "endpoint_detection": "DET-044",
+      "endpoint_rule": "100850",
+      "endpoint_description": "DET-044: File with a known-bad SHA-256 written: /tmp/soclab-atk007/downloaded.txt",
+      "endpoint_alert_id": "1797949982.32039934",
+      "endpoint_time": "2026-12-22T14:33:02Z",
+      "network_detection": "DET-049",
+      "network_rule": "100905",
+      "network_description": "DET-049: Laboratory network signature: SOCLAB TEST EICAR test file in an HTTP response",
+      "network_alert_id": "1797949982.32041307",
+      "network_time": "2026-12-22T14:33:02Z",
+      "network_src_ip": "203.0.113.50",
+      "network_dest_ip": "10.10.20.20",
+      "community_id": "1:IaDj/9DfAR+wze7rgYFbltUfjuo="
+     },
+     "location": "/var/log/soclab/correlations.json"
+    }
+   }
+  },
+  {
+   "id": "LIVE-N02",
+   "scenario": "ATK-010",
+   "description": "Forty ports probed on one host",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:33:16Z",
+   "measured_utc": "2026-12-22T14:33:24.562Z",
+   "ended_utc": "2026-12-22T14:33:44.330Z",
+   "expected": {
+    "100911": "DET-032"
+   },
+   "fired": {
+    "100820": 1,
+    "5715": 1,
+    "5501": 2,
+    "5402": 1,
+    "5502": 2,
+    "100910": 39,
+    "100911": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100911": "DET-032: Possible port scan from 10.10.20.20"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100911": {
+     "timestamp": "2026-12-22T14:33:31.928+0000",
+     "rule": {
+      "level": 10,
+      "description": "DET-032: Possible port scan from 10.10.20.20",
+      "id": "100911",
+      "mitre": {
+       "id": [
+        "T1046"
+       ],
+       "tactic": [
+        "Discovery"
+       ],
+       "technique": [
+        "Network Service Discovery"
+       ]
+      },
+      "frequency": 20,
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "network",
+       "attack_discovery"
+      ]
+     },
+     "agent": {
+      "id": "000",
+      "name": "soc-siem01"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797950011.32111310",
+     "previous_output": "{\"ts\":\"2026-12-22T14:33:25.256552Z\",\"uid\":\"CPkRed2IMYXMBLg1vh\",\"src_ip\":\"10.10.20.20\",\"src_port\":39764,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8020,\"proto\":\"tcp\",\"duration\":1.0013580322265625e-05,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:rUEq/5bRo4Zwka5LofEPQkfKEHo=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.252772Z\",\"uid\":\"CK4bwz3IeSxvXDXzw8\",\"src_ip\":\"10.10.20.20\",\"src_port\":57538,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8019,\"proto\":\"tcp\",\"duration\":7.86781311035156e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:eO9crtgoDcs+2IYENeBzvem78Jk=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.249316Z\",\"uid\":\"CMNsQJ1BQvgELs0n5l\",\"src_ip\":\"10.10.20.20\",\"src_port\":35650,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8018,\"proto\":\"tcp\",\"duration\":1.0013580322265625e-05,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:/Q3NfLrBcJeD86SGCVXZIkAtMj0=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.246008Z\",\"uid\":\"CZlsf43VO7J1CQLSee\",\"src_ip\":\"10.10.20.20\",\"src_port\":58332,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8017,\"proto\":\"tcp\",\"duration\":9.059906005859375e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:rb2v1kRfCO2oMOcaAzWrnM5NYEk=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.242934Z\",\"uid\":\"CPg9yO2siPtNljk4D6\",\"src_ip\":\"10.10.20.20\",\"src_port\":54564,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8016,\"proto\":\"tcp\",\"duration\":1.0967254638671875e-05,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:5nzRae4tyaCP0IXutxSRRrt3+4s=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.239615Z\",\"uid\":\"CzlT6T3QccRCljqvPb\",\"src_ip\":\"10.10.20.20\",\"src_port\":54430,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8015,\"proto\":\"tcp\",\"duration\":8.106231689453125e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:/ZyNzdSqG1VywireZFVZ5B0n3Co=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.236636Z\",\"uid\":\"C2FDUU30inLux2tvjc\",\"src_ip\":\"10.10.20.20\",\"src_port\":36734,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8014,\"proto\":\"tcp\",\"duration\":7.152557373046875e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:5nwFxtGkDT8u71rM+QQSh3QPVXg=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.233570Z\",\"uid\":\"CqbKsloVa90bPDL4a\",\"src_ip\":\"10.10.20.20\",\"src_port\":43942,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8013,\"proto\":\"tcp\",\"duration\":7.86781311035156e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:uyC8e+Nk3Y9VCPYoFKpGKm86mnA=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.230592Z\",\"uid\":\"CKyVSe23a6rMBdocN\",\"src_ip\":\"10.10.20.20\",\"src_port\":44182,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8012,\"proto\":\"tcp\",\"duration\":6.9141387939453125e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:BeRhQvk4VOe5ixqvan+fQwZj2j4=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.227349Z\",\"uid\":\"C65EdA1zvjxcOBgSXf\",\"src_ip\":\"10.10.20.20\",\"src_port\":33294,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8011,\"proto\":\"tcp\",\"duration\":1.0013580322265625e-05,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:au/4B1gHkKIpTfdr79KTmCAVQ6A=\",\"zeek_log\":\"conn\"}\n{\"ts\":\"2026-12-22T14:33:25.224322Z\",\"uid\":\"CRLLZ91KOMx1kxQhd6\",\"src_ip\":\"10.10.20.20\",\"src_port\":37010,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8010,\"proto\":\"tcp\",\"duration\":6.9141387939453125e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:bKh0VhnHQNBE7axqKZunCZhQSPU=\",\"zeek_log\":\"conn\"}",
+     "full_log": "{\"ts\":\"2026-12-22T14:33:25.259607Z\",\"uid\":\"CyEDqs36TviKn3DD0c\",\"src_ip\":\"10.10.20.20\",\"src_port\":50464,\"dest_ip\":\"203.0.113.50\",\"dest_port\":8021,\"proto\":\"tcp\",\"duration\":8.82148742675781e-06,\"orig_bytes\":0,\"resp_bytes\":0,\"conn_state\":\"REJ\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"Sr\",\"orig_pkts\":1,\"orig_ip_bytes\":60,\"resp_pkts\":1,\"resp_ip_bytes\":40,\"ip_proto\":6,\"community_id\":\"1:vBajxeWDVII1nb4koKkUiYuukY8=\",\"zeek_log\":\"conn\"}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "ts": "2026-12-22T14:33:25.259607Z",
+      "uid": "CyEDqs36TviKn3DD0c",
+      "src_ip": "10.10.20.20",
+      "src_port": "50464",
+      "dest_ip": "203.0.113.50",
+      "dest_port": "8021",
+      "proto": "tcp",
+      "duration": "0.000009",
+      "orig_bytes": "0",
+      "resp_bytes": "0",
+      "conn_state": "REJ",
+      "local_orig": "true",
+      "local_resp": "true",
+      "missed_bytes": "0",
+      "history": "Sr",
+      "orig_pkts": "1",
+      "orig_ip_bytes": "60",
+      "resp_pkts": "1",
+      "resp_ip_bytes": "40",
+      "ip_proto": "6",
+      "community_id": "1:vBajxeWDVII1nb4koKkUiYuukY8=",
+      "zeek_log": "conn"
+     },
+     "location": "/var/log/soclab/zeek.json"
+    }
+   }
+  },
+  {
+   "id": "LIVE-N03",
+   "scenario": "ATK-011",
+   "description": "Query for the indicator domain and a query with a very long label",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:33:44Z",
+   "measured_utc": "2026-12-22T14:33:52.994Z",
+   "ended_utc": "2026-12-22T14:34:18.324Z",
+   "expected": {
+    "100901": "DET-047",
+    "100903": "DET-048",
+    "100905": "DET-049"
+   },
+   "fired": {
+    "100905": 1,
+    "100820": 1,
+    "5501": 2,
+    "5715": 1,
+    "5502": 2,
+    "5402": 1,
+    "100901": 1,
+    "100910": 2,
+    "100903": 1,
+    "101100": 14
+   },
+   "missing": [],
+   "other_detections": [
+    "101100"
+   ],
+   "descriptions": {
+    "100901": "DET-047: Very long DNS label, possible tunnelling: s4tvkr4o8gbq8hbqoozl5d5qxawpfcboyizmbsut0vtjqgcj.tunnel.soclab.test",
+    "100903": "DET-048: DNS query for a known test indicator: beacon.soclab-c2.test from 10.10.20.20",
+    "100905": "DET-049: Laboratory network signature: SOCLAB TEST DNS query for the lab indicator domain",
+    "101100": "DET-056: corp-lnx01: DET-028 on the endpoint and DET-048 on the network, 596 seconds apart"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100901": {
+     "timestamp": "2026-12-22T14:34:04.678+0000",
+     "rule": {
+      "level": 10,
+      "description": "DET-047: Very long DNS label, possible tunnelling: s4tvkr4o8gbq8hbqoozl5d5qxawpfcboyizmbsut0vtjqgcj.tunnel.soclab.test",
+      "id": "100901",
+      "mitre": {
+       "id": [
+        "T1071.004",
+        "T1572"
+       ],
+       "tactic": [
+        "Command and Control"
+       ],
+       "technique": [
+        "DNS",
+        "Protocol Tunneling"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "network",
+       "attack_command_and_control"
+      ]
+     },
+     "agent": {
+      "id": "000",
+      "name": "soc-siem01"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797950044.32160802",
+     "full_log": "{\"ts\":\"2026-12-22T14:33:53.644216Z\",\"uid\":\"Cmxiic10Z3jqV6XHoh\",\"src_ip\":\"10.10.20.20\",\"src_port\":57779,\"dest_ip\":\"203.0.113.50\",\"dest_port\":53,\"proto\":\"udp\",\"trans_id\":24398,\"query\":\"s4tvkr4o8gbq8hbqoozl5d5qxawpfcboyizmbsut0vtjqgcj.tunnel.soclab.test\",\"qclass\":1,\"qclass_name\":\"C_INTERNET\",\"qtype\":1,\"qtype_name\":\"A\",\"AA\":false,\"TC\":false,\"RD\":true,\"RA\":false,\"Z\":2,\"rejected\":false,\"opcode\":0,\"opcode_name\":\"query\",\"zeek_log\":\"dns\"}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "ts": "2026-12-22T14:33:53.644216Z",
+      "uid": "Cmxiic10Z3jqV6XHoh",
+      "src_ip": "10.10.20.20",
+      "src_port": "57779",
+      "dest_ip": "203.0.113.50",
+      "dest_port": "53",
+      "proto": "udp",
+      "trans_id": "24398",
+      "query": "s4tvkr4o8gbq8hbqoozl5d5qxawpfcboyizmbsut0vtjqgcj.tunnel.soclab.test",
+      "qclass": "1",
+      "qclass_name": "C_INTERNET",
+      "qtype": "1",
+      "qtype_name": "A",
+      "AA": "false",
+      "TC": "false",
+      "RD": "true",
+      "RA": "false",
+      "Z": "2",
+      "rejected": "false",
+      "opcode": "0",
+      "opcode_name": "query",
+      "zeek_log": "dns"
+     },
+     "location": "/var/log/soclab/zeek.json"
+    },
+    "100903": {
+     "timestamp": "2026-12-22T14:34:04.678+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-048: DNS query for a known test indicator: beacon.soclab-c2.test from 10.10.20.20",
+      "id": "100903",
+      "mitre": {
+       "id": [
+        "T1071.004"
+       ],
+       "tactic": [
+        "Command and Control"
+       ],
+       "technique": [
+        "DNS"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "network",
+       "attack_command_and_control",
+       "soclab_network_indicator"
+      ]
+     },
+     "agent": {
+      "id": "000",
+      "name": "soc-siem01"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797950044.32163863",
+     "full_log": "{\"ts\":\"2026-12-22T14:33:53.618620Z\",\"uid\":\"CqsKdF1uzMrKmeqey9\",\"src_ip\":\"10.10.20.20\",\"src_port\":46896,\"dest_ip\":\"203.0.113.50\",\"dest_port\":53,\"proto\":\"udp\",\"trans_id\":13878,\"query\":\"beacon.soclab-c2.test\",\"qclass\":1,\"qclass_name\":\"C_INTERNET\",\"qtype\":1,\"qtype_name\":\"A\",\"AA\":false,\"TC\":false,\"RD\":true,\"RA\":false,\"Z\":2,\"rejected\":false,\"opcode\":0,\"opcode_name\":\"query\",\"zeek_log\":\"dns\"}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "ts": "2026-12-22T14:33:53.618620Z",
+      "uid": "CqsKdF1uzMrKmeqey9",
+      "src_ip": "10.10.20.20",
+      "src_port": "46896",
+      "dest_ip": "203.0.113.50",
+      "dest_port": "53",
+      "proto": "udp",
+      "trans_id": "13878",
+      "query": "beacon.soclab-c2.test",
+      "qclass": "1",
+      "qclass_name": "C_INTERNET",
+      "qtype": "1",
+      "qtype_name": "A",
+      "AA": "false",
+      "TC": "false",
+      "RD": "true",
+      "RA": "false",
+      "Z": "2",
+      "rejected": "false",
+      "opcode": "0",
+      "opcode_name": "query",
+      "zeek_log": "dns"
+     },
+     "location": "/var/log/soclab/zeek.json"
+    },
+    "100905": {
+     "timestamp": "2026-12-22T14:33:54.047+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-049: Laboratory network signature: SOCLAB TEST DNS query for the lab indicator domain",
+      "id": "100905",
+      "mitre": {
+       "id": [
+        "T1071.001"
+       ],
+       "tactic": [
+        "Command and Control"
+       ],
+       "technique": [
+        "Web Protocols"
+       ]
+      },
+      "firedtimes": 2,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "network",
+       "attack_command_and_control",
+       "soclab_network_indicator"
+      ]
+     },
+     "agent": {
+      "id": "000",
+      "name": "soc-siem01"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797950034.32148176",
+     "full_log": "{\"timestamp\":\"2026-12-22T14:33:53.618620+0000\",\"flow_id\":405155055436951,\"in_iface\":\"lan0\",\"event_type\":\"alert\",\"src_ip\":\"10.10.20.20\",\"src_port\":46896,\"dest_ip\":\"203.0.113.50\",\"dest_port\":53,\"proto\":\"UDP\",\"ip_v\":4,\"pkt_src\":\"wire/pcap\",\"community_id\":\"1:w8ZN11KAbygxdHKOt6JlEOkGC2c=\",\"tx_id\":0,\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":1000003,\"rev\":1,\"signature\":\"SOCLAB TEST DNS query for the lab indicator domain\",\"category\":\"A Network Trojan was detected\",\"severity\":1},\"dns\":{\"version\":3,\"type\":\"request\",\"tx_id\":0,\"id\":13878,\"flags\":\"120\",\"rd\":true,\"opcode\":0,\"rcode\":\"NOERROR\",\"queries\":[{\"rrname\":\"beacon.soclab-c2.test\",\"rrtype\":\"A\"}],\"additionals\":[{\"rrname\":\"\",\"rrtype\":\"OPT\",\"ttl\":0,\"opt\":[{\"code\":10,\"data\":\"841d3772431a302b\"}]}]},\"app_proto\":\"dns\",\"direction\":\"to_server\",\"flow\":{\"pkts_toserver\":1,\"pkts_toclient\":0,\"bytes_toserver\":104,\"bytes_toclient\":0,\"start\":\"2026-12-22T14:33:53.618620+0000\",\"src_ip\":\"10.10.20.20\",\"dest_ip\":\"203.0.113.50\",\"src_port\":46896,\"dest_port\":53}}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "timestamp": "2026-12-22T14:33:53.618620+0000",
+      "flow_id": "405155055436951.000000",
+      "in_iface": "lan0",
+      "event_type": "alert",
+      "src_ip": "10.10.20.20",
+      "src_port": "46896",
+      "dest_ip": "203.0.113.50",
+      "dest_port": "53",
+      "proto": "UDP",
+      "ip_v": "4",
+      "pkt_src": "wire/pcap",
+      "community_id": "1:w8ZN11KAbygxdHKOt6JlEOkGC2c=",
+      "tx_id": "0",
+      "alert": {
+       "action": "allowed",
+       "gid": "1",
+       "signature_id": "1000003",
+       "rev": "1",
+       "signature": "SOCLAB TEST DNS query for the lab indicator domain",
+       "category": "A Network Trojan was detected",
+       "severity": "1"
+      },
+      "dns": {
+       "version": "3",
+       "type": "request",
+       "tx_id": "0",
+       "id": "13878",
+       "flags": "120",
+       "rd": "true",
+       "opcode": "0",
+       "rcode": "NOERROR",
+       "queries": [
+        {
+         "rrname": "beacon.soclab-c2.test",
+         "rrtype": "A"
+        }
+       ],
+       "additionals": [
+        {
+         "rrname": "",
+         "rrtype": "OPT",
+         "ttl": 0,
+         "opt": [
+          {
+           "code": 10,
+           "data": "841d3772431a302b"
+          }
+         ]
+        }
+       ]
+      },
+      "app_proto": "dns",
+      "direction": "to_server",
+      "flow": {
+       "pkts_toserver": "1",
+       "pkts_toclient": "0",
+       "bytes_toserver": "104",
+       "bytes_toclient": "0",
+       "start": "2026-12-22T14:33:53.618620+0000",
+       "src_ip": "10.10.20.20",
+       "dest_ip": "203.0.113.50",
+       "src_port": "46896",
+       "dest_port": "53"
+      }
+     },
+     "location": "/var/log/suricata/eve.json"
+    },
+    "101100": {
+     "timestamp": "2026-12-22T14:34:06.678+0000",
+     "rule": {
+      "level": 14,
+      "description": "DET-056: corp-lnx01: DET-017 on the endpoint and DET-048 on the network, 572 seconds apart",
+      "id": "101100",
+      "mitre": {
+       "id": [
+        "T1071.001"
+       ],
+       "tactic": [
+        "Command and Control"
+       ],
+       "technique": [
+        "Web Protocols"
+       ]
+      },
+      "firedtimes": 16,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "correlation",
+       "attack_command_and_control"
+      ]
+     },
+     "agent": {
+      "id": "000",
+      "name": "soc-siem01"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797950046.32167585",
+     "full_log": "{\"soclab_correlation\":\"endpoint_network\",\"asset\":\"corp-lnx01\",\"window_seconds\":600,\"seconds_apart\":572,\"endpoint_detection\":\"DET-017\",\"endpoint_rule\":\"100831\",\"endpoint_description\":\"DET-017: Linux account created\",\"endpoint_alert_id\":\"1797949472.31657342\",\"endpoint_time\":\"2026-12-22T14:24:32Z\",\"network_detection\":\"DET-048\",\"network_rule\":\"100903\",\"network_description\":\"DET-048: DNS query for a known test indicator: beacon.soclab-c2.test from 10.10.20.20\",\"network_alert_id\":\"1797950044.32163863\",\"network_time\":\"2026-12-22T14:34:04Z\",\"network_src_ip\":\"10.10.20.20\",\"network_dest_ip\":\"203.0.113.50\",\"community_id\":\"\"}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "soclab_correlation": "endpoint_network",
+      "asset": "corp-lnx01",
+      "window_seconds": "600",
+      "seconds_apart": "572",
+      "endpoint_detection": "DET-017",
+      "endpoint_rule": "100831",
+      "endpoint_description": "DET-017: Linux account created",
+      "endpoint_alert_id": "1797949472.31657342",
+      "endpoint_time": "2026-12-22T14:24:32Z",
+      "network_detection": "DET-048",
+      "network_rule": "100903",
+      "network_description": "DET-048: DNS query for a known test indicator: beacon.soclab-c2.test from 10.10.20.20",
+      "network_alert_id": "1797950044.32163863",
+      "network_time": "2026-12-22T14:34:04Z",
+      "network_src_ip": "10.10.20.20",
+      "network_dest_ip": "203.0.113.50"
+     },
+     "location": "/var/log/soclab/correlations.json"
+    }
+   }
+  },
+  {
+   "id": "LIVE-N04",
+   "scenario": "ATK-012",
+   "description": "Twelve megabytes uploaded to an external address",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:34:18Z",
+   "measured_utc": "2026-12-22T14:34:26.991Z",
+   "ended_utc": "2026-12-22T14:34:47.748Z",
+   "expected": {
+    "100920": "DET-051",
+    "100921": "DET-052"
+   },
+   "fired": {
+    "554": 1,
+    "550": 2,
+    "100820": 1,
+    "5715": 1,
+    "5501": 2,
+    "5402": 1,
+    "100921": 1,
+    "5502": 2,
+    "100920": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100920": "DET-051: Large outbound transfer: 12000179 bytes from 10.10.20.20 to 203.0.113.50",
+    "100921": "DET-052: Large HTTP upload: 12000000 bytes to 203.0.113.50/upload"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100920": {
+     "timestamp": "2026-12-22T14:34:35.231+0000",
+     "rule": {
+      "level": 10,
+      "description": "DET-051: Large outbound transfer: 12000179 bytes from 10.10.20.20 to 203.0.113.50",
+      "id": "100920",
+      "mitre": {
+       "id": [
+        "T1048"
+       ],
+       "tactic": [
+        "Exfiltration"
+       ],
+       "technique": [
+        "Exfiltration Over Alternative Protocol"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "network",
+       "attack_exfiltration"
+      ]
+     },
+     "agent": {
+      "id": "000",
+      "name": "soc-siem01"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797950075.32213110",
+     "full_log": "{\"ts\":\"2026-12-22T14:34:27.681668Z\",\"uid\":\"Chp4sO1arhNigIMPJa\",\"src_ip\":\"10.10.20.20\",\"src_port\":60328,\"dest_ip\":\"203.0.113.50\",\"dest_port\":80,\"proto\":\"tcp\",\"service\":\"http\",\"duration\":1.0445249080657959,\"orig_bytes\":12000179,\"resp_bytes\":147,\"conn_state\":\"SF\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"ShADaTTdfF\",\"orig_pkts\":8296,\"orig_ip_bytes\":12431579,\"resp_pkts\":1344,\"resp_ip_bytes\":70343,\"ip_proto\":6,\"community_id\":\"1:VkPjTrcSPPZEgDFWUaZu+06iFDE=\",\"zeek_log\":\"conn\"}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "ts": "2026-12-22T14:34:27.681668Z",
+      "uid": "Chp4sO1arhNigIMPJa",
+      "src_ip": "10.10.20.20",
+      "src_port": "60328",
+      "dest_ip": "203.0.113.50",
+      "dest_port": "80",
+      "proto": "tcp",
+      "service": "http",
+      "duration": "1.044525",
+      "orig_bytes": "12000179",
+      "resp_bytes": "147",
+      "conn_state": "SF",
+      "local_orig": "true",
+      "local_resp": "true",
+      "missed_bytes": "0",
+      "history": "ShADaTTdfF",
+      "orig_pkts": "8296",
+      "orig_ip_bytes": "12431579",
+      "resp_pkts": "1344",
+      "resp_ip_bytes": "70343",
+      "ip_proto": "6",
+      "community_id": "1:VkPjTrcSPPZEgDFWUaZu+06iFDE=",
+      "zeek_log": "conn"
+     },
+     "location": "/var/log/soclab/zeek.json"
+    },
+    "100921": {
+     "timestamp": "2026-12-22T14:34:30.102+0000",
+     "rule": {
+      "level": 10,
+      "description": "DET-052: Large HTTP upload: 12000000 bytes to 203.0.113.50/upload",
+      "id": "100921",
+      "mitre": {
+       "id": [
+        "T1048.003"
+       ],
+       "tactic": [
+        "Exfiltration"
+       ],
+       "technique": [
+        "Exfiltration Over Unencrypted Non-C2 Protocol"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "network",
+       "attack_exfiltration"
+      ]
+     },
+     "agent": {
+      "id": "000",
+      "name": "soc-siem01"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797950070.32208507",
+     "full_log": "{\"ts\":\"2026-12-22T14:34:27.682109Z\",\"uid\":\"Chp4sO1arhNigIMPJa\",\"src_ip\":\"10.10.20.20\",\"src_port\":60328,\"dest_ip\":\"203.0.113.50\",\"dest_port\":80,\"trans_depth\":1,\"method\":\"POST\",\"host\":\"203.0.113.50\",\"uri\":\"/upload\",\"version\":\"1.0\",\"user_agent\":\"curl/8.5.0\",\"request_body_len\":12000000,\"response_body_len\":24,\"status_code\":200,\"status_msg\":\"OK\",\"tags\":[],\"orig_fuids\":[\"FqtLP7okifslL1W1l\"],\"resp_fuids\":[\"F4o8G44bLQRD5xXHe1\"],\"resp_mime_types\":[\"text/plain\"],\"zeek_log\":\"http\"}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "ts": "2026-12-22T14:34:27.682109Z",
+      "uid": "Chp4sO1arhNigIMPJa",
+      "src_ip": "10.10.20.20",
+      "src_port": "60328",
+      "dest_ip": "203.0.113.50",
+      "dest_port": "80",
+      "trans_depth": "1",
+      "method": "POST",
+      "host": "203.0.113.50",
+      "uri": "/upload",
+      "version": "1.0",
+      "user_agent": "curl/8.5.0",
+      "request_body_len": "12000000",
+      "response_body_len": "24",
+      "status_code": "200",
+      "status_msg": "OK",
+      "tags": [],
+      "orig_fuids": [
+       "FqtLP7okifslL1W1l"
+      ],
+      "resp_fuids": [
+       "F4o8G44bLQRD5xXHe1"
+      ],
+      "resp_mime_types": [
+       "text/plain"
+      ],
+      "zeek_log": "http"
+     },
+     "location": "/var/log/soclab/zeek.json"
+    }
+   }
+  },
+  {
+   "id": "LIVE-N05",
+   "scenario": "ATK-013",
+   "description": "Connection to TCP 4444 and a beacon-style HTTP request",
+   "kind": "attack",
+   "started_utc": "2026-12-22T14:34:48Z",
+   "measured_utc": "2026-12-22T14:34:56.106Z",
+   "ended_utc": "2026-12-22T14:35:15.791Z",
+   "expected": {
+    "100905": "DET-049",
+    "100906": "DET-050"
+   },
+   "fired": {
+    "100905": 3,
+    "100820": 1,
+    "5715": 1,
+    "5501": 2,
+    "5402": 1,
+    "5502": 2,
+    "100906": 1
+   },
+   "missing": [],
+   "other_detections": [],
+   "descriptions": {
+    "100905": "DET-049: Laboratory network signature: SOCLAB TEST HTTP request for the lab marker URI",
+    "100906": "DET-050: Connection on a port used by attack tools: 10.10.20.20 to 203.0.113.50:4444"
+   },
+   "error": "",
+   "passed": true,
+   "samples": {
+    "100905": {
+     "timestamp": "2026-12-22T14:34:56.833+0000",
+     "rule": {
+      "level": 12,
+      "description": "DET-049: Laboratory network signature: SOCLAB TEST connection attempt to TCP port 4444",
+      "id": "100905",
+      "mitre": {
+       "id": [
+        "T1071.001"
+       ],
+       "tactic": [
+        "Command and Control"
+       ],
+       "technique": [
+        "Web Protocols"
+       ]
+      },
+      "firedtimes": 3,
+      "mail": true,
+      "groups": [
+       "soclab",
+       "network",
+       "attack_command_and_control",
+       "soclab_network_indicator"
+      ]
+     },
+     "agent": {
+      "id": "000",
+      "name": "soc-siem01"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797950096.32225248",
+     "full_log": "{\"timestamp\":\"2026-12-22T14:34:56.744016+0000\",\"flow_id\":99300345700873,\"in_iface\":\"lan0\",\"event_type\":\"alert\",\"src_ip\":\"10.10.20.20\",\"src_port\":32874,\"dest_ip\":\"203.0.113.50\",\"dest_port\":4444,\"proto\":\"TCP\",\"ip_v\":4,\"pkt_src\":\"wire/pcap\",\"community_id\":\"1:zMKaJsx+tXRAPtAmUnjVSd5SMBY=\",\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":1000005,\"rev\":1,\"signature\":\"SOCLAB TEST connection attempt to TCP port 4444\",\"category\":\"A Network Trojan was detected\",\"severity\":1},\"direction\":\"to_server\",\"flow\":{\"pkts_toserver\":1,\"pkts_toclient\":0,\"bytes_toserver\":74,\"bytes_toclient\":0,\"start\":\"2026-12-22T14:34:56.744016+0000\",\"src_ip\":\"10.10.20.20\",\"dest_ip\":\"203.0.113.50\",\"src_port\":32874,\"dest_port\":4444}}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "timestamp": "2026-12-22T14:34:56.744016+0000",
+      "flow_id": "99300345700873.000000",
+      "in_iface": "lan0",
+      "event_type": "alert",
+      "src_ip": "10.10.20.20",
+      "src_port": "32874",
+      "dest_ip": "203.0.113.50",
+      "dest_port": "4444",
+      "proto": "TCP",
+      "ip_v": "4",
+      "pkt_src": "wire/pcap",
+      "community_id": "1:zMKaJsx+tXRAPtAmUnjVSd5SMBY=",
+      "alert": {
+       "action": "allowed",
+       "gid": "1",
+       "signature_id": "1000005",
+       "rev": "1",
+       "signature": "SOCLAB TEST connection attempt to TCP port 4444",
+       "category": "A Network Trojan was detected",
+       "severity": "1"
+      },
+      "direction": "to_server",
+      "flow": {
+       "pkts_toserver": "1",
+       "pkts_toclient": "0",
+       "bytes_toserver": "74",
+       "bytes_toclient": "0",
+       "start": "2026-12-22T14:34:56.744016+0000",
+       "src_ip": "10.10.20.20",
+       "dest_ip": "203.0.113.50",
+       "src_port": "32874",
+       "dest_port": "4444"
+      }
+     },
+     "location": "/var/log/suricata/eve.json"
+    },
+    "100906": {
+     "timestamp": "2026-12-22T14:35:03.381+0000",
+     "rule": {
+      "level": 9,
+      "description": "DET-050: Connection on a port used by attack tools: 10.10.20.20 to 203.0.113.50:4444",
+      "id": "100906",
+      "mitre": {
+       "id": [
+        "T1571"
+       ],
+       "tactic": [
+        "Command and Control"
+       ],
+       "technique": [
+        "Non-Standard Port"
+       ]
+      },
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+       "soclab",
+       "network",
+       "attack_command_and_control"
+      ]
+     },
+     "agent": {
+      "id": "000",
+      "name": "soc-siem01"
+     },
+     "manager": {
+      "name": "soc-siem01"
+     },
+     "id": "1797950103.32241723",
+     "full_log": "{\"ts\":\"2026-12-22T14:34:56.744016Z\",\"uid\":\"C8ODOy4PH1EDQbuG23\",\"src_ip\":\"10.10.20.20\",\"src_port\":32874,\"dest_ip\":\"203.0.113.50\",\"dest_port\":4444,\"proto\":\"tcp\",\"duration\":0.0023710727691650391,\"orig_bytes\":14,\"resp_bytes\":3,\"conn_state\":\"SF\",\"local_orig\":true,\"local_resp\":true,\"missed_bytes\":0,\"history\":\"ShADadfF\",\"orig_pkts\":5,\"orig_ip_bytes\":282,\"resp_pkts\":5,\"resp_ip_bytes\":271,\"ip_proto\":6,\"community_id\":\"1:zMKaJsx+tXRAPtAmUnjVSd5SMBY=\",\"zeek_log\":\"conn\"}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "ts": "2026-12-22T14:34:56.744016Z",
+      "uid": "C8ODOy4PH1EDQbuG23",
+      "src_ip": "10.10.20.20",
+      "src_port": "32874",
+      "dest_ip": "203.0.113.50",
+      "dest_port": "4444",
+      "proto": "tcp",
+      "duration": "0.002371",
+      "orig_bytes": "14",
+      "resp_bytes": "3",
+      "conn_state": "SF",
+      "local_orig": "true",
+      "local_resp": "true",
+      "missed_bytes": "0",
+      "history": "ShADadfF",
+      "orig_pkts": "5",
+      "orig_ip_bytes": "282",
+      "resp_pkts": "5",
+      "resp_ip_bytes": "271",
+      "ip_proto": "6",
+      "community_id": "1:zMKaJsx+tXRAPtAmUnjVSd5SMBY=",
+      "zeek_log": "conn"
+     },
+     "location": "/var/log/soclab/zeek.json"
+    }
+   }
+  }
+ ]
+}

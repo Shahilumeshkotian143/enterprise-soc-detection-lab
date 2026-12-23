@@ -1,0 +1,109 @@
+{
+  "playbook": "PB-005",
+  "parameters": {
+    "host": {"default": "corp-ws01", "description": "Wazuh agent name of the Windows computer under investigation"}
+  },
+  "queries": [
+    {
+      "id": "PB-005-Q1",
+      "title": "Persistence detections by computer and mechanism",
+      "purpose": "Scope: scheduled tasks (DET-011, DET-055), autorun registry values (DET-012), Startup folder (DET-013), services (DET-014), WMI subscriptions (DET-015) and Linux cron, systemd and SSH keys (DET-043).",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"terms": {"rule.id": ["100201", "100202", "101006", "100203", "100204", "100205", "100206", "100840", "100841"]}},
+        "aggs": {
+          "detections": {"terms": {"field": "rule.id", "size": 10}},
+          "agents": {"terms": {"field": "agent.name", "size": 10}},
+          "windows_computers": {"terms": {"field": "data.win.system.computer", "size": 10}},
+          "tasks": {"terms": {"field": "data.win.eventdata.taskName", "size": 10}},
+          "linux_files": {"terms": {"field": "data.audit.file.name", "size": 10}}
+        }
+      }
+    },
+    {
+      "id": "PB-005-Q2",
+      "title": "Scheduled tasks created, changed or deleted on the computer",
+      "purpose": "Security Event IDs 4698 (created), 4702 (updated) and 4699 (deleted), by task name and account, newest change first. Windows itself creates and updates many tasks; a task outside the Microsoft folder, made by a user account, stands out.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"filter": [
+          {"term": {"agent.name": "{{host}}"}},
+          {"term": {"data.win.system.channel": "Security"}},
+          {"terms": {"data.win.system.eventID": ["4698", "4702", "4699"]}}
+        ]}},
+        "aggs": {
+          "non_microsoft_tasks": {
+            "filter": {"bool": {"must_not": [
+              {"wildcard": {"data.win.eventdata.taskName": {"value": "*microsoft*windows*", "case_insensitive": true}}}
+            ]}},
+            "aggs": {"tasks": {"terms": {"field": "data.win.eventdata.taskName", "size": 15, "order": {"last_seen": "desc"}},
+              "aggs": {"last_seen": {"max": {"field": "timestamp"}},
+                       "actions": {"terms": {"field": "data.win.system.eventID", "size": 3}},
+                       "accounts": {"terms": {"field": "data.win.eventdata.subjectUserName", "size": 3}}}}}
+          },
+          "all_tasks": {"terms": {"field": "data.win.eventdata.taskName", "size": 10}},
+          "accounts": {"terms": {"field": "data.win.eventdata.subjectUserName", "size": 5}}
+        }
+      }
+    },
+    {
+      "id": "PB-005-Q3",
+      "title": "Programs the Task Scheduler started on the computer",
+      "purpose": "Sysmon Event ID 1 whose parent is the Task Scheduler service (svchost.exe -s Schedule): what the tasks actually ran. A script interpreter or a program in a user folder is what DET-055 looks for.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 5,
+        "sort": [{"timestamp": "desc"}],
+        "_source": ["timestamp", "data.win.eventdata.image", "data.win.eventdata.commandLine", "data.win.eventdata.user"],
+        "query": {"bool": {"filter": [
+          {"term": {"agent.name": "{{host}}"}},
+          {"term": {"data.win.system.channel": "Microsoft-Windows-Sysmon/Operational"}},
+          {"term": {"data.win.system.eventID": "1"}},
+          {"wildcard": {"data.win.eventdata.parentCommandLine": {"value": "*-s schedule*", "case_insensitive": true}}}
+        ]}},
+        "aggs": {
+          "programs": {"terms": {"field": "data.win.eventdata.image", "size": 10},
+            "aggs": {"accounts": {"terms": {"field": "data.win.eventdata.user", "size": 3}}}},
+          "script_interpreters": {"filter": {"bool": {"minimum_should_match": 1, "should": [
+            {"wildcard": {"data.win.eventdata.image": {"value": "*powershell.exe", "case_insensitive": true}}},
+            {"wildcard": {"data.win.eventdata.image": {"value": "*pwsh.exe", "case_insensitive": true}}},
+            {"wildcard": {"data.win.eventdata.image": {"value": "*cmd.exe", "case_insensitive": true}}},
+            {"wildcard": {"data.win.eventdata.image": {"value": "*wscript.exe", "case_insensitive": true}}},
+            {"wildcard": {"data.win.eventdata.image": {"value": "*cscript.exe", "case_insensitive": true}}},
+            {"wildcard": {"data.win.eventdata.image": {"value": "*mshta.exe", "case_insensitive": true}}}
+          ]}}, "aggs": {"command_lines": {"terms": {"field": "data.win.eventdata.commandLine", "size": 5}}}}
+        }
+      }
+    },
+    {
+      "id": "PB-005-Q4",
+      "title": "Linux persistence changes on every server: cron, systemd units and SSH keys",
+      "purpose": "Not limited to one computer, so it also shows whether the same change appeared elsewhere. auditd records who wrote to cron and systemd folders (keys soclab_cron, soclab_systemd); file integrity monitoring records authorized_keys, cron and unit files being added, changed or deleted.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"minimum_should_match": 1, "should": [
+          {"terms": {"data.audit.key": ["soclab_cron", "soclab_systemd"]}},
+          {"bool": {"filter": [
+            {"term": {"location": "syscheck"}},
+            {"bool": {"minimum_should_match": 1, "should": [
+              {"wildcard": {"syscheck.path": {"value": "*authorized_keys*"}}},
+              {"prefix": {"syscheck.path": "/etc/cron"}},
+              {"prefix": {"syscheck.path": "/var/spool/cron"}},
+              {"prefix": {"syscheck.path": "/etc/systemd/system/"}}
+            ]}}
+          ]}}
+        ]}},
+        "aggs": {
+          "servers": {"terms": {"field": "agent.name", "size": 10}},
+          "files_changed": {"terms": {"field": "syscheck.path", "size": 10},
+            "aggs": {"changes": {"terms": {"field": "syscheck.event", "size": 3}}}},
+          "audited_writes": {"terms": {"field": "data.audit.file.name", "size": 10},
+            "aggs": {"programs": {"terms": {"field": "data.audit.command", "size": 3}}}}
+        }
+      }
+    }
+  ]
+}

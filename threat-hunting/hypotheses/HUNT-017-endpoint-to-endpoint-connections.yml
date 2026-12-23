@@ -1,0 +1,124 @@
+id: HUNT-017
+name: Connections between internal hosts, administration ports and scanning
+platform: network
+hypothesis: >-
+  An attacker on one internal host explores the network and moves to other hosts. If so,
+  Zeek sees connections between internal hosts that do not normally talk to each other,
+  especially on administration ports (SSH, SMB, RPC, remote desktop, WinRM), and a host
+  that tries many ports or hosts with most attempts rejected or unanswered.
+objective: >-
+  List internal-to-internal connections by source, destination and port with their
+  connection states, the ones on administration ports, and the hosts that reach the most
+  ports and hosts.
+attack:
+  - {technique: T1021, tactic: lateral-movement}
+  - {technique: T1046, tactic: discovery}
+telemetry:
+  - Zeek conn.log (source, destination, port, protocol, conn_state), forwarded to the manager as JSON (data.zeek_log = conn). The sensor sees the lab network segment 10.10.20.0/24.
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {data.zeek_log: conn}
+        - bool:
+            minimum_should_match: 1
+            should:
+              - prefix: {data.src_ip: "10."}
+              - prefix: {data.src_ip: "192.168."}
+              - regexp: {data.src_ip: "172\\.(1[6-9]|2[0-9]|3[01])\\..*"}
+              - prefix: {data.src_ip: "169.254."}
+              - prefix: {data.src_ip: "fe80:"}
+        - bool:
+            minimum_should_match: 1
+            should:
+              - prefix: {data.dest_ip: "10."}
+              - prefix: {data.dest_ip: "192.168."}
+              - regexp: {data.dest_ip: "172\\.(1[6-9]|2[0-9]|3[01])\\..*"}
+              - prefix: {data.dest_ip: "169.254."}
+              - prefix: {data.dest_ip: "fe80:"}
+      must_not:
+        - wildcard: {data.dest_ip: "*.255"}
+        - bool:
+            filter:
+              - term: {data.dest_ip: "10.10.20.5"}
+              - terms: {data.dest_port: ["1514", "1515"]}
+  aggs:
+    pairs:
+      multi_terms:
+        terms:
+          - {field: data.src_ip}
+          - {field: data.dest_ip}
+          - {field: data.dest_port}
+          - {field: data.proto}
+        size: 30
+      aggs:
+        states: {terms: {field: data.conn_state, size: 4}}
+        first_seen: {min: {field: timestamp}}
+        last_seen: {max: {field: timestamp}}
+    administration_ports:
+      filter: {terms: {data.dest_port: ["22", "135", "139", "445", "3389", "5985", "5986"]}}
+      aggs:
+        pairs:
+          multi_terms:
+            terms:
+              - {field: data.src_ip}
+              - {field: data.dest_ip}
+              - {field: data.dest_port}
+            size: 20
+          aggs:
+            states: {terms: {field: data.conn_state, size: 4}}
+    fan_out:
+      terms: {field: data.src_ip, size: 10, order: {destination_ports: desc}}
+      aggs:
+        destination_ports: {cardinality: {field: data.dest_port}}
+        destination_hosts: {cardinality: {field: data.dest_ip}}
+        rejected_or_unanswered: {filter: {terms: {data.conn_state: [REJ, S0, RSTOS0, RSTRH, SH, SHR, OTH]}}}
+explanation: >-
+  The search keeps Zeek connection records where both ends have a private (10/8,
+  172.16/12, 192.168/16) or link-local (169.254/16, fe80::/10) address, minus the Wazuh
+  agents' own connections to the manager (10.10.20.5 on TCP 1514 and 1515) and IPv4
+  addresses ending in .255 (subnet broadcasts; in networks larger than /24 this can hide a
+  real host, so remove that line there). Link-local addresses are included because a host
+  without DHCP or a static address falls back to them and can still reach its neighbours:
+  the lab's Windows VM did exactly that before its address was set. The address fields are
+  stored as text, so the ranges are written as prefixes and one regular expression rather
+  than CIDR blocks; multicast and broadcast destinations (224/4, 255.255.255.255, ff00::/8)
+  do not match them.
+  "Pairs" lists each source, destination, port and protocol with the Zeek connection states
+  (SF is a normal finished connection, S0 an attempt nobody answered, REJ a rejected
+  attempt). "Administration ports" keeps SSH (22), RPC (135), NetBIOS session and SMB (139,
+  445), remote desktop (3389) and WinRM (5985, 5986). "Fan out" ranks sources by the number
+  of different destination ports, with the number of hosts and of rejected or unanswered
+  attempts: a scanner shows many ports, mostly rejected.
+expected_findings: >-
+  Normally: workstations talk to servers (file, domain, management) and rarely to each
+  other; administration ports are used from administration hosts. If the hypothesis is
+  true: a workstation connecting to another workstation's SMB or remote desktop port, or one
+  host touching tens or hundreds of ports with most attempts rejected.
+investigation:
+  - Map the addresses to hosts and owners; decide whether the source should ever talk to the destination on that port.
+  - For administration ports, check the destination's logons (Windows 4624 type 3 or 10, sshd logins) at the same time.
+  - For a scanner, find the process on the source host that made the connections (Sysmon Event ID 3, auditd connect records if enabled).
+false_positives:
+  - Vulnerability scanners and monitoring systems (expected sources should be listed and excluded).
+  - Administration hosts and jump servers.
+recommended_rule: >-
+  Covered for fast scanning by DET-032 (20 failed Zeek connections from one source to
+  different ports within 60 seconds); this hunt also shows slower scans. Recommended
+  addition (not implemented): a list of allowed source and destination pairs for
+  administration ports and an alert for any other pair, once the lab has more than one
+  endpoint per segment.
+related_detections: [DET-032]
+reviewed_run: '2026-12-23T16:01:02Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 40 flows between lab
+  endpoints. 36 are 10.10.20.5 -> 10.10.20.20:22 (SSH, state SF = a normal completed connection)
+  - labctl managing corp-lnx01; 2 more are unanswered attempts from corp-ws01 (10.10.20.101),
+  which the widened internal-range filter now catches. The fan-out view shows 10.10.20.5
+  reaching two hosts on two ports and nothing else. There is no endpoint-to-endpoint movement
+  beyond management SSH.
+outcome: >-
+  Executed on real traffic; the only endpoint-to-endpoint flows are management SSH and two
+  unanswered corp-ws01 attempts. No new rule; genuine lateral movement would show a new
+  source/destination pair, not seen.

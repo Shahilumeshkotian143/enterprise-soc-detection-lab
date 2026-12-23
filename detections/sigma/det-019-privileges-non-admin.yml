@@ -1,0 +1,43 @@
+title: Sensitive privileges granted to a non-administrator account
+id: ae9bdadc-fdb5-5d8d-8126-fbc0388d0c75
+status: experimental
+description: Event 4672 records that a new logon holds powerful privileges. In the lab, administrators
+  use accounts starting "adm-", so any other account receiving debugging or driver privileges is unexpected.
+  The lab management account socadmin is the one named exception. Lab detection DET-019.
+references:
+- https://attack.mitre.org/techniques/T1078/002/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.privilege-escalation
+- attack.t1078.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4672
+    PrivilegeList|contains:
+    - SeDebugPrivilege
+    - SeTcbPrivilege
+    - SeLoadDriverPrivilege
+    - SeTakeOwnershipPrivilege
+  filter_admin_naming:
+    SubjectUserName|startswith:
+    - adm-
+    - DWM-
+    - UMFD-
+  filter_builtin:
+    SubjectUserName:
+    - Administrator
+    - SYSTEM
+    - LOCAL SERVICE
+    - NETWORK SERVICE
+  filter_machine:
+    SubjectUserName|endswith: $
+  filter_lab_management:
+    SubjectUserName: socadmin
+  condition: selection and not 1 of filter_*
+falsepositives:
+- Backup or monitoring service accounts granted these rights on purpose
+level: medium

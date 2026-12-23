@@ -1,0 +1,68 @@
+{
+  "timestamp": "2026-12-22T14:26:03.179+0000",
+  "rule": {
+    "level": 12,
+    "description": "DET-043: SSH authorized_keys changed: /root/.ssh/authorized_keys",
+    "id": "100841",
+    "mitre": {
+      "id": [
+        "T1098.004"
+      ],
+      "tactic": [
+        "Persistence"
+      ],
+      "technique": [
+        "SSH Authorized Keys"
+      ]
+    },
+    "firedtimes": 3,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "linux",
+      "attack_persistence"
+    ]
+  },
+  "agent": {
+    "id": "001",
+    "name": "corp-lnx01",
+    "ip": "10.10.20.20"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949563.31753887",
+  "full_log": "File '/root/.ssh/authorized_keys' modified\nMode: realtime\nChanged attributes: size,mtime,md5,sha1,sha256\nSize changed from '0' to '95'\nOld modification time was: '1797931019', now it is '1797949563'\nOld md5sum was: 'd41d8cd98f00b204e9800998ecf8427e'\nNew md5sum is : 'ebac6ead56002e324710b2a0e51a732d'\nOld sha1sum was: 'da39a3ee5e6b4b0d3255bfef95601890afd80709'\nNew sha1sum is : '3c281d7d08d914ccd1130042f05369ee666fc15d'\nOld sha256sum was: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'\nNew sha256sum is : '207f3e4aed4a87d023fbbe7bdf87f3aefe636b6e1af01049703eec652435c9a8'\n",
+  "syscheck": {
+    "path": "/root/.ssh/authorized_keys",
+    "mode": "realtime",
+    "size_before": "0",
+    "size_after": "95",
+    "perm_after": "rw-------",
+    "uid_after": "0",
+    "gid_after": "0",
+    "md5_before": "d41d8cd98f00b204e9800998ecf8427e",
+    "md5_after": "ebac6ead56002e324710b2a0e51a732d",
+    "sha1_before": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "sha1_after": "3c281d7d08d914ccd1130042f05369ee666fc15d",
+    "sha256_before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sha256_after": "207f3e4aed4a87d023fbbe7bdf87f3aefe636b6e1af01049703eec652435c9a8",
+    "uname_after": "root",
+    "gname_after": "root",
+    "mtime_before": "2026-12-22T09:16:59",
+    "mtime_after": "2026-12-22T14:26:03",
+    "inode_after": 8169,
+    "changed_attributes": [
+      "size",
+      "mtime",
+      "md5",
+      "sha1",
+      "sha256"
+    ],
+    "event": "modified"
+  },
+  "decoder": {
+    "name": "syscheck_integrity_changed"
+  },
+  "location": "syscheck"
+}

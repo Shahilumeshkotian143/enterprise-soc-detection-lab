@@ -1,0 +1,234 @@
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "timestamp": {
+              "gte": "2026-12-21T00:00:00Z",
+              "lte": "2026-12-23T16:00:53Z"
+            }
+          }
+        },
+        {
+          "bool": {
+            "filter": [
+              {
+                "term": {
+                  "data.zeek_log": "conn"
+                }
+              },
+              {
+                "bool": {
+                  "minimum_should_match": 1,
+                  "should": [
+                    {
+                      "prefix": {
+                        "data.src_ip": "10."
+                      }
+                    },
+                    {
+                      "prefix": {
+                        "data.src_ip": "192.168."
+                      }
+                    },
+                    {
+                      "regexp": {
+                        "data.src_ip": "172\\.(1[6-9]|2[0-9]|3[01])\\..*"
+                      }
+                    },
+                    {
+                      "prefix": {
+                        "data.src_ip": "169.254."
+                      }
+                    },
+                    {
+                      "prefix": {
+                        "data.src_ip": "fe80:"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "bool": {
+                  "minimum_should_match": 1,
+                  "should": [
+                    {
+                      "prefix": {
+                        "data.dest_ip": "10."
+                      }
+                    },
+                    {
+                      "prefix": {
+                        "data.dest_ip": "192.168."
+                      }
+                    },
+                    {
+                      "regexp": {
+                        "data.dest_ip": "172\\.(1[6-9]|2[0-9]|3[01])\\..*"
+                      }
+                    },
+                    {
+                      "prefix": {
+                        "data.dest_ip": "169.254."
+                      }
+                    },
+                    {
+                      "prefix": {
+                        "data.dest_ip": "fe80:"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "must_not": [
+              {
+                "wildcard": {
+                  "data.dest_ip": "*.255"
+                }
+              },
+              {
+                "bool": {
+                  "filter": [
+                    {
+                      "term": {
+                        "data.dest_ip": "10.10.20.5"
+                      }
+                    },
+                    {
+                      "terms": {
+                        "data.dest_port": [
+                          "1514",
+                          "1515"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "pairs": {
+      "multi_terms": {
+        "terms": [
+          {
+            "field": "data.src_ip"
+          },
+          {
+            "field": "data.dest_ip"
+          },
+          {
+            "field": "data.dest_port"
+          },
+          {
+            "field": "data.proto"
+          }
+        ],
+        "size": 30
+      },
+      "aggs": {
+        "states": {
+          "terms": {
+            "field": "data.conn_state",
+            "size": 4
+          }
+        },
+        "first_seen": {
+          "min": {
+            "field": "timestamp"
+          }
+        },
+        "last_seen": {
+          "max": {
+            "field": "timestamp"
+          }
+        }
+      }
+    },
+    "administration_ports": {
+      "filter": {
+        "terms": {
+          "data.dest_port": [
+            "22",
+            "135",
+            "139",
+            "445",
+            "3389",
+            "5985",
+            "5986"
+          ]
+        }
+      },
+      "aggs": {
+        "pairs": {
+          "multi_terms": {
+            "terms": [
+              {
+                "field": "data.src_ip"
+              },
+              {
+                "field": "data.dest_ip"
+              },
+              {
+                "field": "data.dest_port"
+              }
+            ],
+            "size": 20
+          },
+          "aggs": {
+            "states": {
+              "terms": {
+                "field": "data.conn_state",
+                "size": 4
+              }
+            }
+          }
+        }
+      }
+    },
+    "fan_out": {
+      "terms": {
+        "field": "data.src_ip",
+        "size": 10,
+        "order": {
+          "destination_ports": "desc"
+        }
+      },
+      "aggs": {
+        "destination_ports": {
+          "cardinality": {
+            "field": "data.dest_port"
+          }
+        },
+        "destination_hosts": {
+          "cardinality": {
+            "field": "data.dest_ip"
+          }
+        },
+        "rejected_or_unanswered": {
+          "filter": {
+            "terms": {
+              "data.conn_state": [
+                "REJ",
+                "S0",
+                "RSTOS0",
+                "RSTRH",
+                "SH",
+                "SHR",
+                "OTH"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

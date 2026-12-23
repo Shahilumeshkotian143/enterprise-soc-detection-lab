@@ -1,0 +1,133 @@
+<!--
+  SOC lab detections: discovery (IDs 100600-100699) and lateral movement (100700-100799).
+-->
+<group name="soclab,windows,">
+
+  <rule id="100601" level="8">
+    <if_sid>61603,92028,92069,92070</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(\bnet1?(\.exe)?[\\"]*\s+(group|user|accounts)\s.*\s/domain\b|\bnltest(\.exe)?[\\"]*\s.*/(dclist|domain_trusts|trusted_domains|dsgetdc)|\bdsquery(\.exe)?[\\"]*\s|\bGet-AD(User|Group|GroupMember|Computer|Trust|Domain|Forest)\b|\bAdFind(\.exe)?\b|\bSharpHound\b|Invoke-BloodHound)</field>
+    <description>DET-030: Active Directory reconnaissance command: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1087.002</id>
+      <id>T1069.002</id>
+      <id>T1482</id>
+    </mitre>
+    <group>attack_discovery,</group>
+  </rule>
+
+  <!-- One discovery command. DET-031 alerts on several in a short time. -->
+  <rule id="100602" level="3">
+    <if_sid>61603,92028,92069,92070</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(whoami|ipconfig|systeminfo|tasklist|netstat|quser|query|arp|route|nbtstat|net|net1|hostname|wmic)\.exe$</field>
+    <description>Discovery utility run: $(win.eventdata.image)</description>
+    <group>soclab_discovery_command,</group>
+  </rule>
+
+  <rule id="100603" level="10" frequency="5" timeframe="180" ignore="120">
+    <if_matched_sid>100602</if_matched_sid>
+    <same_field>win.eventdata.user</same_field>
+    <description>DET-031: Burst of discovery commands by $(win.eventdata.user)</description>
+    <mitre>
+      <id>T1082</id>
+      <id>T1033</id>
+      <id>T1016</id>
+    </mitre>
+    <group>attack_discovery,</group>
+  </rule>
+
+  <rule id="100701" level="10">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID" type="pcre2">^5140$</field>
+    <field name="win.eventdata.shareName" type="pcre2">(?i)\\+(ADMIN\$|C\$)$</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">\$$</field>
+    <description>DET-033: Administrative share $(win.eventdata.shareName) accessed by $(win.eventdata.subjectUserName) from $(win.eventdata.ipAddress)</description>
+    <mitre>
+      <id>T1021.002</id>
+    </mitre>
+    <group>attack_lateral_movement,</group>
+  </rule>
+
+  <rule id="100702" level="13">
+    <if_sid>61138</if_sid>
+    <field name="win.eventdata.imagePath" type="pcre2">(?i)(PSEXESVC|\\+ADMIN\$\\+|\\+\\+127\.0\.0\.1\\+|\\+\\+[^\\]+\\+(ADMIN|C)\$)</field>
+    <description>DET-034: Service installed for remote execution (PsExec-style): $(win.eventdata.serviceName)</description>
+    <mitre>
+      <id>T1569.002</id>
+      <id>T1021.002</id>
+    </mitre>
+    <group>attack_execution,attack_lateral_movement,</group>
+  </rule>
+
+  <rule id="100703" level="10">
+    <if_sid>61603,92025,92028,92042,92057</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\+wsmprovhost\.exe$</field>
+    <description>DET-035: Process started through PowerShell Remoting / WinRM: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1021.006</id>
+    </mitre>
+    <group>attack_lateral_movement,</group>
+  </rule>
+
+  <rule id="100704" level="12">
+    <if_sid>61603,92069,92070,92071</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\+wbem\\+wmiprvse\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32)\.exe$</field>
+    <description>DET-036: WMI provider host started $(win.eventdata.image) - remote WMI execution</description>
+    <mitre>
+      <id>T1047</id>
+    </mitre>
+    <group>attack_execution,attack_lateral_movement,</group>
+  </rule>
+
+  <!-- One remote network or RDP logon by a named account; DET-038 counts all three.
+       Wazuh sends every 4624 that has a client IP to the level-0 rule 92651, which has
+       its own children for NTLM (92652, 92657) and RDP (92653). There is one rule per
+       path so that the severity and meaning of the built-in rule are preserved. -->
+  <rule id="100705" level="3">
+    <if_sid>60106,92651</if_sid>
+    <field name="win.system.eventID" type="pcre2">^4624$</field>
+    <field name="win.eventdata.logonType" type="pcre2">^(3|10)$</field>
+    <field name="win.eventdata.targetUserName" type="pcre2" negate="yes">(\$$|^ANONYMOUS LOGON$)</field>
+    <field name="win.eventdata.ipAddress" type="pcre2" negate="yes">^(-|127\.0\.0\.1|::1)$</field>
+    <description>Remote logon by $(win.eventdata.targetUserName) from $(win.eventdata.ipAddress)</description>
+    <group>authentication_success,soclab_remote_logon,</group>
+  </rule>
+
+  <rule id="100706" level="6">
+    <if_sid>92652,92657</if_sid>
+    <field name="win.system.eventID" type="pcre2">^4624$</field>
+    <field name="win.eventdata.logonType" type="pcre2">^(3|10)$</field>
+    <field name="win.eventdata.targetUserName" type="pcre2" negate="yes">(\$$|^ANONYMOUS LOGON$)</field>
+    <description>Remote NTLM logon by $(win.eventdata.targetUserName) from $(win.eventdata.ipAddress) - verify it is not pass-the-hash</description>
+    <mitre>
+      <id>T1550.002</id>
+      <id>T1078.002</id>
+    </mitre>
+    <group>authentication_success,soclab_remote_logon,</group>
+  </rule>
+
+  <rule id="100707" level="3">
+    <if_sid>92653</if_sid>
+    <field name="win.system.eventID" type="pcre2">^4624$</field>
+    <field name="win.eventdata.logonType" type="pcre2">^10$</field>
+    <description>RDP logon by $(win.eventdata.targetUserName) from $(win.eventdata.ipAddress)</description>
+    <mitre>
+      <id>T1021.001</id>
+    </mitre>
+    <group>authentication_success,soclab_remote_logon,</group>
+  </rule>
+
+  <!-- Administrators connect from the admin workstation(s) listed in the CDB list
+       soclab-admin-workstations; RDP from anywhere else is worth a look. -->
+  <rule id="100708" level="10">
+    <if_sid>100706,100707</if_sid>
+    <field name="win.eventdata.logonType" type="pcre2">^10$</field>
+    <list field="win.eventdata.ipAddress" lookup="not_address_match_key">etc/lists/soclab-admin-workstations</list>
+    <description>DET-037: RDP logon by $(win.eventdata.targetUserName) from $(win.eventdata.ipAddress), which is not an admin workstation</description>
+    <mitre>
+      <id>T1021.001</id>
+    </mitre>
+    <group>attack_lateral_movement,authentication_success,soclab_remote_logon,</group>
+  </rule>
+
+</group>

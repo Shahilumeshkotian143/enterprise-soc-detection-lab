@@ -1,0 +1,6 @@
+Synthetic incident note used to test indicator extraction. Nothing here is real.
+
+Callback to hxxp://update[.]soclab-c2[.]test/gate.php from 203.0.113.50 and 10.10.20.20.
+Mail from billing[@]soclab-c2[.]test with attachment invoice.docx
+(sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855).
+Also seen: ::ffff:203.0.113.77 and 2001:db8::5, logged at 10:00:00 by 08:00:27:12:34:56.

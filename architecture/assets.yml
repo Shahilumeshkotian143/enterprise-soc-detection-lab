@@ -1,0 +1,46 @@
+# Lab asset inventory: the single source of host names, addresses, roles and criticality.
+# Used by "soclab inventory", "soclab enrich" and "soclab correlate".
+#
+# criticality: 1 (low) to 5 (a compromise affects the whole organisation)
+# addresses:   flat lab network used by profiles A and B; see network-architecture.md
+#              for the segmented addresses used by profile C.
+assets:
+  - name: soc-siem01
+    role: SIEM and network sensor
+    os: Ubuntu 24.04
+    addresses: [10.10.20.5]
+    criticality: 5
+    owner: security operations
+    profiles: [A, B, C]
+
+  - name: corp-dc01
+    role: Active Directory domain controller, DNS and DHCP
+    os: Windows Server 2025
+    addresses: [10.10.20.10]
+    criticality: 5
+    owner: infrastructure
+    profiles: [A, B, C]
+
+  - name: corp-lnx01
+    role: Linux application server
+    os: Ubuntu 24.04
+    addresses: [10.10.20.20]
+    criticality: 3
+    owner: application team
+    profiles: [B, C]
+
+  - name: corp-adm01
+    role: administrator workstation
+    os: Windows 11 Enterprise
+    addresses: [10.10.20.30]
+    criticality: 4
+    owner: infrastructure
+    profiles: [C]
+
+  - name: corp-ws01
+    role: employee workstation
+    os: Windows 11 Enterprise
+    addresses: [10.10.20.101]
+    criticality: 2
+    owner: employee
+    profiles: [B, C]

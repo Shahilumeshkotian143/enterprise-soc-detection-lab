@@ -1,0 +1,90 @@
+{
+  "timestamp": "2026-12-22T14:18:05.408+0000",
+  "rule": {
+    "level": 13,
+    "description": "DET-055: Newly created scheduled task ran C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+    "id": "101006",
+    "mitre": {
+      "id": [
+        "T1053.005"
+      ],
+      "tactic": [
+        "Execution",
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "technique": [
+        "Scheduled Task"
+      ]
+    },
+    "frequency": 2,
+    "firedtimes": 2,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "correlation",
+      "attack_execution",
+      "attack_persistence"
+    ]
+  },
+  "agent": {
+    "id": "002",
+    "name": "corp-ws01",
+    "ip": "10.10.20.101"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797949085.31032414",
+  "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-12-22T14:18:04.7000619Z\",\"eventRecordID\":\"4774\",\"processID\":\"3080\",\"threadID\":\"3736\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"corp-ws01\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-12-22 14:18:04.689\\r\\nProcessGuid: {64341179-869c-6b2a-8203-000000000700}\\r\\nProcessId: 2672\\r\\nImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nFileVersion: 10.0.26100.10068 (WinBuild.160101.0800)\\r\\nDescription: Windows PowerShell 5.1\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: PowerShell.EXE\\r\\nCommandLine: \\\"powershell.exe\\\" -NoProfile -NonInteractive -Command Write-Output soclab-w03\\r\\nCurrentDirectory: C:\\\\WINDOWS\\\\system32\\\\\\r\\nUser: NT AUTHORITY\\\\SYSTEM\\r\\nLogonGuid: {64341179-3b62-6b2a-e703-000000000000}\\r\\nLogonId: 0x3E7\\r\\nTerminalSessionId: 0\\r\\nIntegrityLevel: System\\r\\nHashes: SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961\\r\\nParentProcessGuid: {64341179-3b63-6b2a-1c00-000000000700}\\r\\nParentProcessId: 1384\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\svchost.exe\\r\\nParentCommandLine: C:\\\\WINDOWS\\\\system32\\\\svchost.exe -k netsvcs -p -s Schedule\\r\\nParentUser: NT AUTHORITY\\\\SYSTEM\\\"\"},\"eventdata\":{\"utcTime\":\"2026-12-22 14:18:04.689\",\"processGuid\":\"{64341179-869c-6b2a-8203-000000000700}\",\"processId\":\"2672\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"fileVersion\":\"10.0.26100.10068 (WinBuild.160101.0800)\",\"description\":\"Windows PowerShell 5.1\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"PowerShell.EXE\",\"commandLine\":\"\\\\\\\"powershell.exe\\\\\\\" -NoProfile -NonInteractive -Command Write-Output soclab-w03\",\"currentDirectory\":\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\\",\"user\":\"NT AUTHORITY\\\\\\\\SYSTEM\",\"logonGuid\":\"{64341179-3b62-6b2a-e703-000000000000}\",\"logonId\":\"0x3e7\",\"terminalSessionId\":\"0\",\"integrityLevel\":\"System\",\"hashes\":\"SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961\",\"parentProcessGuid\":\"{64341179-3b63-6b2a-1c00-000000000700}\",\"parentProcessId\":\"1384\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\svchost.exe\",\"parentCommandLine\":\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\svchost.exe -k netsvcs -p -s Schedule\",\"parentUser\":\"NT AUTHORITY\\\\\\\\SYSTEM\"}}}",
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "providerGuid": "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}",
+        "eventID": "1",
+        "version": "5",
+        "level": "4",
+        "task": "1",
+        "opcode": "0",
+        "keywords": "0x8000000000000000",
+        "systemTime": "2026-12-22T14:18:04.7000619Z",
+        "eventRecordID": "4774",
+        "processID": "3080",
+        "threadID": "3736",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "corp-ws01",
+        "severityValue": "INFORMATION",
+        "message": "\"Process Create:\r\nRuleName: -\r\nUtcTime: 2026-12-22 14:18:04.689\r\nProcessGuid: {64341179-869c-6b2a-8203-000000000700}\r\nProcessId: 2672\r\nImage: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\nFileVersion: 10.0.26100.10068 (WinBuild.160101.0800)\r\nDescription: Windows PowerShell 5.1\r\nProduct: Microsoft\u00ae Windows\u00ae Operating System\r\nCompany: Microsoft Corporation\r\nOriginalFileName: PowerShell.EXE\r\nCommandLine: \"powershell.exe\" -NoProfile -NonInteractive -Command Write-Output soclab-w03\r\nCurrentDirectory: C:\\WINDOWS\\system32\\\r\nUser: NT AUTHORITY\\SYSTEM\r\nLogonGuid: {64341179-3b62-6b2a-e703-000000000000}\r\nLogonId: 0x3E7\r\nTerminalSessionId: 0\r\nIntegrityLevel: System\r\nHashes: SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961\r\nParentProcessGuid: {64341179-3b63-6b2a-1c00-000000000700}\r\nParentProcessId: 1384\r\nParentImage: C:\\Windows\\System32\\svchost.exe\r\nParentCommandLine: C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p -s Schedule\r\nParentUser: NT AUTHORITY\\SYSTEM\""
+      },
+      "eventdata": {
+        "utcTime": "2026-12-22 14:18:04.689",
+        "processGuid": "{64341179-869c-6b2a-8203-000000000700}",
+        "processId": "2672",
+        "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "fileVersion": "10.0.26100.10068 (WinBuild.160101.0800)",
+        "description": "Windows PowerShell 5.1",
+        "product": "Microsoft\u00ae Windows\u00ae Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "PowerShell.EXE",
+        "commandLine": "\\\"powershell.exe\\\" -NoProfile -NonInteractive -Command Write-Output soclab-w03",
+        "currentDirectory": "C:\\\\WINDOWS\\\\system32\\\\",
+        "user": "NT AUTHORITY\\\\SYSTEM",
+        "logonGuid": "{64341179-3b62-6b2a-e703-000000000000}",
+        "logonId": "0x3e7",
+        "terminalSessionId": "0",
+        "integrityLevel": "System",
+        "hashes": "SHA256=95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "parentProcessGuid": "{64341179-3b63-6b2a-1c00-000000000700}",
+        "parentProcessId": "1384",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\svchost.exe",
+        "parentCommandLine": "C:\\\\WINDOWS\\\\system32\\\\svchost.exe -k netsvcs -p -s Schedule",
+        "parentUser": "NT AUTHORITY\\\\SYSTEM"
+      }
+    }
+  },
+  "location": "EventChannel"
+}

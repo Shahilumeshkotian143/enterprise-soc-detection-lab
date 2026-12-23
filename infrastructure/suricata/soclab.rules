@@ -1,0 +1,24 @@
+# SOC lab test signatures. SIDs 1000001-1000099 (the range reserved for local rules).
+#
+# Every signature matches only a lab-specific marker, so it is safe to trigger on
+# purpose and unlikely to fire on real traffic. Wazuh rule 100905 (DET-049) turns any
+# alert in this SID range into a lab detection.
+#
+# Rule anatomy:  action protocol source port -> destination port (options)
+#   msg       name shown in the alert          sid/rev  unique id and revision
+#   flow      direction of an established flow content  bytes to look for
+#   http.uri, dns.query, tls.sni, file.data    which part of the protocol to search
+
+alert http any any -> any any (msg:"SOCLAB TEST HTTP request for the lab marker URI"; flow:established,to_server; http.uri; content:"/soclab-test/"; classtype:misc-activity; sid:1000001; rev:1;)
+
+alert http any any -> any any (msg:"SOCLAB TEST HTTP user agent soclab-beacon"; flow:established,to_server; http.user_agent; content:"soclab-beacon"; classtype:trojan-activity; sid:1000002; rev:1;)
+
+alert dns any any -> any any (msg:"SOCLAB TEST DNS query for the lab indicator domain"; dns.query; content:"soclab-c2.test"; nocase; endswith; classtype:trojan-activity; sid:1000003; rev:1;)
+
+alert tls any any -> any any (msg:"SOCLAB TEST TLS server name is the lab indicator domain"; flow:established,to_server; tls.sni; content:"soclab-c2.test"; nocase; endswith; classtype:trojan-activity; sid:1000004; rev:1;)
+
+# SYN only (ignoring the two congestion bits), so it fires once per connection attempt.
+alert tcp any any -> any 4444 (msg:"SOCLAB TEST connection attempt to TCP port 4444"; flow:to_server; flags:S,CE; classtype:trojan-activity; sid:1000005; rev:1;)
+
+# Matches the middle of the harmless EICAR antivirus test file when it is downloaded.
+alert http any any -> any any (msg:"SOCLAB TEST EICAR test file in an HTTP response"; flow:established,to_client; file.data; content:"EICAR-STANDARD-ANTIVIRUS-TEST-FILE"; classtype:policy-violation; sid:1000006; rev:1;)

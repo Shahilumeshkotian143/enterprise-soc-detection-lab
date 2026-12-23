@@ -1,0 +1,65 @@
+id: ATK-007
+name: A file with a known-bad hash arrives on a host
+platforms: [linux, network]
+host: >-
+  corp-lnx01 (10.10.20.20, Wazuh agent); LIVE-N01 also uses the simulated internet server
+  on soc-siem01 (203.0.113.50) and its network sensors.
+script: atk-007-known-bad-file.sh
+objective: >-
+  Show safe file execution and hash detection end to end: the harmless EICAR test file,
+  which security products agree to treat as malware, is written to a host and recognised by
+  its SHA-256; when it is downloaded, the network sensor sees it too and the correlator joins
+  the endpoint and network alerts.
+attack:
+  - T1105
+prerequisites:
+  - >-
+    corp-lnx01 running with the lab marker /etc/soclab-lab-host, its agent connected and
+    real-time file integrity monitoring of /tmp (agent group configuration
+    infrastructure/wazuh/agent-groups/linux/agent.conf); the EICAR SHA-256 in the lab list
+    etc/lists/soclab-bad-hashes on the manager.
+  - >-
+    For LIVE-N01: Suricata, Zeek and the lab correlator on soc-siem01, and the simulated
+    server started there (sudo ./atk-net-server.sh start).
+  - >-
+    The correlator writes one pair per machine and rule pair every ten minutes, so wait that
+    long before repeating LIVE-N01.
+expected_behaviour: >-
+  LIVE-L07 writes the 68-byte EICAR file to /tmp/soclab-atk007/eicar.txt; file integrity
+  monitoring reports it with its SHA-256 and the manager raises DET-044 (rule 100850, hash
+  found in the list). LIVE-N01 downloads the same file over HTTP from the simulated server:
+  Suricata matches the lab signature for the EICAR file in an HTTP response (DET-049, rule
+  100905), the endpoint raises DET-044 again, and the correlator raises DET-056 (rule
+  101100) for the pair. The file is never executed. The correlator pairs every lab detection
+  of the host within its 600-second window with each network indicator, so a run soon after
+  other tests on corp-lnx01 also pairs those earlier detections: the saved example alert
+  (reports/sample-alerts/DET-056-101100.json) is the intended pair, DET-044 and DET-049 0
+  seconds apart, while the description stored in the result can be another pair. Grouping
+  the pairs into one alert per host and window is PLANNED.
+telemetry:
+  - Wazuh file integrity monitoring (syscheck) with SHA-256.
+  - Suricata EVE alerts on the sensor interface (LIVE-N01).
+  - The lab correlator's output, read by the manager (LIVE-N01).
+troubleshooting:
+  - problem: The download fails ("is the simulated server running?").
+    fix: >-
+      Start it on soc-siem01 with sudo ./atk-net-server.sh start, and check the route to
+      203.0.113.0/24 via 10.10.20.5 on corp-lnx01 (the script adds it).
+  - problem: DET-044 is missing.
+    fix: >-
+      Check real-time monitoring of /tmp in the agent configuration and the hash list on the
+      manager; antivirus software on a host can delete the file before it is hashed.
+  - problem: DET-056 is missing although DET-044 and DET-049 fired.
+    fix: >-
+      The correlator reports a pair once per ten minutes; wait and repeat, or check its
+      service log on soc-siem01.
+atomic:
+  - technique: T1105
+    test: 27
+    name: "Linux Download File and Run"
+    guid: bdc373c5-e9cf-4563-8a7b-a9ba720a90f3
+    executor: sh
+    platform: linux
+    comparison: >-
+      Downloads a script from GitHub with curl and runs it; the lab writes or downloads the
+      harmless EICAR file from a server inside the lab and never runs it.

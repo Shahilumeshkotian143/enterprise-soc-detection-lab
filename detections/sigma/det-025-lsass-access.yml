@@ -1,0 +1,53 @@
+title: Process opened LSASS memory
+id: ba942e4e-169f-5818-b358-c15e62e72220
+status: experimental
+description: LSASS holds logon secrets. Reading its memory is how tools such as Mimikatz steal credentials.
+  Lab detection DET-025.
+references:
+- https://attack.mitre.org/techniques/T1003/001/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.credential-access
+- attack.t1003.001
+logsource:
+  product: windows
+  category: process_access
+detection:
+  selection:
+    TargetImage|endswith: \lsass.exe
+    GrantedAccess:
+    - '0x1010'
+    - '0x1410'
+    - '0x1438'
+    - '0x143a'
+    - '0x1fffff'
+    - '0x1f1fff'
+    - '0x1f0fff'
+  filter_system:
+    SourceImage|endswith:
+    - \Windows\System32\wininit.exe
+    - \Windows\System32\csrss.exe
+    - \Windows\System32\services.exe
+    - \Windows\System32\winlogon.exe
+    - \Windows\System32\lsm.exe
+    - \Windows\System32\svchost.exe
+    - \Windows\System32\taskmgr.exe
+    - \Windows\System32\WerFault.exe
+    - \Windows\SysWOW64\wininit.exe
+    - \Windows\SysWOW64\csrss.exe
+    - \Windows\SysWOW64\services.exe
+    - \Windows\SysWOW64\winlogon.exe
+    - \Windows\SysWOW64\lsm.exe
+    - \Windows\SysWOW64\svchost.exe
+    - \Windows\SysWOW64\taskmgr.exe
+    - \Windows\SysWOW64\WerFault.exe
+  filter_defender:
+  - SourceImage|contains:
+    - \Windows Defender\
+  - SourceImage|endswith: \MsMpEng.exe
+  condition: selection and not 1 of filter_*
+falsepositives:
+- Endpoint security and monitoring agents
+- Some crash reporting tools
+level: critical

@@ -1,0 +1,414 @@
+{
+ "source": "Element names taken from the output of 'Sysmon64.exe -s' (Sysmon 15.31)",
+ "schema_version": "4.91",
+ "conditions": [
+  "is",
+  "is not",
+  "contains",
+  "contains any",
+  "is any",
+  "contains all",
+  "excludes",
+  "excludes any",
+  "excludes all",
+  "begin with",
+  "not begin with",
+  "end with",
+  "not end with",
+  "less than",
+  "more than",
+  "image"
+ ],
+ "events": {
+  "ProcessCreate": {
+   "event_ids": [
+    1
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "Image",
+    "FileVersion",
+    "Description",
+    "Product",
+    "Company",
+    "OriginalFileName",
+    "CommandLine",
+    "CurrentDirectory",
+    "User",
+    "LogonGuid",
+    "LogonId",
+    "TerminalSessionId",
+    "IntegrityLevel",
+    "Hashes",
+    "ParentProcessGuid",
+    "ParentProcessId",
+    "ParentImage",
+    "ParentCommandLine",
+    "ParentUser"
+   ]
+  },
+  "FileCreateTime": {
+   "event_ids": [
+    2
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "Image",
+    "TargetFilename",
+    "CreationUtcTime",
+    "PreviousCreationUtcTime",
+    "User"
+   ]
+  },
+  "NetworkConnect": {
+   "event_ids": [
+    3
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "Image",
+    "User",
+    "Protocol",
+    "Initiated",
+    "SourceIsIpv6",
+    "SourceIp",
+    "SourceHostname",
+    "SourcePort",
+    "SourcePortName",
+    "DestinationIsIpv6",
+    "DestinationIp",
+    "DestinationHostname",
+    "DestinationPort",
+    "DestinationPortName"
+   ]
+  },
+  "ProcessTerminate": {
+   "event_ids": [
+    5
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "Image",
+    "User"
+   ]
+  },
+  "DriverLoad": {
+   "event_ids": [
+    6
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ImageLoaded",
+    "Hashes",
+    "Signed",
+    "Signature",
+    "SignatureStatus"
+   ]
+  },
+  "ImageLoad": {
+   "event_ids": [
+    7
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "Image",
+    "ImageLoaded",
+    "FileVersion",
+    "Description",
+    "Product",
+    "Company",
+    "OriginalFileName",
+    "Hashes",
+    "Signed",
+    "Signature",
+    "SignatureStatus",
+    "User"
+   ]
+  },
+  "CreateRemoteThread": {
+   "event_ids": [
+    8
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "SourceProcessGuid",
+    "SourceProcessId",
+    "SourceImage",
+    "TargetProcessGuid",
+    "TargetProcessId",
+    "TargetImage",
+    "NewThreadId",
+    "StartAddress",
+    "StartModule",
+    "StartFunction",
+    "SourceUser",
+    "TargetUser"
+   ]
+  },
+  "RawAccessRead": {
+   "event_ids": [
+    9
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "Image",
+    "Device",
+    "User"
+   ]
+  },
+  "ProcessAccess": {
+   "event_ids": [
+    10
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "SourceProcessGUID",
+    "SourceProcessId",
+    "SourceThreadId",
+    "SourceImage",
+    "TargetProcessGUID",
+    "TargetProcessId",
+    "TargetImage",
+    "GrantedAccess",
+    "CallTrace",
+    "SourceUser",
+    "TargetUser"
+   ]
+  },
+  "FileCreate": {
+   "event_ids": [
+    11
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "Image",
+    "TargetFilename",
+    "CreationUtcTime",
+    "User"
+   ]
+  },
+  "RegistryEvent": {
+   "event_ids": [
+    12,
+    13,
+    14
+   ],
+   "fields": [
+    "RuleName",
+    "EventType",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "Image",
+    "TargetObject",
+    "User",
+    "Details",
+    "NewName"
+   ]
+  },
+  "FileCreateStreamHash": {
+   "event_ids": [
+    15
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "Image",
+    "TargetFilename",
+    "CreationUtcTime",
+    "Hash",
+    "Contents",
+    "User"
+   ]
+  },
+  "PipeEvent": {
+   "event_ids": [
+    17,
+    18
+   ],
+   "fields": [
+    "RuleName",
+    "EventType",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "PipeName",
+    "Image",
+    "User"
+   ]
+  },
+  "WmiEvent": {
+   "event_ids": [
+    19,
+    20,
+    21
+   ],
+   "fields": [
+    "RuleName",
+    "EventType",
+    "UtcTime",
+    "Operation",
+    "User",
+    "EventNamespace",
+    "Name",
+    "Query",
+    "Type",
+    "Destination",
+    "Consumer",
+    "Filter"
+   ]
+  },
+  "DnsQuery": {
+   "event_ids": [
+    22
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "QueryName",
+    "QueryStatus",
+    "QueryResults",
+    "Image",
+    "User"
+   ]
+  },
+  "FileDelete": {
+   "event_ids": [
+    23
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "User",
+    "Image",
+    "TargetFilename",
+    "Hashes",
+    "IsExecutable",
+    "Archived"
+   ]
+  },
+  "ClipboardChange": {
+   "event_ids": [
+    24
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "Image",
+    "Session",
+    "ClientInfo",
+    "Hashes",
+    "Archived",
+    "User"
+   ]
+  },
+  "ProcessTampering": {
+   "event_ids": [
+    25
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "Image",
+    "Type",
+    "User"
+   ]
+  },
+  "FileDeleteDetected": {
+   "event_ids": [
+    26
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "User",
+    "Image",
+    "TargetFilename",
+    "Hashes",
+    "IsExecutable"
+   ]
+  },
+  "FileBlockExecutable": {
+   "event_ids": [
+    27
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "User",
+    "Image",
+    "TargetFilename",
+    "Hashes"
+   ]
+  },
+  "FileBlockShredding": {
+   "event_ids": [
+    28
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "User",
+    "Image",
+    "TargetFilename",
+    "Hashes",
+    "IsExecutable"
+   ]
+  },
+  "FileExecutableDetected": {
+   "event_ids": [
+    29
+   ],
+   "fields": [
+    "RuleName",
+    "UtcTime",
+    "ProcessGuid",
+    "ProcessId",
+    "User",
+    "Image",
+    "TargetFilename",
+    "Hashes"
+   ]
+  }
+ }
+}

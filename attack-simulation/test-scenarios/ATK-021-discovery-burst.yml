@@ -1,0 +1,107 @@
+id: ATK-021
+name: Burst of discovery tools and domain queries
+platforms: [windows]
+host: >-
+  corp-ws01 (10.10.20.101, Windows 11 Enterprise Evaluation, Sysmon and the Wazuh agent);
+  the command is sent over SSH from the computer that manages the lab.
+objective: >-
+  Show that a quick series of discovery tools by one user, and attempts to list domain
+  administrators and domain trusts, are detected even on a computer that is not in a domain,
+  where those queries fail.
+attack:
+  - T1082
+  - T1033
+  - T1016
+  - T1049
+  - T1057
+  - T1087.002
+  - T1069.002
+  - T1482
+prerequisites:
+  - >-
+    corp-ws01 running with Sysmon (the lab configuration) and its Wazuh agent connected.
+  - The lab marker C:\ProgramData\soclab\lab-host; the command exits with code 3 without it.
+  - >-
+    No other discovery burst by the same user in the last 120 seconds: rule 100603 is rate
+    limited.
+expected_behaviour: >-
+  One PowerShell command runs whoami, hostname, ipconfig /all, tasklist, netstat -an and
+  systeminfo, then net group "Domain Admins" /domain and nltest /domain_trusts, which fail
+  because corp-ws01 is in a workgroup. Sysmon records each process; the manager raises
+  DET-031 (rule 100603: five discovery tools started by the same user within 180 seconds,
+  then silent for 120 seconds) and DET-030 (rule 100601, an Active Directory reconnaissance
+  command line), which reports the attempt whether or not the query succeeds.
+telemetry:
+  - Sysmon Event ID 1 (process creation) with the command line.
+troubleshooting:
+  - problem: DET-031 is missing.
+    fix: >-
+      Wait two minutes and repeat: an earlier burst by the same user starts a 120-second
+      quiet period. The burst counts the tools rule 100602 knows (whoami, ipconfig,
+      systeminfo, tasklist, netstat, net and others).
+  - problem: DET-030 fires on an administrator's routine work.
+    fix: >-
+      On a domain computer, IT staff run nltest and net group too; compare the user and the
+      time with change records and PB-012.
+cleanup_note: Nothing to clean up; every command only reads information.
+atomic:
+  - technique: T1033
+    test: 8
+    name: "User Discovery - whoami"
+    guid: aab580c7-cc30-4a7c-b5a9-46a29066b022
+    executor: command_prompt
+    platform: windows
+    comparison: whoami /all; the lab runs whoami without arguments.
+  - technique: T1016
+    test: 1
+    name: "System Network Configuration Discovery on Windows"
+    guid: 970ab6a1-0157-4f3f-9a73-ec4166754b23
+    executor: command_prompt
+    platform: windows
+    comparison: >-
+      ipconfig /all, netsh interface show interface, arp -a, nbtstat -n and net config; the
+      lab runs ipconfig /all.
+  - technique: T1082
+    test: 1
+    name: "System Information Discovery"
+    guid: 66703791-c902-4560-8770-42b8a91f7667
+    executor: command_prompt
+    platform: windows
+    comparison: systeminfo and a registry query for the disk devices; the lab runs systeminfo.
+  - technique: T1049
+    test: 1
+    name: "System Network Connections Discovery"
+    guid: 0940a971-809a-48f1-9c4d-b1d785e96ee5
+    executor: command_prompt
+    platform: windows
+    comparison: netstat -ano, net use and net sessions; the lab runs netstat -an.
+  - technique: T1057
+    test: 2
+    name: "Process Discovery - tasklist"
+    guid: c5806a4f-62b8-4900-980b-c7ec004e9908
+    executor: command_prompt
+    platform: windows
+    comparison: tasklist, as in the lab.
+  - technique: T1069.002
+    test: 1
+    name: "Basic Permission Groups Discovery Windows (Domain)"
+    guid: dd66d77d-8998-48c0-8024-df263dc2ce5d
+    executor: command_prompt
+    platform: windows
+    comparison: >-
+      net localgroup, then net group /domain for all groups, Enterprise Admins and Domain
+      Admins; the lab queries Domain Admins only.
+  - technique: T1087.002
+    test: 1
+    name: "Enumerate all accounts (Domain)"
+    guid: 6fbc9e68-5ad7-444a-bd11-8bf3136c477e
+    executor: command_prompt
+    platform: windows
+    comparison: net user /domain and net group /domain; the lab lists the members of Domain Admins.
+  - technique: T1482
+    test: 2
+    name: "Windows - Discover domain trusts with nltest"
+    guid: 2e22641d-0498-48d2-b9ff-c71e496ccdbe
+    executor: command_prompt
+    platform: windows
+    comparison: nltest /domain_trusts and nltest /trusted_domains; the lab runs the first.

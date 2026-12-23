@@ -1,0 +1,222 @@
+# Detection metadata: discovery and lateral movement (Windows). See windows-execution.yml.
+detections:
+  - id: DET-030
+    name: Active Directory reconnaissance command
+    category: Discovery
+    platforms: [windows]
+    rules: ["100601"]
+    attack:
+      - {technique: T1087.002, tactic: discovery}
+      - {technique: T1069.002, tactic: discovery}
+      - {technique: T1482, tactic: discovery}
+    description: >-
+      Commands that list domain users, groups, computers or trusts - the usual first
+      steps after getting into a domain.
+    objective: Detect an attacker mapping the domain.
+    telemetry:
+      - Sysmon Event ID 1, with CommandLine
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      net group/user/accounts with /domain, nltest domain queries, dsquery, Get-AD*
+      cmdlets, AdFind, SharpHound or Invoke-BloodHound.
+    sequence:
+      - An account runs enumeration commands
+      - Sysmon records each
+    investigation:
+      - Check whether the account is an administrator doing normal work.
+      - Look for other discovery, credential access or lateral movement by the same account.
+    false_positives:
+      - Help desk and administrator scripts
+    tuning:
+      - Exclude admin scripts by parent and command, not all adm- accounts.
+    response:
+      - If unexpected, disable the account and review the host it ran on.
+
+  - id: DET-031
+    name: Burst of host discovery commands
+    category: Discovery
+    platforms: [windows]
+    rules: ["100603"]
+    attack:
+      - {technique: T1082, tactic: discovery}
+      - {technique: T1033, tactic: discovery}
+      - {technique: T1016, tactic: discovery}
+    description: >-
+      Several tools that describe the computer, the user and the network run close
+      together. One is normal; many at once looks like an attacker orienting.
+    objective: Detect hands-on-keyboard reconnaissance.
+    telemetry:
+      - Sysmon Event ID 1
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      Five of whoami, ipconfig, systeminfo, tasklist, netstat, quser, query, arp, route,
+      nbtstat, net, net1, hostname or wmic by the same user within 180 seconds. Silent
+      for 120 seconds after firing.
+    sigma_note: >-
+      No Sigma rule. This is a threshold: five discovery utilities run by the same user
+      within 180 seconds (rule 100603, counting rule 100602). In Sigma that is an
+      `event_count` correlation grouped by user, which the lab's converter (`soclab
+      sigma`) does not translate.
+    sequence:
+      - Discovery utilities run in quick succession
+      - The fifth raises the alert
+    investigation:
+      - Read the whole set of commands and their parent process.
+      - A web server, Office or script host parent is much more suspicious than a console.
+    false_positives:
+      - Logon scripts and inventory agents
+      - Troubleshooting by support staff
+    tuning:
+      - Exclude inventory agents by parent image.
+    response:
+      - Correlate with other alerts from the host before containment.
+
+  - id: DET-033
+    name: Administrative share accessed
+    category: Lateral Movement
+    platforms: [windows]
+    rules: ["100701"]
+    attack:
+      - {technique: T1021.002, tactic: lateral-movement}
+    description: >-
+      ADMIN$ and C$ give remote file access to a whole system and are used to copy tools
+      before running them remotely.
+    objective: Detect lateral movement over SMB.
+    telemetry:
+      - Security Event ID 5140 (network share object was accessed), which needs "Audit File Share"
+    data_source: Security log
+    logic: 5140 for ADMIN$ or C$ by an account that is not a computer account.
+    sequence:
+      - A remote user connects to the share
+      - The target logs 5140 with the source address
+    investigation:
+      - Identify the source host and whether the account should administer this target.
+      - Look for new files, services or tasks on the target.
+    false_positives:
+      - Software deployment and backup tools, administrators copying files
+    tuning:
+      - Exclude deployment servers by source address.
+    response:
+      - Block the session, reset the account and check the target for persistence.
+
+  - id: DET-034
+    name: Service installed for remote execution
+    category: Lateral Movement
+    platforms: [windows]
+    rules: ["100702"]
+    attack:
+      - {technique: T1569.002, tactic: execution}
+      - {technique: T1021.002, tactic: lateral-movement}
+    description: >-
+      PsExec and similar tools copy a binary over an admin share and register it as a
+      service to run commands remotely.
+    objective: Detect remote execution through the Service Control Manager.
+    telemetry:
+      - System Event ID 7045
+    data_source: System log
+    logic: >-
+      A new service whose image path is PSEXESVC, points into ADMIN$, or uses a UNC path
+      to 127.0.0.1 or to another computer's ADMIN$ or C$.
+    sequence:
+      - A file is copied to the target
+      - A service is installed (7045) and started
+    investigation:
+      - Find the source address from nearby 4624 type 3 and 5140 events.
+      - Read what the service executed.
+    false_positives:
+      - Administrators using PsExec
+    tuning:
+      - Require a change ticket for PsExec instead of excluding it.
+    response:
+      - Isolate the target, remove the service and investigate the source host.
+
+  - id: DET-035
+    name: Process started through PowerShell Remoting
+    category: Lateral Movement
+    platforms: [windows]
+    rules: ["100703"]
+    attack:
+      - {technique: T1021.006, tactic: lateral-movement}
+    description: >-
+      wsmprovhost.exe hosts remote PowerShell sessions (WinRM). A process it starts was
+      launched from another computer.
+    objective: Make remote command execution over WinRM visible.
+    telemetry:
+      - Sysmon Event ID 1, with ParentImage
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: Any process whose parent is wsmprovhost.exe.
+    sequence:
+      - A remote session is opened
+      - A command inside it starts a process
+    investigation:
+      - Find the WinRM logon (4624 type 3) and its source.
+      - Read script block logs for the commands run in the session.
+    false_positives:
+      - Remote management by administrators and automation
+    tuning:
+      - Exclude automation accounts from known management hosts.
+    response:
+      - Terminate the session, reset the account and check the source host.
+
+  - id: DET-036
+    name: WMI provider host started a shell
+    category: Lateral Movement
+    platforms: [windows]
+    rules: ["100704"]
+    attack:
+      - {technique: T1047, tactic: execution}
+    description: >-
+      Remote WMI execution makes wmiprvse.exe on the target the parent of the command.
+    objective: Detect WMI-based remote execution.
+    telemetry:
+      - Sysmon Event ID 1
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: Parent wmiprvse.exe and child cmd, PowerShell, a script host, rundll32 or regsvr32.
+    sequence:
+      - A remote WMI call creates a process
+      - Sysmon records it with the WMI parent
+    investigation:
+      - Look for the matching network logon and source address.
+      - Read the command and its effects.
+    false_positives:
+      - Management software that uses WMI to run scripts
+    tuning:
+      - Exclude by exact command line of the management product.
+    tuning_history:
+      - >-
+        Replay testing - built-in rule 92069 (child of WMI) claimed the event first; added as a parent.
+    response:
+      - Isolate the target, investigate the source and the account.
+
+  - id: DET-037
+    name: RDP logon from a non-administration workstation
+    category: Lateral Movement
+    platforms: [windows]
+    rules: ["100708"]
+    attack:
+      - {technique: T1021.001, tactic: lateral-movement}
+    description: >-
+      Administrators in the lab connect by Remote Desktop only from the admin
+      workstations listed in the soclab-admin-workstations list.
+    objective: Detect RDP from unexpected sources.
+    telemetry:
+      - Security Event ID 4624 with logon type 10
+    data_source: Security log
+    logic: >-
+      A logon type 10 whose source address is not in the CDB list
+      etc/lists/soclab-admin-workstations.
+    sequence:
+      - An interactive remote session is established
+      - The target logs 4624 type 10
+    investigation:
+      - Identify the source device and user. Check what the session did.
+    false_positives:
+      - A new admin workstation not yet on the list
+      - Users who are allowed to use RDP to their own PCs
+    tuning:
+      - Maintain the list; it is the control.
+    tuning_history:
+      - >-
+        Replay testing - built-in rule 92651 claimed remote logons; the lab now has one rule per logon path.
+    response:
+      - Disconnect the session, reset the account if unexpected, review the source host.

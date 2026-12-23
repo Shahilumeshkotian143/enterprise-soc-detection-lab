@@ -1,0 +1,712 @@
+{
+ "tool": "PSScriptAnalyzer",
+ "version": "1.25.0",
+ "platform": "Windows PowerShell 5.1.26100.10248",
+ "vm": "corp-ws01",
+ "run_at_utc": "2026-12-23T15:36:12Z",
+ "command": "python tests/static-analysis/run_static_analysis.py psscriptanalyzer --state-dir <labctl state dir> --results reports/validation-results/psscriptanalyzer.json --markdown reports/validation-results/psscriptanalyzer.md",
+ "levels": [
+  "ParseError",
+  "Error",
+  "Warning",
+  "Information"
+ ],
+ "error_levels": [
+  "Error",
+  "ParseError"
+ ],
+ "files": [
+  {
+   "path": "infrastructure/windows/Install-WazuhAgent.ps1",
+   "sha256": "df6880b7cdcfcdfd1e67856026d4e060fa85f7d0e978a47218a71f43bdac25ff",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 0,
+    "Information": 0
+   }
+  },
+  {
+   "path": "infrastructure/windows/Set-LabNetwork.ps1",
+   "sha256": "4d31b1e922396fddac54d4ff3597fd1b3a89ae100233d69e8af97cf0f12b2119",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 0,
+    "Information": 0
+   }
+  },
+  {
+   "path": "scripts/powershell/Clear-LabTest.ps1",
+   "sha256": "e971b81d8dfda7a87b14e37590ae91ed42507c2e3df8a87fede37229af3e7158",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 2,
+    "Information": 0
+   }
+  },
+  {
+   "path": "scripts/powershell/Export-LabEvents.ps1",
+   "sha256": "8609aeae0d6461e0b2f54db557908f7a76e6a94419f798e60158bcec700c960f",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 0,
+    "Information": 0
+   }
+  },
+  {
+   "path": "scripts/powershell/Get-LabAccountAudit.ps1",
+   "sha256": "db21275ebf98dc9d73f9f2015640cc5ccc99d8c9b7128bfeb07bd2271299a2ae",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 0,
+    "Information": 10
+   }
+  },
+  {
+   "path": "scripts/powershell/Get-LabHealth.ps1",
+   "sha256": "c2e9376b3e3299c845dfb6e9f55ef8ffa3af8f5901dccb14908db707de9d1ab5",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 0,
+    "Information": 17
+   }
+  },
+  {
+   "path": "scripts/powershell/Initialize-LabTest.ps1",
+   "sha256": "0d3609bee366417d46afb45e71447e310198a08fb1dece3e45faa3eca72ae4d6",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 0,
+    "Information": 0
+   }
+  },
+  {
+   "path": "scripts/powershell/Install-Sysmon.ps1",
+   "sha256": "7ab9b52ccffc38fec748e27ac3e46d9a6b0e6856d09b2cc67bb13a685ce4a0e3",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 0,
+    "Information": 0
+   }
+  },
+  {
+   "path": "scripts/powershell/LabBaseline.psm1",
+   "sha256": "0218a6d13151b6951d0182639d35e7e1bf48c7a97108385c81593c927d349dc1",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 1,
+    "Information": 3
+   }
+  },
+  {
+   "path": "scripts/powershell/Set-LabLogging.ps1",
+   "sha256": "d2458c5a76d6377857c4f10126f7a19ee57bfb8268f6c6df6a4714aeb811aba9",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 0,
+    "Information": 0
+   }
+  },
+  {
+   "path": "scripts/powershell/Set-LabTime.ps1",
+   "sha256": "74c44fe77d6559d7dd967a3ee589ffe2fe7c6acc0f9133e0b83fdb37c56f61dc",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 0,
+    "Information": 0
+   }
+  },
+  {
+   "path": "scripts/powershell/Test-LabPosture.ps1",
+   "sha256": "dc27fc17dc1a1ad4971d3f976574172a2e81074266fa400c5f3d734e33373ba1",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 0,
+    "Information": 22
+   }
+  },
+  {
+   "path": "scripts/powershell/Test-LabTelemetry.ps1",
+   "sha256": "9c968a12c46e679ae34dcce22c0ba91da2d03db20bc564b1e336b6a2eeaf53bb",
+   "counts": {
+    "ParseError": 0,
+    "Error": 0,
+    "Warning": 0,
+    "Information": 14
+   }
+  }
+ ],
+ "totals": {
+  "ParseError": 0,
+  "Error": 0,
+  "Warning": 3,
+  "Information": 66
+ },
+ "error_count": 0,
+ "passed": true,
+ "findings": [
+  {
+   "file": "scripts/powershell/Clear-LabTest.ps1",
+   "line": 82,
+   "column": 10,
+   "level": "Warning",
+   "rule": "PSUseSingularNouns",
+   "message": "The cmdlet 'Get-BaselineKeys' uses a plural noun. A singular noun should be used instead."
+  },
+  {
+   "file": "scripts/powershell/Clear-LabTest.ps1",
+   "line": 87,
+   "column": 10,
+   "level": "Warning",
+   "rule": "PSUseShouldProcessForStateChangingFunctions",
+   "message": "Function 'Remove-LabObject' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+   "file": "scripts/powershell/Get-LabAccountAudit.ps1",
+   "line": 97,
+   "column": 9,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Finding' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabAccountAudit.ps1",
+   "line": 100,
+   "column": 36,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Finding' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabAccountAudit.ps1",
+   "line": 101,
+   "column": 36,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Finding' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabAccountAudit.ps1",
+   "line": 102,
+   "column": 52,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Finding' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabAccountAudit.ps1",
+   "line": 105,
+   "column": 44,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Finding' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabAccountAudit.ps1",
+   "line": 106,
+   "column": 32,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Finding' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabAccountAudit.ps1",
+   "line": 108,
+   "column": 13,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Finding' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabAccountAudit.ps1",
+   "line": 110,
+   "column": 48,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Finding' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabAccountAudit.ps1",
+   "line": 120,
+   "column": 13,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Finding' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabAccountAudit.ps1",
+   "line": 126,
+   "column": 17,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Finding' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 87,
+   "column": 26,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 88,
+   "column": 46,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 89,
+   "column": 12,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 99,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 102,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 107,
+   "column": 34,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 108,
+   "column": 12,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 115,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 119,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 120,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 125,
+   "column": 13,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 134,
+   "column": 9,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 139,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 144,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 154,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 161,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Get-LabHealth.ps1",
+   "line": 166,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/LabBaseline.psm1",
+   "line": 19,
+   "column": 10,
+   "level": "Information",
+   "rule": "PSProvideCommentHelp",
+   "message": "The cmdlet 'Get-LabAdministratorsMember' does not have a help comment."
+  },
+  {
+   "file": "scripts/powershell/LabBaseline.psm1",
+   "line": 32,
+   "column": 10,
+   "level": "Information",
+   "rule": "PSProvideCommentHelp",
+   "message": "The cmdlet 'Get-LabObject' does not have a help comment."
+  },
+  {
+   "file": "scripts/powershell/LabBaseline.psm1",
+   "line": 72,
+   "column": 10,
+   "level": "Information",
+   "rule": "PSProvideCommentHelp",
+   "message": "The cmdlet 'New-LabBaseline' does not have a help comment."
+  },
+  {
+   "file": "scripts/powershell/LabBaseline.psm1",
+   "line": 72,
+   "column": 10,
+   "level": "Warning",
+   "rule": "PSUseShouldProcessForStateChangingFunctions",
+   "message": "Function 'New-LabBaseline' has verb that could change system state. Therefore, the function has to support 'ShouldProcess'."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 58,
+   "column": 9,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 61,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 62,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 65,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 70,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 72,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 77,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 78,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 83,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 87,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 92,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 94,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 98,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 100,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 108,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 112,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 114,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 117,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 121,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 123,
+   "column": 1,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 129,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabPosture.ps1",
+   "line": 132,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 81,
+   "column": 9,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 85,
+   "column": 9,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 92,
+   "column": 9,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 97,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 118,
+   "column": 13,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 121,
+   "column": 13,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 128,
+   "column": 22,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 129,
+   "column": 42,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 130,
+   "column": 8,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 141,
+   "column": 45,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 142,
+   "column": 12,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 145,
+   "column": 5,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 156,
+   "column": 9,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  },
+  {
+   "file": "scripts/powershell/Test-LabTelemetry.ps1",
+   "line": 160,
+   "column": 9,
+   "level": "Information",
+   "rule": "PSAvoidUsingPositionalParameters",
+   "message": "Cmdlet 'Add-Result' has positional parameter. Please use named parameters instead of positional parameters when calling a command."
+  }
+ ]
+}

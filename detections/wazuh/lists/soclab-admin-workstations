@@ -1,0 +1,2 @@
+10.10.20.30:admin workstation corp-adm01 (flat network, profiles A and B)
+10.10.30.10:admin workstation corp-adm01 (segmented network, profile C)

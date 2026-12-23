@@ -1,0 +1,111 @@
+{
+  "playbook": "PB-010",
+  "parameters": {
+    "srcip": {"default": "10.10.20.20", "description": "internal address that sent the data"}
+  },
+  "queries": [
+    {
+      "id": "PB-010-Q1",
+      "title": "Exfiltration detections by source and destination",
+      "purpose": "Scope: large outbound transfers (DET-051), large HTTP uploads (DET-052) and password-protected archives being made (DET-053, often the step before sending).",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"terms": {"rule.id": ["100920", "100921", "100922"]}},
+        "aggs": {
+          "detections": {"terms": {"field": "rule.id", "size": 5}},
+          "sources": {"terms": {"field": "data.src_ip", "size": 10},
+            "aggs": {"destinations": {"terms": {"field": "data.dest_ip", "size": 5}}}},
+          "archive_programs": {"terms": {"field": "data.win.eventdata.image", "size": 5},
+            "aggs": {"computers": {"terms": {"field": "data.win.system.computer", "size": 3}}}}
+        }
+      }
+    },
+    {
+      "id": "PB-010-Q2",
+      "title": "How much the source sent to each outside address",
+      "purpose": "Zeek connection logs from the source to addresses outside the lab network, ordered by bytes sent (orig_bytes). Sending far more than receiving is the shape of an upload; compare the total with the size of the data the source holds.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {
+          "filter": [
+            {"term": {"data.zeek_log": "conn"}},
+            {"term": {"data.src_ip": "{{srcip}}"}}
+          ],
+          "must_not": [
+            {"prefix": {"data.dest_ip": "10.10.20."}},
+            {"prefix": {"data.dest_ip": "224."}},
+            {"prefix": {"data.dest_ip": "239."}},
+            {"prefix": {"data.dest_ip": "255."}},
+            {"prefix": {"data.dest_ip": "ff0"}}
+          ]
+        }},
+        "aggs": {
+          "destinations_by_bytes_sent": {"multi_terms": {"terms": [{"field": "data.dest_ip"}, {"field": "data.dest_port"}], "size": 10, "order": {"bytes_sent": "desc"}},
+            "aggs": {
+              "bytes_sent": {"sum": {"script": {"lang": "painless", "source": "doc['data.orig_bytes'].size() == 0 ? 0 : Long.parseLong(doc['data.orig_bytes'].value)"}}},
+              "bytes_received": {"sum": {"script": {"lang": "painless", "source": "doc['data.resp_bytes'].size() == 0 ? 0 : Long.parseLong(doc['data.resp_bytes'].value)"}}},
+              "longest_seconds": {"max": {"script": {"lang": "painless", "source": "doc['data.duration'].size() == 0 ? 0 : Double.parseDouble(doc['data.duration'].value)"}}}
+            }},
+          "total_bytes_sent": {"sum": {"script": {"lang": "painless", "source": "doc['data.orig_bytes'].size() == 0 ? 0 : Long.parseLong(doc['data.orig_bytes'].value)"}}}
+        }
+      }
+    },
+    {
+      "id": "PB-010-Q3",
+      "title": "HTTP uploads from the source: where to, how large, with which program",
+      "purpose": "Zeek HTTP logs with POST or PUT from the source, ordered by the largest request body. The user agent often names the program (curl, a browser, PowerShell).",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"filter": [
+          {"term": {"data.zeek_log": "http"}},
+          {"term": {"data.src_ip": "{{srcip}}"}},
+          {"terms": {"data.method": ["POST", "PUT"]}}
+        ]}},
+        "aggs": {
+          "uploads": {"multi_terms": {"terms": [{"field": "data.host"}, {"field": "data.uri"}], "size": 10, "order": {"largest_body": "desc"}},
+            "aggs": {
+              "largest_body": {"max": {"script": {"lang": "painless", "source": "doc['data.request_body_len'].size() == 0 ? 0 : Long.parseLong(doc['data.request_body_len'].value)"}}},
+              "user_agents": {"terms": {"field": "data.user_agent", "size": 3}},
+              "first_seen": {"min": {"field": "timestamp"}}
+            }},
+          "total_uploaded": {"sum": {"script": {"lang": "painless", "source": "doc['data.request_body_len'].size() == 0 ? 0 : Long.parseLong(doc['data.request_body_len'].value)"}}}
+        }
+      }
+    },
+    {
+      "id": "PB-010-Q4",
+      "title": "Programs that pack, encrypt or send data, on every endpoint",
+      "purpose": "Windows archivers (Sysmon Event ID 1: 7-Zip, WinRAR) and Linux tools recorded by auditd (key soclab_exec) that compress, encrypt, encode or transfer files. Administrators use them daily, so match the time and the account with the transfer found above.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"minimum_should_match": 1, "should": [
+          {"bool": {"filter": [
+            {"term": {"data.win.system.eventID": "1"}},
+            {"bool": {"minimum_should_match": 1, "should": [
+              {"wildcard": {"data.win.eventdata.image": {"value": "*7z.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*7za.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*7zr.exe", "case_insensitive": true}}},
+              {"wildcard": {"data.win.eventdata.image": {"value": "*rar.exe", "case_insensitive": true}}}
+            ]}}
+          ]}},
+          {"bool": {"filter": [
+            {"term": {"data.audit.key": "soclab_exec"}},
+            {"terms": {"data.audit.command": ["tar", "zip", "gzip", "xz", "7z", "7za", "gpg", "openssl", "split", "base64", "curl", "wget", "scp", "sftp", "rsync", "nc", "ncat", "socat"]}}
+          ]}}
+        ]}},
+        "aggs": {
+          "linux_tools": {"terms": {"field": "data.audit.command", "size": 15},
+            "aggs": {"servers": {"terms": {"field": "agent.name", "size": 3}},
+                     "last_seen": {"max": {"field": "timestamp"}}}},
+          "windows_archivers": {"terms": {"field": "data.win.eventdata.image", "size": 10},
+            "aggs": {"computers": {"terms": {"field": "data.win.system.computer", "size": 3}},
+                     "command_lines": {"terms": {"field": "data.win.eventdata.commandLine", "size": 3}}}}
+        }
+      }
+    }
+  ]
+}

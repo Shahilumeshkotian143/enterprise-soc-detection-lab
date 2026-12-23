@@ -1,0 +1,75 @@
+{
+  "timestamp": "2026-12-22T14:34:56.833+0000",
+  "rule": {
+    "level": 12,
+    "description": "DET-049: Laboratory network signature: SOCLAB TEST connection attempt to TCP port 4444",
+    "id": "100905",
+    "mitre": {
+      "id": [
+        "T1071.001"
+      ],
+      "tactic": [
+        "Command and Control"
+      ],
+      "technique": [
+        "Web Protocols"
+      ]
+    },
+    "firedtimes": 3,
+    "mail": true,
+    "groups": [
+      "soclab",
+      "network",
+      "attack_command_and_control",
+      "soclab_network_indicator"
+    ]
+  },
+  "agent": {
+    "id": "000",
+    "name": "soc-siem01"
+  },
+  "manager": {
+    "name": "soc-siem01"
+  },
+  "id": "1797950096.32225248",
+  "full_log": "{\"timestamp\":\"2026-12-22T14:34:56.744016+0000\",\"flow_id\":99300345700873,\"in_iface\":\"lan0\",\"event_type\":\"alert\",\"src_ip\":\"10.10.20.20\",\"src_port\":32874,\"dest_ip\":\"203.0.113.50\",\"dest_port\":4444,\"proto\":\"TCP\",\"ip_v\":4,\"pkt_src\":\"wire/pcap\",\"community_id\":\"1:zMKaJsx+tXRAPtAmUnjVSd5SMBY=\",\"alert\":{\"action\":\"allowed\",\"gid\":1,\"signature_id\":1000005,\"rev\":1,\"signature\":\"SOCLAB TEST connection attempt to TCP port 4444\",\"category\":\"A Network Trojan was detected\",\"severity\":1},\"direction\":\"to_server\",\"flow\":{\"pkts_toserver\":1,\"pkts_toclient\":0,\"bytes_toserver\":74,\"bytes_toclient\":0,\"start\":\"2026-12-22T14:34:56.744016+0000\",\"src_ip\":\"10.10.20.20\",\"dest_ip\":\"203.0.113.50\",\"src_port\":32874,\"dest_port\":4444}}",
+  "decoder": {
+    "name": "json"
+  },
+  "data": {
+    "timestamp": "2026-12-22T14:34:56.744016+0000",
+    "flow_id": "99300345700873.000000",
+    "in_iface": "lan0",
+    "event_type": "alert",
+    "src_ip": "10.10.20.20",
+    "src_port": "32874",
+    "dest_ip": "203.0.113.50",
+    "dest_port": "4444",
+    "proto": "TCP",
+    "ip_v": "4",
+    "pkt_src": "wire/pcap",
+    "community_id": "1:zMKaJsx+tXRAPtAmUnjVSd5SMBY=",
+    "alert": {
+      "action": "allowed",
+      "gid": "1",
+      "signature_id": "1000005",
+      "rev": "1",
+      "signature": "SOCLAB TEST connection attempt to TCP port 4444",
+      "category": "A Network Trojan was detected",
+      "severity": "1"
+    },
+    "direction": "to_server",
+    "flow": {
+      "pkts_toserver": "1",
+      "pkts_toclient": "0",
+      "bytes_toserver": "74",
+      "bytes_toclient": "0",
+      "start": "2026-12-22T14:34:56.744016+0000",
+      "src_ip": "10.10.20.20",
+      "dest_ip": "203.0.113.50",
+      "src_port": "32874",
+      "dest_port": "4444"
+    }
+  },
+  "location": "/var/log/suricata/eve.json"
+}

@@ -1,0 +1,85 @@
+{
+  "playbook": "PB-003",
+  "parameters": {
+    "user": {"default": "soclab-victim", "description": "account name under investigation (without the domain)"}
+  },
+  "queries": [
+    {
+      "id": "PB-003-Q1",
+      "title": "Account-misuse detections by account and computer",
+      "purpose": "Scope: DET-028 (success after failures), DET-037 (RDP from a non-administration workstation), DET-038 (one account on several computers), DET-019 (sensitive privileges for a non-administrator) and DET-029 (Kerberoasting, a way to obtain service account passwords).",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"terms": {"rule.id": ["101002", "101003", "100708", "101004", "100304", "100506"]}},
+        "aggs": {
+          "detections": {"terms": {"field": "rule.id", "size": 10}},
+          "linux_accounts": {"terms": {"field": "data.dstuser", "size": 10}, "aggs": {"computers": {"terms": {"field": "agent.name", "size": 5}}}},
+          "windows_accounts": {"terms": {"field": "data.win.eventdata.targetUserName", "size": 10}, "aggs": {"computers": {"terms": {"field": "agent.name", "size": 5}}}},
+          "windows_subjects": {"terms": {"field": "data.win.eventdata.subjectUserName", "size": 10}}
+        }
+      }
+    },
+    {
+      "id": "PB-003-Q2",
+      "title": "Every logon by the account, on every computer",
+      "purpose": "Windows Event ID 4624 and Linux SSH log lines for the account: from where, on which computers, which logon types, first and last.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 5,
+        "sort": [{"timestamp": "desc"}],
+        "_source": ["timestamp", "agent.name", "data.srcip", "data.win.eventdata.ipAddress", "data.win.eventdata.logonType", "full_log"],
+        "query": {"bool": {"minimum_should_match": 1, "should": [
+          {"bool": {"filter": [{"term": {"data.win.system.eventID": "4624"}}, {"term": {"data.win.eventdata.targetUserName": "{{user}}"}}]}},
+          {"bool": {"filter": [{"term": {"decoder.name": "sshd"}}, {"term": {"data.dstuser": "{{user}}"}}]}}
+        ]}},
+        "aggs": {
+          "computers": {"terms": {"field": "agent.name", "size": 10},
+            "aggs": {"ssh_sources": {"terms": {"field": "data.srcip", "size": 5}},
+                     "windows_sources": {"terms": {"field": "data.win.eventdata.ipAddress", "size": 5}},
+                     "logon_types": {"terms": {"field": "data.win.eventdata.logonType", "size": 5}}}},
+          "first_seen": {"min": {"field": "timestamp"}},
+          "last_seen": {"max": {"field": "timestamp"}}
+        }
+      }
+    },
+    {
+      "id": "PB-003-Q3",
+      "title": "What the account did: sudo commands and Windows processes",
+      "purpose": "Linux sudo use by the account and Windows processes started under it (Sysmon Event ID 1).",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"minimum_should_match": 1, "should": [
+          {"bool": {"filter": [{"term": {"decoder.name": "sudo"}}, {"term": {"data.srcuser": "{{user}}"}}]}},
+          {"bool": {"filter": [{"term": {"data.win.system.eventID": "1"}},
+                               {"wildcard": {"data.win.eventdata.user": {"value": "*{{user}}", "case_insensitive": true}}}]}}
+        ]}},
+        "aggs": {
+          "sudo_commands": {"terms": {"field": "data.command", "size": 10}},
+          "windows_programs": {"terms": {"field": "data.win.eventdata.image", "size": 10}},
+          "computers": {"terms": {"field": "agent.name", "size": 5}}
+        }
+      }
+    },
+    {
+      "id": "PB-003-Q4",
+      "title": "Every lab detection that names the account",
+      "purpose": "All alerts in which the account appears as the actor or the target, to see what else happened to or with it.",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"minimum_should_match": 1, "should": [
+          {"term": {"data.dstuser": "{{user}}"}},
+          {"term": {"data.srcuser": "{{user}}"}},
+          {"term": {"data.win.eventdata.targetUserName": "{{user}}"}},
+          {"term": {"data.win.eventdata.subjectUserName": "{{user}}"}}
+        ]}},
+        "aggs": {
+          "rules": {"terms": {"field": "rule.description", "size": 15}},
+          "computers": {"terms": {"field": "agent.name", "size": 5}}
+        }
+      }
+    }
+  ]
+}

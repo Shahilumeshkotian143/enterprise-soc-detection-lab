@@ -1,0 +1,101 @@
+{
+  "playbook": "PB-004",
+  "parameters": {
+    "account": {"default": "soclab-persist", "description": "account that gained (or tried to gain) privileges, without the domain"}
+  },
+  "queries": [
+    {
+      "id": "PB-004-Q1",
+      "title": "Privilege-escalation detections by account, group and computer",
+      "purpose": "Scope: DET-016 and DET-018 (privileged group changes), DET-019 (sensitive privileges for a non-administrator), DET-042 (sudo group) and DET-046 (sudo refused).",
+      "index": "wazuh-alerts-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"terms": {"rule.id": ["100301", "101001", "101007", "100304", "100830", "100870"]}},
+        "aggs": {
+          "detections": {"terms": {"field": "rule.id", "size": 10}},
+          "linux_accounts": {"terms": {"field": "data.dstuser", "size": 10},
+            "aggs": {"groups": {"terms": {"field": "data.group", "size": 5}}, "servers": {"terms": {"field": "agent.name", "size": 5}}}},
+          "sudo_refused_for": {"terms": {"field": "data.srcuser", "size": 10}},
+          "windows_groups": {"terms": {"field": "data.win.eventdata.targetUserName", "size": 10},
+            "aggs": {"changed_by": {"terms": {"field": "data.win.eventdata.subjectUserName", "size": 5}},
+                     "computers": {"terms": {"field": "data.win.system.computer", "size": 5}}}}
+        }
+      }
+    },
+    {
+      "id": "PB-004-Q2",
+      "title": "Windows group membership changes: who added whom to which group",
+      "purpose": "Security Event IDs 4728, 4732 and 4756 (member added to a global, local or universal group) and 4729, 4733 and 4757 (member removed). A removal soon after an addition can be an attacker cleaning up, or a change being reverted.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"filter": [
+          {"term": {"data.win.system.channel": "Security"}},
+          {"terms": {"data.win.system.eventID": ["4728", "4732", "4756", "4729", "4733", "4757"]}}
+        ]}},
+        "aggs": {
+          "groups": {"terms": {"field": "data.win.eventdata.targetUserName", "size": 10},
+            "aggs": {
+              "added": {"filter": {"terms": {"data.win.system.eventID": ["4728", "4732", "4756"]}},
+                "aggs": {"members": {"terms": {"field": "data.win.eventdata.memberSid", "size": 5}}}},
+              "removed": {"filter": {"terms": {"data.win.system.eventID": ["4729", "4733", "4757"]}},
+                "aggs": {"members": {"terms": {"field": "data.win.eventdata.memberSid", "size": 5}}}},
+              "changed_by": {"terms": {"field": "data.win.eventdata.subjectUserName", "size": 5}},
+              "computers": {"terms": {"field": "data.win.system.computer", "size": 5}}
+            }},
+          "first_seen": {"min": {"field": "timestamp"}},
+          "last_seen": {"max": {"field": "timestamp"}}
+        }
+      }
+    },
+    {
+      "id": "PB-004-Q3",
+      "title": "The account's life on Linux: creation, group changes, sudo use and refusals",
+      "purpose": "Every useradd, usermod, gpasswd, userdel and sudo record that names the account, oldest first, so the order of events is visible: created, given sudo, used it, removed.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 5,
+        "sort": [{"timestamp": "asc"}],
+        "_source": ["timestamp", "agent.name", "decoder.name", "rule.id", "full_log"],
+        "query": {"bool": {"filter": [
+          {"terms": {"decoder.name": ["useradd", "usermod", "gpasswd", "groupadd", "open-userdel", "sudo"]}},
+          {"bool": {"minimum_should_match": 1, "should": [
+            {"term": {"data.dstuser": "{{account}}"}},
+            {"term": {"data.srcuser": "{{account}}"}},
+            {"match_phrase": {"full_log": "{{account}}"}}
+          ]}}
+        ]}},
+        "aggs": {
+          "records": {"terms": {"field": "decoder.name", "size": 10}},
+          "groups": {"terms": {"field": "data.group", "size": 5}},
+          "sudo_refused": {"filter": {"match_phrase": {"full_log": "NOT in sudoers"}}},
+          "sudo_commands": {"filter": {"bool": {"filter": [{"term": {"decoder.name": "sudo"}}, {"term": {"data.srcuser": "{{account}}"}}]}},
+            "aggs": {"commands": {"terms": {"field": "data.command", "size": 10}}}},
+          "servers": {"terms": {"field": "agent.name", "size": 5}},
+          "first_seen": {"min": {"field": "timestamp"}},
+          "last_seen": {"max": {"field": "timestamp"}}
+        }
+      }
+    },
+    {
+      "id": "PB-004-Q4",
+      "title": "Accounts that received sensitive privileges at logon",
+      "purpose": "Security Event ID 4672 lists the sensitive privileges (debug, backup, take ownership and others) given to a new logon. An account here that is not a known administrator needs an explanation; DET-019 alerts on the clearest cases.",
+      "index": "wazuh-archives-4.x-*",
+      "search": {
+        "size": 0,
+        "query": {"bool": {"filter": [
+          {"term": {"data.win.system.channel": "Security"}},
+          {"term": {"data.win.system.eventID": "4672"}}
+        ]}},
+        "aggs": {
+          "accounts": {"terms": {"field": "data.win.eventdata.subjectUserName", "size": 15},
+            "aggs": {"computers": {"terms": {"field": "data.win.system.computer", "size": 5}},
+                     "first_seen": {"min": {"field": "timestamp"}},
+                     "last_seen": {"max": {"field": "timestamp"}}}}
+        }
+      }
+    }
+  ]
+}

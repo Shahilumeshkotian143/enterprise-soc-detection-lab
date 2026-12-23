@@ -1,0 +1,92 @@
+id: HUNT-012
+name: Linux sudo use, refusals and the commands run as root
+platform: linux
+hypothesis: >-
+  An attacker on a Linux server tries to become root: through an account that already has
+  sudo rights, by trying sudo with accounts that do not, or by abusing a command that sudo
+  allows. If so, the sudo log shows accounts running commands they do not normally run, or
+  refusals for accounts that are not in the sudoers file.
+objective: >-
+  Show for each account which target user it ran sudo as, which commands, and every
+  refusal, so unusual privileged commands and failed attempts stand out.
+attack:
+  - {technique: T1548.003, tactic: privilege-escalation}
+telemetry:
+  - sudo messages from journald or /var/log/auth.log, decoded by Wazuh's sudo decoder (data.srcuser, data.dstuser, data.command, data.pwd).
+index: wazuh-archives-4.x-*
+query:
+  query:
+    bool:
+      filter:
+        - term: {decoder.name: sudo}
+  aggs:
+    accounts:
+      terms: {field: data.srcuser, size: 20}
+      aggs:
+        run_as: {terms: {field: data.dstuser, size: 5}}
+        distinct_commands: {cardinality: {field: data.command}}
+        commands: {terms: {field: data.command, size: 5}}
+        servers: {terms: {field: agent.name, size: 5}}
+    refusals:
+      filter:
+        bool:
+          minimum_should_match: 1
+          should:
+            - match_phrase: {full_log: "not in sudoers"}
+            - match_phrase: {full_log: "incorrect password attempts"}
+            - match_phrase: {full_log: "not allowed to execute"}
+      aggs:
+        by_account:
+          multi_terms:
+            terms:
+              - {field: agent.name}
+              - {field: data.srcuser}
+              - {field: data.command}
+            size: 20
+          aggs:
+            example: {top_hits: {size: 1, sort: [{timestamp: asc}], _source: [full_log]}}
+    rarest_commands:
+      multi_terms:
+        terms:
+          - {field: data.srcuser}
+          - {field: data.command}
+        size: 20
+        order: {_count: asc}
+explanation: >-
+  The search keeps every event decoded by Wazuh's sudo decoder. "Accounts" shows, per
+  account, the users it ran commands as, how many different commands and the most frequent
+  ones. "Refusals" keeps the messages sudo writes when an account is not in the sudoers
+  file, typed the password wrong three times or asked for a command it may not run.
+  "Rarest commands" lists account and command pairs seen least often, which is where a
+  one-off privileged action shows up among routine automation.
+expected_findings: >-
+  Normally: administrators and automation accounts running a stable set of commands, and no
+  refusals. If the hypothesis is true: refusals for an account that should never use sudo,
+  or a one-off command such as a shell, an editor on a system file or a copy into a system
+  folder by an account that does not normally run it.
+investigation:
+  - For a refusal, check who used the account at that time (SSH login source in HUNT-011) and what else the session did.
+  - For a rare command, ask the account owner; check its effect (auditd events, file changes).
+  - Review the sudoers rules for commands that allow a shell escape (editors, pagers, interpreters).
+false_positives:
+  - Administrators mistyping a password; new administrators before their sudo rights are granted.
+  - Automation that runs many different commands with sudo (the lab's own SIEM searches run as root through sudo).
+recommended_rule: >-
+  Covered for refusals of accounts without sudo rights by DET-046 and for additions to the
+  sudo group by DET-042. Recommended addition (not implemented): alert on sudo commands that
+  start a shell or interpreter (bash, sh, python, perl) by accounts that do not normally do
+  so.
+related_detections: [DET-042, DET-046]
+reviewed_run: '2026-12-23T16:01:00Z'
+findings: >-
+  Run of 2026-12-23, window 2026-12-21 00:00 to 2026-12-23 16:00 UTC: 2,016 sudo commands.
+  socadmin ran 2,010 as root across 397 distinct command lines, almost all lab automation:
+  indexer-search.sh (655), stat and tail of the alerts file, and rule-file reads; the 2026-12-23
+  shellcheck install (apt-get install ... shellcheck) and the rule-inspection commands run
+  for the lab's validation also appear. soclab-nosudo appears six times running /bin/true - the ATK-009 'sudo
+  refused' case (the account has no sudo rights; these are the refusals the hunt looks for). No
+  unexpected privileged command.
+outcome: >-
+  Executed on real activity. Privileged use is lab automation (now including the shellcheck
+  install) plus the ATK-009 refusals; nothing unexplained. No new rule: DET-042/046 cover sudo
+  misuse and refusals.

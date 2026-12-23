@@ -1,0 +1,57 @@
+title: Active Directory reconnaissance command
+id: 5863418a-863a-5618-b220-6a33b18c1438
+status: experimental
+description: Commands that list domain users, groups, computers or trusts - the usual first steps after
+  getting into a domain. Lab detection DET-030.
+references:
+- https://attack.mitre.org/techniques/T1069/002/
+- https://attack.mitre.org/techniques/T1087/002/
+- https://attack.mitre.org/techniques/T1482/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.discovery
+- attack.t1087.002
+- attack.t1069.002
+- attack.t1482
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_net:
+    CommandLine|contains:
+    - net group
+    - net user
+    - net accounts
+    - net1 group
+    - net1 user
+    - net1 accounts
+    - net.exe group
+    - net.exe user
+    - net.exe accounts
+  selection_domain:
+    CommandLine|contains: ' /domain'
+  selection_nltest:
+    CommandLine|contains|all:
+    - nltest
+    CommandLine|contains:
+    - /dclist
+    - /domain_trusts
+    - /trusted_domains
+    - /dsgetdc
+  selection_tools:
+    CommandLine|contains:
+    - 'dsquery '
+    - Get-ADUser
+    - Get-ADGroup
+    - Get-ADComputer
+    - Get-ADTrust
+    - Get-ADDomain
+    - Get-ADForest
+    - AdFind
+    - SharpHound
+    - Invoke-BloodHound
+  condition: (selection_net and selection_domain) or selection_nltest or selection_tools
+falsepositives:
+- Help desk and administrator scripts
+level: medium

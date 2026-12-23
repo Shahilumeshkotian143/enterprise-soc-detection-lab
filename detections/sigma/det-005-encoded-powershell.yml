@@ -1,0 +1,43 @@
+title: PowerShell started with an encoded command
+id: 53bf421f-8ce6-58f4-85f3-eee4f5e1779d
+status: experimental
+description: PowerShell accepts a whole script as Base64 text (-EncodedCommand and its short forms). Attackers
+  use it to hide intent and to avoid quoting problems. Lab detection DET-005.
+references:
+- https://attack.mitre.org/techniques/T1027/010/
+- https://attack.mitre.org/techniques/T1059/001/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.execution
+- attack.t1059.001
+- attack.stealth
+- attack.t1027.010
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+    - \powershell.exe
+    - \pwsh.exe
+    CommandLine|contains|windash:
+    - ' -e '
+    - ' -ec '
+    - ' -en '
+    - ' -enc '
+    - ' -enco '
+    - ' -encod '
+    - ' -encode '
+    - ' -encoded '
+    - ' -encodedc '
+    - ' -encodedco '
+    - ' -encodedcom '
+    - ' -encodedcomm '
+    - ' -encodedcomma '
+    - ' -encodedcomman '
+    - ' -encodedcommand '
+  condition: selection
+falsepositives:
+- Management agents, deployment tools and some vendor installers that encode commands to avoid quoting
+level: high

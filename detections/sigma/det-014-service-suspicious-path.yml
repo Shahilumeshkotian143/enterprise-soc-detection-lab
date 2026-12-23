@@ -1,0 +1,38 @@
+title: New service with a suspicious program path
+id: cd7d4f56-1089-5d5c-97e6-514521bbba0b
+status: experimental
+description: Services run with high privilege and start with Windows. A service whose command is a shell,
+  an encoded PowerShell line or a file in a user-writable folder is not how vendors install software.
+  Lab detection DET-014.
+references:
+- https://attack.mitre.org/techniques/T1543/003/
+author: Enterprise SOC Detection Lab
+date: '2026-12-21'
+tags:
+- attack.persistence
+- attack.t1543.003
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 7045
+    ImagePath|contains:
+    - powershell
+    - pwsh
+    - cmd /c
+    - cmd /k
+    - cmd.exe /c
+    - cmd.exe /k
+    - '%COMSPEC%'
+    - \AppData\
+    - \Temp\
+    - \Users\Public
+    - mshta
+    - rundll32
+    - regsvr32
+    - ' -enc '
+  condition: selection
+falsepositives:
+- Rare. Some monitoring agents use cmd /c wrappers during installation.
+level: high

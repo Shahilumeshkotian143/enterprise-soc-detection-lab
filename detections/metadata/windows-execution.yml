@@ -1,0 +1,324 @@
+# Detection metadata: initial access and execution (Windows).
+# Only what a person must write is here. Severity, the native rule, the expected alert
+# text, test cases and validation status are derived from the rule files, the case files
+# and the recorded results by "python -m soclab catalog".
+detections:
+  - id: DET-001
+    name: Program launched from a user download or temporary folder
+    category: Execution
+    platforms: [windows]
+    rules: ["100101"]
+    attack:
+      - {technique: T1204.002, tactic: execution}
+    description: >-
+      An executable started from a user's Downloads folder, user temporary folder or the
+      public profile. These are where browsers, mail clients and attackers drop files.
+    objective: Catch the moment a downloaded or dropped program first runs.
+    telemetry:
+      - Sysmon Event ID 1 (process creation), with the Image path
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      A process creation whose image ends in .exe, .scr, .com or .pif and lies under
+      \Users\Public\, or under a user's Downloads or AppData\Local\Temp folder,
+      including sub-folders.
+    sequence:
+      - A file arrives in one of the folders (browser download, attachment, script)
+      - Someone or something starts it
+      - Sysmon records Event ID 1 with that image path
+    investigation:
+      - Read the parent process and command line. A browser or mail client parent points to a user opening a download.
+      - Look up the file hash from the event, and check for a Mark-of-the-Web record (DET-002) for the same path.
+      - List what the process did next on the same host - child processes, network connections, files written.
+      - Ask the user whether they meant to run it, and where it came from.
+    false_positives:
+      - Installers that unpack into Temp and run from there
+      - Self-updating applications that stage their updater in AppData\Local\Temp
+      - Portable tools kept in Downloads by administrators
+    tuning:
+      - Exclude known installers by hash, or by Company and path together, in a level-0 child rule.
+      - Do not exclude the whole Temp folder; attackers use it for that reason.
+    response:
+      - Preserve the file and record its hash before removing it.
+      - If it is unknown or malicious, isolate the host and follow the endpoint malware playbook.
+      - Search other hosts for the same hash and file name.
+
+  - id: DET-002
+    name: Executable content downloaded from the internet
+    category: Command and Control
+    platforms: [windows]
+    rules: ["100102"]
+    attack:
+      - {technique: T1105, tactic: command-and-control}
+    description: >-
+      Windows marks files that came from the internet with a hidden "Zone.Identifier"
+      stream (the Mark-of-the-Web). This fires when a runnable or container file type
+      receives that mark.
+    objective: Record risky downloads before they are opened.
+    telemetry:
+      - Sysmon Event ID 15 (FileCreateStreamHash), including the stream Contents
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      An alternate data stream named Zone.Identifier is created on a file with an
+      executable, script, installer, disk-image or shortcut extension, and the stream
+      contains ZoneId=3 (internet zone).
+    sequence:
+      - A browser or mail client saves a file from the internet
+      - Windows writes the Zone.Identifier stream
+      - Sysmon records Event ID 15
+    investigation:
+      - Read HostUrl and ReferrerUrl in the stream contents to see where the file came from.
+      - Check whether the file was later executed (DET-001, or process creation with that path).
+      - Look up the file hash.
+    false_positives:
+      - Legitimate software downloads by administrators and users
+      - Scripts downloaded from internal repositories that are treated as internet zone
+    tuning:
+      - Exclude trusted vendor URLs in a level-0 child that matches on the stream contents.
+      - Lower the level for .lnk files if your users download shortcuts routinely.
+    response:
+      - Confirm the download was expected.
+      - Block the source URL or domain if it is malicious, and remove the file after recording its hash.
+
+  - id: DET-003
+    name: Office application started a script interpreter
+    category: Initial Access
+    platforms: [windows]
+    rules: ["100103"]
+    attack:
+      - {technique: T1566.001, tactic: initial-access}
+      - {technique: T1204.002, tactic: execution}
+    description: >-
+      Word, Excel, Outlook and similar programs rarely need to start a command shell or
+      script host. When they do, a macro or exploit in an opened document is a common
+      cause.
+    objective: Detect a malicious document at the first process it spawns.
+    telemetry:
+      - Sysmon Event ID 1, with ParentImage and Image
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      Parent image is an Office application (winword, excel, powerpnt, outlook,
+      msaccess, mspub, onenote, visio) and the child is cmd, PowerShell, wscript,
+      cscript, mshta, rundll32, regsvr32, certutil, bitsadmin or wmic.
+    sequence:
+      - A user opens a document received by mail or download
+      - A macro or embedded object runs
+      - The Office process starts an interpreter
+    investigation:
+      - Identify the document from the parent command line and recent file events.
+      - Decode the child command line and follow its children and network connections.
+      - Find who else received the same attachment.
+    false_positives:
+      - Business macros or add-ins that call cmd or PowerShell
+      - Document management or PDF plug-ins that use rundll32
+    tuning:
+      - Exclude a specific add-in by its exact command line, never the whole parent application.
+    response:
+      - Isolate the host, preserve the document and quarantine the message.
+      - Reset the user's credentials if the payload ran.
+      - Block the sender and attachment hash.
+
+  - id: DET-005
+    name: PowerShell started with an encoded command
+    category: Execution
+    platforms: [windows]
+    rules: ["100110"]
+    attack:
+      - {technique: T1059.001, tactic: execution}
+      - {technique: T1027.010, tactic: stealth}
+    description: >-
+      PowerShell accepts a whole script as Base64 text (-EncodedCommand and its short
+      forms). Attackers use it to hide intent and to avoid quoting problems.
+    objective: Surface PowerShell whose purpose is deliberately unreadable.
+    telemetry:
+      - Sysmon Event ID 1, with CommandLine
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      The image is powershell.exe or pwsh.exe and the command line holds an
+      -EncodedCommand parameter, in any of its abbreviations, followed by at least 16
+      Base64 characters.
+    sequence:
+      - A parent process starts PowerShell with an encoded argument
+      - Sysmon records Event ID 1
+    investigation:
+      - Decode the argument (Base64 of UTF-16LE text). Do not run it.
+      - Read the parent process chain to find what launched it.
+      - Check script block logging (Event ID 4104) for what actually executed, and DET-054 for network activity.
+    false_positives:
+      - Management agents, deployment tools and some vendor installers that encode commands to avoid quoting
+    tuning:
+      - Exclude a known agent by parent image and the decoded content, not by user alone.
+    response:
+      - If the decoded content is malicious, isolate the host and collect the script block and process events.
+      - Remove any persistence it created.
+
+  - id: DET-006
+    name: PowerShell downloads and executes remote content
+    category: Execution
+    platforms: [windows]
+    rules: ["100111"]
+    attack:
+      - {technique: T1059.001, tactic: execution}
+      - {technique: T1105, tactic: command-and-control}
+    description: >-
+      A "download cradle" fetches code from the network and runs it without saving a
+      file first. Script block logging sees the code even when the command line was
+      encoded.
+    objective: Detect fileless download and execution.
+    telemetry:
+      - PowerShell Event ID 4104 (script block logging)
+    data_source: Microsoft-Windows-PowerShell/Operational
+    logic: >-
+      The script block both downloads (DownloadString, Invoke-WebRequest or iwr,
+      Invoke-RestMethod or irm, Net.WebClient) and executes (Invoke-Expression or IEX),
+      or downloads a file and starts it with Start-Process.
+    sequence:
+      - PowerShell compiles the script block
+      - Event ID 4104 records its text
+    investigation:
+      - Read the whole script block, including any following blocks with the same ScriptBlockId.
+      - Find the URL, then check DNS, proxy and Zeek records for it.
+      - Look for new processes, files and persistence after the event.
+    false_positives:
+      - Administrators using one-line installers (for example package manager bootstrap scripts)
+      - Configuration management scripts that fetch and dot-source modules
+    tuning:
+      - Exclude approved URLs by name; keep the alert for any other destination.
+      - Requires script block logging; without it this detection is blind.
+    response:
+      - Block the URL or domain.
+      - Isolate the host if the content is unknown, and preserve the 4104 events.
+
+  - id: DET-007
+    name: Script host running a script from a user-writable or remote location
+    category: Execution
+    platforms: [windows]
+    rules: ["100112"]
+    attack:
+      - {technique: T1059.005, tactic: execution}
+      - {technique: T1218.005, tactic: stealth}
+    description: >-
+      wscript, cscript and mshta run VBScript, JScript and HTML applications. Running
+      one from a profile, temporary or download folder, or from a URL, is a common way
+      to start malware.
+    objective: Detect script-based payloads run by Windows' own script hosts.
+    telemetry:
+      - Sysmon Event ID 1, with CommandLine
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      The image is wscript, cscript or mshta and the command line refers to a Users,
+      Temp, AppData or Downloads folder, an http(s) URL, or a javascript: or vbscript:
+      handler.
+    sequence:
+      - A file or link is opened
+      - The script host starts with that path or URL
+    investigation:
+      - Retrieve the script and read it without executing it.
+      - Check the parent process and what the script host started afterwards.
+    false_positives:
+      - Logon scripts copied into user profiles
+      - Legacy line-of-business HTML applications
+    tuning:
+      - Exclude a known script by full path and parent process.
+    response:
+      - Preserve the script, remove it, and check persistence locations.
+      - If scripts are not needed on workstations, block the script hosts with application control.
+
+  - id: DET-008
+    name: certutil or bitsadmin used to fetch or decode a file
+    category: Command and Control
+    platforms: [windows]
+    rules: ["100113", "100114"]
+    attack:
+      - {technique: T1105, tactic: command-and-control}
+      - {technique: T1140, tactic: stealth}
+      - {technique: T1197, tactic: stealth}
+    description: >-
+      Two signed Windows tools are often misused to download or decode payloads,
+      because security products trust them.
+    objective: Detect "living off the land" file transfer and decoding.
+    telemetry:
+      - Sysmon Event ID 1, with CommandLine
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      certutil with -urlcache, -decode, -decodehex, -encode or -verifyctl; or bitsadmin
+      with /transfer, /addfile or /SetNotifyCmdLine.
+    sequence:
+      - A script or operator runs the tool
+      - Sysmon records Event ID 1
+    investigation:
+      - Find the source URL or input file and the output file.
+      - Hash the output and check whether it ran.
+      - For bitsadmin, list BITS jobs (bitsadmin /list /allusers /verbose) before removing them.
+    false_positives:
+      - Certificate administration (certutil -encode or -decode of certificates)
+      - Old deployment scripts that use bitsadmin
+    tuning:
+      - Exclude certificate file extensions for -encode and -decode on servers that manage certificates.
+    response:
+      - Block the source, remove downloaded files and BITS jobs after recording them.
+
+  - id: DET-009
+    name: regsvr32 or rundll32 running untrusted code
+    category: Defence Evasion
+    platforms: [windows]
+    rules: ["100115", "100116"]
+    attack:
+      - {technique: T1218.010, tactic: stealth}
+      - {technique: T1218.011, tactic: stealth}
+    description: >-
+      regsvr32 and rundll32 load code from DLLs and scriptlets. Attackers use these
+      signed binaries to run code from user-writable folders or the internet.
+    objective: Detect proxy execution that avoids running an unsigned .exe.
+    telemetry:
+      - Sysmon Event ID 1, with CommandLine
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      regsvr32 with a remote /i: URL, scrobj.dll, or a DLL or scriptlet in a Users, Temp
+      or AppData folder; or rundll32 with javascript:, or a module in Temp, Downloads,
+      Public, ProgramData or AppData\Local\Temp.
+    sequence:
+      - The loader starts with the suspicious argument
+      - Sysmon records Event ID 1
+    investigation:
+      - Collect and hash the referenced module or scriptlet.
+      - Follow child processes and network connections of the loader.
+    false_positives:
+      - Installers that register components from a temporary folder
+      - Some updaters that run DLL entry points from ProgramData
+    tuning:
+      - Exclude by exact module path once the publisher is confirmed.
+    response:
+      - Quarantine the module, check persistence that would reload it, isolate if confirmed.
+
+  - id: DET-010
+    name: Web server process started a shell or discovery tool
+    category: Persistence
+    platforms: [windows]
+    rules: ["100117"]
+    attack:
+      - {technique: T1505.003, tactic: persistence}
+      - {technique: T1059.003, tactic: execution}
+    description: >-
+      A web server worker that starts cmd, PowerShell or discovery tools usually means a
+      web shell - a script planted on the server that runs attacker commands.
+    objective: Detect web shell use on servers.
+    telemetry:
+      - Sysmon Event ID 1, with ParentImage and Image
+    data_source: Microsoft-Windows-Sysmon/Operational
+    logic: >-
+      Parent is w3wp, httpd, nginx, php-cgi or tomcat and the child is cmd, PowerShell,
+      whoami, net, nltest, systeminfo or ipconfig.
+    sequence:
+      - An HTTP request reaches the planted script
+      - The web server process starts the command
+    investigation:
+      - Match the time against web server access logs to find the request and source address.
+      - Search the web root for recently changed script files.
+      - Review what the command returned and what else ran under the same account.
+    false_positives:
+      - Applications that shell out by design (some monitoring or administration portals)
+    tuning:
+      - Exclude one application pool and exact command line after code review.
+    response:
+      - Preserve the web root and logs, then isolate the server.
+      - Remove the web shell, patch the entry point and rotate the service account's credentials.

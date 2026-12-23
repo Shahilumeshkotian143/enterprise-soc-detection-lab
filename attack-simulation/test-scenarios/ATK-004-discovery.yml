@@ -1,0 +1,61 @@
+id: ATK-004
+name: Burst of host and network discovery commands
+platforms: [linux]
+host: corp-lnx01 (10.10.20.20, Wazuh agent and auditd).
+script: atk-004-discovery.sh
+objective: >-
+  Show that many discovery commands run by one person within a minute, typical of someone
+  getting their bearings on a host they have just entered, are detected as a burst rather
+  than as single commands.
+attack:
+  - T1082
+  - T1033
+  - T1049
+prerequisites:
+  - >-
+    corp-lnx01 running with the lab marker /etc/soclab-lab-host, its Wazuh agent connected
+    and the lab's audit rules loaded.
+  - >-
+    No other discovery burst by the same login user in the last 120 seconds: rule 100821 is
+    rate limited and would not fire again within that time.
+expected_behaviour: >-
+  The script runs ten read-only commands one after the other: whoami, id, uname -a,
+  hostname, ip addr, ss -tun, ps aux, w, last -n 3 and getent passwd. auditd records each
+  one; the manager raises DET-041 (rule 100821: six discovery commands by the same login
+  user within 60 seconds, then silent for 120 seconds).
+telemetry:
+  - auditd execve events with the key soclab_exec, read by the Wazuh agent.
+troubleshooting:
+  - problem: No alert.
+    fix: >-
+      Wait two minutes and run again: an earlier burst by the same login user, for example
+      a login banner script, may have started the 120-second quiet period.
+  - problem: Alerts outside the scenario.
+    fix: >-
+      Login scripts that run uname, id or who can add up to a burst; see DET-041's tuning
+      history and PB-012 for the lab's own sources.
+cleanup_note: Nothing to clean up; every command only reads information.
+atomic:
+  - technique: T1082
+    test: 3
+    name: "List OS Information"
+    guid: cccb070c-df86-4216-a5bc-9fb60c74e27c
+    executor: sh
+    platform: linux
+    comparison: >-
+      Writes uname -a, the OS release files and uptime to /tmp/T1082.txt; the lab runs
+      uname -a as one of ten commands, and DET-041 looks at the burst, not at one command.
+  - technique: T1033
+    test: 2
+    name: "System Owner/User Discovery"
+    guid: 2a9b677d-a230-44f4-ad86-782df1ef108c
+    executor: sh
+    platform: linux
+    comparison: Runs users, w and who; the lab runs whoami, id, w and last.
+  - technique: T1049
+    test: 4
+    name: "System Network Connections Discovery via ss or lsof (Linux/MacOS)"
+    guid: bcf05343-ef1d-4052-8a27-b00c9be42b9f
+    executor: bash
+    platform: linux
+    comparison: Runs ss -antp (or lsof); the lab runs ss -tun.
