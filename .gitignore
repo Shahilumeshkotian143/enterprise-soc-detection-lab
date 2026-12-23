@@ -40,3 +40,24 @@ venv/
 *.egg-info/
 build/
 dist/
+
+# Keep: example settings file, every value empty (.env.* would ignore it)
+!.env.example
+
+# Keep: input for the log parser tests (*.log would ignore it)
+!tests/fixtures/auth.log
+
+# Keep: Sigma rule for DET-053 (*password* would ignore it)
+!detections/sigma/det-053-password-protected-archive.yml
+
+# More local files that stay out (event logs, VirtualBox, editor, coverage, backups)
+*.evtx
+*.sav
+*.vbox
+*.vbox-prev
+*.viso
+.vscode/
+.coverage
+htmlcov/
+*.bak
+*.swp

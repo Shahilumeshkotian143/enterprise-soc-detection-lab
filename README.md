@@ -1,8 +1,9 @@
 # Enterprise SOC Detection Lab
 
 A small security operations centre (SOC) that runs on one computer: a SIEM, a network
-sensor, a Linux server and a Windows workstation in VirtualBox. Every detection in it was
-tested in the lab, and the evidence is in this repository.
+sensor, a Linux server and a Windows workstation in VirtualBox. Every detection was tested
+in the lab, and the evidence is in this repository. 23 of the 56 detections were validated
+against live attacks; the rest were tested with replayed events.
 
 > **Everything in this lab is a simulation.** All attack activity runs only inside the
 > isolated lab VMs. No real malware, ransomware or credential theft is used. See
@@ -549,7 +550,7 @@ a digest of the Sigma files, and the hunt and playbook search files a digest of 
 | Milestone 1 telemetry (agent Active, Sysmon and Security events in the archives, a lab alert) | 14:36 | 4 checks | 4 | 0 | [`milestone1-telemetry.md`](reports/validation-results/milestone1-telemetry.md) (includes the command) |
 | Hunt queries (all 19 hunts, searches completed on every shard) | 14:37 | 19 | 19 | 0 | [`hunt-queries.json`](reports/validation-results/hunt-queries.json) |
 | Playbook investigation searches (all 50, completed on every shard) | 14:37 | 50 | 50 | 0 | [`playbook-searches.md`](reports/validation-results/playbook-searches.md) |
-| `pytest` (unit and integration tests) | 14:41 | 510 | 509 | 0 | 1 skipped: a log rotation test that needs Linux |
+| `pytest` (unit and integration tests), **earlier run** | 2026-12-22 14:41 | 510 | 509 | 0 | 1 skipped: a log rotation test that needs Linux. Replaced by the current run in the table below |
 
 Detection status, derived from these results: **23 VALIDATED, 33 PARTIALLY VALIDATED,
 0 NOT TESTED, 0 FAILED** (of 56). All 21 attack scenarios ran in the live tests and passed
@@ -560,7 +561,8 @@ describe their own recorded run of 2026-12-22 at 06:37 UTC. Not run: 30 of the 4
 Atomic Red Team tests (the other 11 are in the table below), and clearing the Windows
 Security log for DET-020 (tested with synthetic events only).
 
-Later runs, on 2026-12-23, after the full re-test above:
+Later runs, on 2026-12-23, after the full re-test above. The `pytest` row here is the
+current run and replaces the earlier one in the first table:
 
 | Test | Run (UTC) | Result | Result file |
 |---|---|---|---|
@@ -568,7 +570,7 @@ Later runs, on 2026-12-23, after the full re-test above:
 | ShellCheck 0.9.0 on `soc-siem01` (23 shell scripts) | 15:36 | 0 errors, 0 warnings, 4 information notes | [`shellcheck.md`](reports/validation-results/shellcheck.md) |
 | Atomic Red Team on `corp-ws01` (11 of the 41 mapped tests) | 15:51-15:54 | 11 run, 11 cleaned up, 0 errors; 30 NOT RUN | [`atomic-red-team.md`](reports/validation-results/atomic-red-team.md) |
 | Hunts (all 19, searches completed on every shard) | 16:00-16:01 | 19 of 19 ran; findings reviewed against this run | [`hunt-summary.md`](threat-hunting/reports/hunt-summary.md) |
-| `pytest` (unit and integration tests) | 2026-12-23 | 551 passed, 0 failed, 1 skipped (a log rotation test that needs Linux) | - |
+| `pytest` (unit and integration tests), **current run** | 2026-12-23 | 551 passed, 0 failed, 1 skipped (a log rotation test that needs Linux) | - |
 <!-- validation-results:end -->
 
 The raw results, one JSON and one Markdown file per run, are in
@@ -585,8 +587,8 @@ lab on one host. They are not a measure of detection accuracy in a real network.
 - No secrets are stored in the repository. `labctl` generates passwords and keys into
   `.labstate/`, which git ignores; keep that folder private.
 - Exported events and packet captures can contain personal data. `.gitignore` keeps packet
-  captures (`*.pcap`, `*.pcapng`), log files (`*.log`) and VM images and disks out of git,
-  but not exported Windows event logs (`*.evtx`); review anything before you publish it.
+  captures (`*.pcap`, `*.pcapng`), exported Windows event logs (`*.evtx`), log files
+  (`*.log`) and VM images and disks out of git; review anything before you publish it.
 - The Windows VM uses a 90-day evaluation licence. The ISO is not part of the repository.
 
 How to report a security problem: [`SECURITY.md`](SECURITY.md).
